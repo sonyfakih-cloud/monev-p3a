@@ -1,0 +1,83 @@
+/* Versi web: baris tanggal data, terbitan lama, tema gelap, dan tata letak HP. */
+#infoData{margin:0 0 10px;padding:7px 12px;border-radius:10px;background:#eef5fc;border:1px solid #c7def3;color:#0f4c81;font-size:12px;font-weight:600}
+#infoData.belum{background:#fff4d6;border-color:#e0a31e;color:#6b4c00}
+#boxLama{position:fixed;inset:0;z-index:80;background:rgba(10,25,45,.45);display:grid;place-items:center;padding:12px}
+.kotakLama{background:#fff;border-radius:14px;padding:16px;width:min(560px,100%);max-height:85vh;overflow:auto}
+.kl-atas{display:flex;justify-content:space-between;align-items:center}
+.kl-baris{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:9px 0}
+.kl-baris small{flex-basis:100%;color:var(--mut);overflow-wrap:anywhere}
+
+/* tombol tema & menu */
+.btnTema{border:1px solid #c7d4e2;background:#fff;color:#0f4c81;border-radius:999px;padding:9px 12px;font:600 12px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.gerbang .btnTema{position:fixed;right:12px;bottom:12px;z-index:5;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+#btnMenu,#tirai{display:none}
+
+/* tema gelap: seluruh halaman dibalik warnanya (warna grafik tetap sehue), lalu foto, logo, bilah menu dan banner dibalik lagi */
+html.gelap{filter:invert(.92) hue-rotate(180deg);background:#f3f6fa}
+html.gelap img,html.gelap .avatar,html.gelap .side,html.gelap .banner,html.gelap .qs{filter:invert(1) hue-rotate(180deg)}
+html.gelap .side img,html.gelap .side .avatar,html.gelap .banner img,html.gelap .banner .avatar,html.gelap .banner .qs{filter:none}
+html.gelap .avatar img{filter:none}
+
+@media (max-width:760px){
+  body{height:100vh;height:100dvh}
+  main{height:100vh;height:100dvh;width:100%}
+  .side,body.ciut .side{position:fixed;left:0;top:0;bottom:0;width:264px;z-index:70;transform:translateX(-105%);transition:transform .22s ease}
+  body.menu-buka .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.45)}
+  body.menu-buka #tirai{display:block;position:fixed;inset:0;z-index:65;background:rgba(10,25,45,.45)}
+  body.ciut .bname,body.ciut .side-foot{display:block}
+  body.ciut .search{display:flex}
+  body.ciut nav a span{display:inline}
+  body.ciut nav a{justify-content:flex-start;padding:8px 10px}
+  body.ciut .brand{justify-content:flex-start;padding:16px}
+  body.ciut .wsw{flex-direction:row;margin:10px 12px 2px}
+  body.ciut .wsw button{font-size:12px}
+  body.ciut .wsw button::before{content:none}
+  .collapse{display:none}
+  nav a{min-height:40px}
+  #btnMenu{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:#0f4c81;font-size:20px;cursor:pointer}
+  .top{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .crumb{flex:1 1 0}
+  .crumb .home,.crumb .sep{display:none}
+  .clock,.profil b{display:none}
+  .unitper{order:5;flex:1 1 100%;min-width:0;max-width:100%}
+  .per{flex:0 0 auto}
+  select{max-width:100%}
+  .btnTema span{display:none}
+  .unit{display:none}
+  .perbtn{border-radius:10px}
+  .profil{padding:3px}
+  .content{padding:10px 10px 40px}
+  #infoData{font-size:11.5px}
+  .banner{padding:14px;min-height:0}
+  .btitle h1{font-size:19px}
+  .btools{margin-top:10px}
+  .btools .btn{padding:8px 11px}
+  .quadw,.layers{display:none}
+  .unduhapa{border-left:0;padding-left:0;flex-basis:100%}
+  .unduhkotak{flex-wrap:wrap}
+  .fbar{position:static;padding:10px}
+  .flbl{min-width:0;flex-basis:100%}
+  .rchips,.fnote{padding-left:0}
+  .rekpick{min-width:0;max-width:none;flex-basis:100%}
+  .seg{flex-wrap:wrap}
+  .fsp{display:none}
+  .pop,.rekpick .pop,.perpop,.bellpop,.ddx{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:70vh;overflow:auto;z-index:75}
+  .g2,.g3,.g4,.egrid3,.ekats,.kpi4,.kpi5,.estats,.ppgrid{grid-template-columns:minmax(0,1fr)!important}
+  .kpi .v,.kpi4 .card b.big{white-space:normal;overflow-wrap:anywhere}
+  .card,.epanel{overflow-x:auto}
+  .page{min-width:0}
+  .tw{max-height:70vh;-webkit-overflow-scrolling:touch}
+  th,td{padding:6px}
+  #hutang td:first-child{min-width:150px}
+  .card svg.chart,.card svg[width="100%"]:not([style]),.card svg[style*="width:100%"]{min-width:600px}
+  .filters input[type=search]{width:100%}
+  .count{margin-left:0}
+  .gthn .gth{grid-template-columns:38px 1fr 52px;row-gap:2px}
+  .gthn .gth>*:nth-child(4){grid-column:2/4}
+  .drawer{width:100%!important;max-width:100%!important;top:0;height:100vh;height:100dvh;z-index:72}
+  .welcome{padding:20px}
+  select,input{font-size:16px}
+  .tn-jawab{padding:14px!important}
+  .tn-simpul{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}
+  #panelAdmin{left:8px;right:8px!important;bottom:8px!important}
+}

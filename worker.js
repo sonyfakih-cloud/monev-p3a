@@ -51,6 +51,8 @@ webapi.A._banding, webapi.A._hutang, webapi.A._tanya_cache = {}, None, None
 `);
     return { ok: true };
   },
+  info(){ return JSON.parse(W.info_data()); },
+  ringkas({ paket }){ py.FS.writeFile("/tmp/lama.zip", paket); return JSON.parse(W.ringkas_paket("/tmp/lama.zip")); },
   paket(){ W.terbitkan(); return { ok: true, bytes: py.FS.readFile("/tmp/paket.zip") }; },
 };
 self.onmessage = async e => {

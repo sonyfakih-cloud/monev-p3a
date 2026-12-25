@@ -20,7 +20,10 @@
   }
   async function unduhObjek(path){
     const r = await fetch(`${C.url}/storage/v1/object/authenticated/${C.bucket}/${path}?t=${Date.now()}`, { headers: await kepala(), cache: "no-store" });
-    if (r.ok) return new Uint8Array(await r.arrayBuffer());
+    if (r.ok){
+      if (path === "data/paket.zip") S.diubah = r.headers.get("last-modified");
+      return new Uint8Array(await r.arrayBuffer());
+    }
     const t = await r.text();
     if (r.status === 404 || /not.?found/i.test(t)) return null;
     throw new Error(`Gagal mengambil data (${r.status}).`);
@@ -51,6 +54,25 @@
   }
   const BUKA = { pilih_file: ".xlsx,.xlsm", master_impor: ".xlsx,.xlsm", banding_impor_bku: ".xlsx,.xlsm", banding_impor_konversi: ".xlsx,.xlsm", profil_foto: "image/*" };
 
+  const UBAH = new Set(["muat", "pilih_file", "bku_terapkan", "bku_hapus", "bku_kosongkan", "master_terapkan", "master_hapus",
+    "banding_impor_bku", "banding_impor_konversi", "banding_hapus", "banding_kelompok"]);
+
+  /* ---- baris "Data s.d. ..., diterbitkan ..." di atas setiap halaman */
+  const tgl = t => t ? t.slice(0, 10).split("-").reverse().join("/") : "belum ada";
+  const waktu = t => { const d = new Date(t); return isNaN(d) ? "waktu tidak tercatat" : d.toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
+  async function segarInfo(){
+    const c = document.getElementById("content"); if (!c) return;
+    let el = document.getElementById("infoData");
+    if (!el){ el = document.createElement("div"); el.id = "infoData"; el.setAttribute("role", "status"); c.prepend(el); }
+    try {
+      const i = await kerja("info");
+      const terbit = i.terbit || S.diubah;
+      el.className = S.belum ? "belum" : "";
+      el.textContent = `Data s.d. Belanja ${tgl(i.belanja)} · Pendapatan ${tgl(i.pendapatan)} · ` +
+        (S.belum ? "perubahan di layar ini BELUM diterbitkan" : terbit ? "diterbitkan " + waktu(terbit) : "belum diterbitkan");
+    } catch (e){ el.textContent = "Tanggal data tidak terbaca: " + e.message; }
+  }
+
   async function panggil(nama, args){
     let berkas = null;
     if (BUKA[nama]){
@@ -60,6 +82,7 @@
     }
     const h = await kerja("panggil", { nama, args, berkas });
     if (h.unduh) simpan(h.unduh.nama, h.unduh.bytes);
+    if (UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau){ S.belum = true; segarInfo(); }
     return h.r;
   }
 
@@ -88,7 +111,8 @@
         if (!paket && peran !== "admin") { S.token = null; return { ok: false, error: "Data belum diterbitkan oleh admin." }; }
         await kerja("mulai", { peran: peran === "admin" ? "admin" : "pembaca", garam: S.garam, paket });
       } catch (e){ S.token = null; return { ok: false, error: e.message }; }
-      S.peran = peran; S.user = u; S.gender = gender || "pria";
+      S.peran = peran; S.user = u; S.gender = gender || "pria"; S.belum = false;
+      segarInfo();
       pesan("Siap.", 1500);
       if (peran === "admin") setTimeout(panelAdmin, 800);
       return { ok: true, user: u, bawaan: false };
@@ -117,6 +141,48 @@
     return fs.filter(f => f.webkitRelativePath.startsWith(dasar)).map(f => [f.webkitRelativePath.slice(dasar.length), f])
       .filter(([rel]) => /^(bku|bku_pendapatan|banding|banding_pendapatan)\/[^/]+\.json$|^master_(rekening|pendapatan)\.json$/.test(rel));
   }
+  const namaCadangan = () => `admin/cadangan-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "")}.zip`;
+
+  /* ---- daftar cadangan terbitan: lihat isinya atau pulihkan */
+  async function terbitanLama(){
+    const r = await fetch(`${C.url}/storage/v1/object/list/${C.bucket}`, { method: "POST", headers: await kepala({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ prefix: "admin", limit: 200, offset: 0, sortBy: { column: "name", order: "desc" } }) });
+    if (!r.ok) throw new Error(`Daftar cadangan tidak bisa diambil (${r.status}).`);
+    const nama = (await r.json()).map(o => o.name).filter(n => /^cadangan-.*\.zip$/.test(n)).sort().reverse();
+    document.getElementById("boxLama")?.remove();
+    const box = document.createElement("div"); box.id = "boxLama";
+    box.innerHTML = `<div class="kotakLama" role="dialog" aria-label="Terbitan lama"><div class="kl-atas"><b>Terbitan lama</b><button class="btn sm ghost" data-a="tutup">Tutup</button></div>
+      <p class="muted">Setiap cadangan adalah data yang sedang terbit sebelum diganti. Waktu di daftar = saat diganti.</p><div class="kl-isi"></div></div>`;
+    document.body.appendChild(box);
+    const isi = box.querySelector(".kl-isi");
+    if (!nama.length) isi.textContent = "Belum ada cadangan. Cadangan dibuat saat Anda menerbitkan untuk kedua kalinya dan seterusnya.";
+    const kapan = n => { const m = n.match(/(\d{4}-\d\d-\d\d)(\d\d)(\d\d)(\d\d)/); return m ? waktu(`${m[1]}T${m[2]}:${m[3]}:${m[4]}Z`) : n; };
+    for (const n of nama){
+      const b = document.createElement("div"); b.className = "kl-baris";
+      b.innerHTML = `<span>Diganti ${kapan(n)}</span><span><button class="btn sm ghost" data-a="lihat">Lihat</button> <button class="btn sm" data-a="pulih">Pulihkan</button></span><small></small>`;
+      b.dataset.n = n; isi.appendChild(b);
+    }
+    box.onclick = async e => {
+      const a = e.target.dataset?.a; if (!a) return;
+      if (a === "tutup") return box.remove();
+      const baris = e.target.closest(".kl-baris"), ket = baris.querySelector("small"), n = baris.dataset.n;
+      try {
+        ket.textContent = "Mengambil…";
+        const bytes = await unduhObjek("admin/" + n);
+        if (!bytes) throw new Error("Berkas cadangan tidak ditemukan.");
+        const i = await kerja("ringkas", { paket: bytes });
+        const teks = `Data s.d. Belanja ${tgl(i.belanja)}, Pendapatan ${tgl(i.pendapatan)}. Diterbitkan ${i.terbit ? waktu(i.terbit) : "(waktu tidak tercatat)"}.`;
+        ket.textContent = teks + " File: " + i.file.join("; ");
+        if (a !== "pulih") return;
+        if (!confirm(`Pulihkan terbitan ini ke semua pejabat?\n\n${teks}\n\nData yang sedang terbit disimpan dulu sebagai cadangan. Perubahan yang belum diterbitkan di layar ini akan hilang.`)) return;
+        const kini = await unduhObjek("data/paket.zip");
+        if (kini) await unggahObjek(namaCadangan(), kini, "application/zip");
+        await unggahObjek("data/paket.zip", bytes, "application/zip");
+        alert("Sudah dipulihkan. Halaman dimuat ulang; login lagi untuk melihat datanya.");
+        location.reload();
+      } catch (err){ ket.textContent = "Gagal: " + err.message; }
+    };
+  }
   const gagal = t => typeof alertBox === "function" ? alertBox("Data belum terambil", t) : alert(t);
 
   /* ---- panel admin: ambil data dari folder desktop & terbitkan ke pejabat */
@@ -124,9 +190,10 @@
     if (document.getElementById("panelAdmin")) return;
     const d = document.createElement("div"); d.id = "panelAdmin";
     d.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:60;background:#0b2a4a;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.3);font:13px system-ui;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:92vw";
-    d.innerHTML = `<b>Admin</b><button class="btn sm" id="paFolder">Ambil data dari folder desktop</button><button class="btn sm" id="paTerbit">Terbitkan ke pejabat</button><button class="btn sm ghost" id="paTutup" style="color:#fff">×</button>`;
+    d.innerHTML = `<b>Admin</b><button class="btn sm" id="paFolder">Ambil data dari folder desktop</button><button class="btn sm" id="paTerbit">Terbitkan ke pejabat</button><button class="btn sm" id="paLama">Terbitan lama</button><button class="btn sm ghost" id="paTutup" style="color:#fff">×</button>`;
     document.body.appendChild(d);
     d.querySelector("#paTutup").onclick = () => d.remove();
+    d.querySelector("#paLama").onclick = () => terbitanLama().catch(e => gagal(e.message));
     d.querySelector("#paFolder").onclick = async () => {
       const fs = await pilih("", true);
       if (!fs.length) return pesan("Tidak ada berkas yang dipilih.", 6000);
@@ -137,6 +204,7 @@
         for (const [rel, f] of dipilih) berkas.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()) });
         await kerja("folder", { berkas });
         if (window.muatUlangData) await window.muatUlangData();
+        S.belum = true; segarInfo();
         const n = p => berkas.filter(b => b.rel.startsWith(p)).length;
         pesan(`${berkas.length} berkas dibaca (bku ${n("bku/")}, pendapatan ${n("bku_pendapatan/")}, banding ${n("banding/")}, banding pendapatan ${n("banding_pendapatan/")}). Periksa angkanya, lalu tekan Terbitkan.`, 12000);
       } catch (e){ gagal(e.message); }
@@ -147,8 +215,9 @@
         pesan("Menyusun dan mengunggah data…", 30000);
         const h = await kerja("paket");
         const lama = await unduhObjek("data/paket.zip");
-        if (lama) await unggahObjek(`admin/cadangan-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "")}.zip`, lama, "application/zip");
+        if (lama) await unggahObjek(namaCadangan(), lama, "application/zip");
         await unggahObjek("data/paket.zip", h.bytes, "application/zip");
+        S.belum = false; S.diubah = null; segarInfo();
         pesan("Sudah diterbitkan. Pejabat melihat data baru saat masuk berikutnya.", 8000);
       } catch (e){ pesan(e.message, 10000); }
     };
