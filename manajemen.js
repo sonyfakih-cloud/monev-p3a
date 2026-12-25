@@ -34,6 +34,7 @@
       else if (b.t === "skenario") h += skenarioHtml(b.dasar);
       else if (b.t === "sejak") h += `<div class="card mjform"><label>Tanggal transaksi setelah <input id="mjSejak" type="date" value="${esc(b.sejak)}"></label>
         ${b.potret.length > 1 ? `<label>Terbitan lama <select id="mjA">${opsiPotret(b, b.a ?? b.potret[b.potret.length-2].id)}</select></label><label>Terbitan baru <select id="mjB">${opsiPotret(b, b.b ?? b.potret[b.potret.length-1].id)}</select></label>` : ""}</div>`;
+      else if (b.t === "saring"){ tutup(); h += saringHtml(b); }
       else if (b.t === "asumsi" && bolehUbah()) h += asumsiHtml(b);
     });
     tutup();
@@ -76,6 +77,23 @@
     f.onsubmit = e=>{ e.preventDefault(); kirimAsumsi({jenis:"proyeksi", ws:E.ws.value, kode:E.kode.value, cara:E.cara.value, nilai:E.nilai.value, catatan:E.catatan.value}); };
     f.querySelectorAll("[data-simpan]").forEach(t=>t.onclick = ()=>kirimAsumsi({jenis:t.dataset.simpan, nilai:$(t.dataset.simpan==="saldo"?"#mjAsSaldo":"#mjAsHutang").value}));
     f.querySelectorAll("[data-balik]").forEach(t=>t.onclick = ()=>kirimAsumsi(t.dataset.balik === "semua" ? {reset:true} : {hapus:+t.dataset.balik}));
+  }
+  /* ---- saringan Hutang & Umur (dihitung Python, jadi unduhan sama dengan layar) */
+  const SARING = [["bln1","Beli dari bulan"],["bln2","Sampai bulan"],["kelompok","Kelompok"],["rek","Rekening"],["umur","Umur"],["pemasok","Pemasok"],
+    ["ppkom","PPKOM"],["pptk","PPTK"],["tempo","Jatuh tempo"],["andal","Keandalan"],["nmin","Nilai minimal (Rp)"],["nmax","Nilai maksimal (Rp)"]];
+  function saringHtml(b){
+    MJ.rek = b.pilihan.rek;
+    return `<form class="card mjform mjas" id="mjSaring">${SARING.map(([k,l])=>`<label>${l} ` + (b.pilihan[k]
+      ? `<select name="${k}"><option value="">Semua</option>${b.pilihan[k].map(([v,n])=>`<option value="${esc(v)}" ${b.nilai[k]===v?"selected":""}>${esc(n)}</option>`).join("")}</select>`
+      : `<input name="${k}" inputmode="numeric" autocomplete="off" value="${esc(b.nilai[k])}">`) + `</label>`).join("")}
+      <button type="button" class="btn sm ghost" id="mjSaringReset">Reset saringan</button></form>`;
+  }
+  function saringPasang(el, p){
+    const f = el.querySelector("#mjSaring"); if (!f) return;
+    f.onsubmit = e => e.preventDefault();
+    f.onchange = () => { MJ.opsi.umur = Object.fromEntries(new FormData(f)); render(p); };
+    f.onkeydown = e => { if (e.key === "Enter" && e.target.tagName === "INPUT"){ e.preventDefault(); e.target.blur(); } };
+    el.querySelector("#mjSaringReset").onclick = () => { delete MJ.opsi.umur; render(p); };
   }
   const opsiPotret = (b, pilih) => b.potret.map(p=>`<option value="${p.id}" ${+pilih===p.id?"selected":""}>${esc(p.waktu.replace("T"," ").slice(0,16))} · ${esc(p.sebab)}</option>`).join("");
 
@@ -130,6 +148,7 @@
     el.dataset.isi = p;
     pasang(el, p);
     asumsiPasang(el);
+    saringPasang(el, p);
     if (p === "mj_skenario") skenarioHitung();
     if (p === "mj_arus") arusUlang(r.blok);
   }
@@ -175,7 +194,7 @@
   /* ---- isian catatan / tagihan / kalender */
   const FORM = {
     catatan:{judul:"Catatan / tindak lanjut", f:[["judul","Judul","text"],["isi","Isi / keputusan","area"],["halaman","Halaman","text"],["pj","Penanggung jawab","text"],["tenggat","Tenggat","date"],["status","Status",["terbuka","selesai","catatan"]]]},
-    tagihan:{judul:"Tagihan belum dibayar", f:[["pemasok","Pemasok","text"],["uraian","Uraian (jangan isi nama pasien)","text"],["nilai","Nilai (Rp)","number"],["bulan_beli","Bulan pembelian","month"],["jatuh_tempo","Jatuh tempo","date"],["status","Status",["belum","lunas"]]]},
+    tagihan:{judul:"Tagihan belum dibayar", f:[["pemasok","Pemasok","text"],["uraian","Uraian (jangan isi nama pasien)","text"],["nilai","Nilai (Rp)","number"],["bulan_beli","Bulan pembelian","month"],["jatuh_tempo","Jatuh tempo","date"],["rekening","Rekening (opsional)","rek"],["status","Status",["belum","lunas"]]]},
     kalender:{judul:"Kewajiban terjadwal", f:[["nama","Nama kewajiban","text"],["tanggal","Tanggal","date"],["ulang","Berulang",["sekali","bulanan","tahunan"]],["nilai","Taksiran nilai (Rp)","number"],["catatan","Catatan","text"],["status","Status",["aktif","selesai"]]]},
   };
   async function formulir(jenis, id, awal){
@@ -184,7 +203,8 @@
     const F = FORM[jenis];
     const isi = ([k,l,t])=>{ let v = x[k] ?? "";
       if (k === "nilai" && v !== "") v = v/100;
-      const c = Array.isArray(t) ? `<select name="${k}">${t.map(o=>`<option ${v===o?"selected":""}>${o}</option>`).join("")}</select>`
+      const c = t === "rek" ? `<select name="${k}"><option value="">(tidak diisi)</option>${(MJ.rek||[]).map(([o,n])=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(n)}</option>`).join("")}</select>`
+        : Array.isArray(t) ? `<select name="${k}">${t.map(o=>`<option ${v===o?"selected":""}>${o}</option>`).join("")}</select>`
         : t === "area" ? `<textarea name="${k}" rows="4">${esc(v)}</textarea>` : `<input name="${k}" type="${t}" value="${esc(v)}">`;
       return `<label class="mjf"><span>${l}</span>${c}</label>`; };
     openDrawer(`<div class="t1">${F.judul}</div>`, `<form id="mjForm">${F.f.map(isi).join("")}<div class="mjalat"><button class="btn" type="submit">Simpan</button>${id?`<button class="btn ghost" type="button" id="mjHapus">Hapus</button>`:""}</div></form>`);
