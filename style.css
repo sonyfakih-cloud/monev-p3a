@@ -470,3 +470,9 @@ body.ws-gab nav a[data-g]{display:flex}
 .mjchip.merah{background:#fde2e1;color:#7d1d1d;border-color:#f3b4b1}.mjchip.kuning{background:#fff4d6;color:#6b4c00;border-color:#efd48a}.mjchip.hijau{background:#e3f6e8;color:#135f2c;border-color:#b5e3c1}
 @media (max-width:700px){.mjsl{flex-wrap:wrap}.mjsl span{width:100%}}
 body.hal-mj #unduhBox,body.hal-mj #btnXls,body.hal-mj #btnPdf{display:none}
+
+/* v2.9.0 masukan manual */
+.mjas{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.mjas label{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:150px;max-width:100%}
+.mjas select,.mjas input{max-width:340px}
+.mjas .mjlihat,.mjas .mjbalik{flex-basis:100%}

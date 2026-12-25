@@ -342,6 +342,11 @@ function gabBars(A, W=720, H=260){
   }
   return s+`</svg>${legend([{c:"#14b8a6",l:"Pendapatan"},{c:"#2a7bc0",l:"Belanja"}])}`;
 }
+function gabDipakai(){   // angka yang dipakai menu Proyeksi Akhir Tahun (termasuk masukan manual)
+  const x = window.MJ && MJ.status && MJ.status.proyeksi, a = x && x.pendapatan, b = x && x.belanja; if (!a || !b) return "";
+  const baris = (label, u, v) => `<tr><td>${label}</td><td class="n">${fmt(u)}</td><td class="n">${fmt(v)}</td><td class="n"><b>${fmt(u-v)}</b></td></tr>`;
+  return baris("Proyeksi otomatis (menu Proyeksi Akhir Tahun)", a.otomatis, b.otomatis) + (a.manual || b.manual ? baris("Proyeksi dengan masukan manual", a.dipakai, b.dipakai) : "");
+}
 function gabSelisih(el, A){
   const {p,b,k} = A; let kp=0,kb=0;
   const rows = BLN.map((n,i)=>{ kp+=p.bulan[i]; kb+=b.bulan[i]; return {n, p:p.bulan[i], b:b.bulan[i], s:p.bulan[i]-b.bulan[i], kp, kb, i}; });
@@ -365,6 +370,7 @@ function gabSelisih(el, A){
       <tr><td>Realisasi s.d. ${BLN[k-1]}</td><td class="n">${fmt(P.ytd)}</td><td class="n">${fmt(Bq.ytd)}</td><td class="n">${fmt(P.ytd-Bq.ytd)}</td></tr>
       <tr><td>Metode linier</td><td class="n">${fmt(Math.round(P.linier))}</td><td class="n">${fmt(Math.round(Bq.linier))}</td><td class="n"><b>${fmt(Math.round(P.linier-Bq.linier))}</b></td></tr>
       <tr><td>Metode tren (median 3 bulan terakhir)</td><td class="n">${fmt(Math.round(P.tren))}</td><td class="n">${fmt(Math.round(Bq.tren))}</td><td class="n"><b>${fmt(Math.round(P.tren-Bq.tren))}</b></td></tr>
+      ${gabDipakai()}
       <tr><td>Target / Pagu</td><td class="n">${fmt(p.pagu)}</td><td class="n">${fmt(b.pagu)}</td><td class="n">${fmt(p.pagu-b.pagu)}</td></tr></tbody></table></div>`;
   }
   el.innerHTML = `<h2>Pendapatan vs Belanja — ${p.tahun}</h2>${gabPilihBulan()}<div class="tabseg">${tabs.map(([t,n])=>`<button class="${tab===t?"on":""}" onclick="G.tab='${t}';go('g_selisih')">${n}</button>`).join("")}</div>${isi}`;

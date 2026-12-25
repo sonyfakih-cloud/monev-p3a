@@ -30,13 +30,52 @@
       else if (b.t === "kpi") h += `<div class="kpi5">${b.x.map(x=>`<div class="card kpi"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join("")}</div>`;
       else if (b.t === "tabel"){ if (!b.cetak) h += tabel(b, i); }
       else if (b.t === "lampu") h += `<div class="mjlampu">${b.x.map(x=>`<div class="card mjl ${x[1]}"><i></i><div><b>${esc(x[0])}</b><small>${esc(x[2])}</small></div></div>`).join("")}</div>`;
-      else if (b.t === "arus") h += `<div class="card mjform"><label>Saldo awal rekening kas (Rp) <input id="mjSaldo" type="number" step="1000000" value="${Math.round((MJ.opsi.saldo ?? b.saldo/100))}"></label><span class="muted">0 = tampilkan perubahan kumulatif saja. Hanya untuk layar ini; tidak disimpan.</span></div>`;
+      else if (b.t === "arus") h += `<div class="card mjform"><label>Saldo awal rekening kas (Rp) <input id="mjSaldo" type="number" step="1000000" value="${Math.round((MJ.opsi.saldo ?? b.saldo/100))}"></label><span class="muted">0 = tampilkan perubahan kumulatif saja. Perubahan di sini hanya untuk layar ini; untuk disimpan dan dipakai semua menu, isi di Proyeksi Akhir Tahun.</span></div>`;
       else if (b.t === "skenario") h += skenarioHtml(b.dasar);
       else if (b.t === "sejak") h += `<div class="card mjform"><label>Tanggal transaksi setelah <input id="mjSejak" type="date" value="${esc(b.sejak)}"></label>
         ${b.potret.length > 1 ? `<label>Terbitan lama <select id="mjA">${opsiPotret(b, b.a ?? b.potret[b.potret.length-2].id)}</select></label><label>Terbitan baru <select id="mjB">${opsiPotret(b, b.b ?? b.potret[b.potret.length-1].id)}</select></label>` : ""}</div>`;
+      else if (b.t === "asumsi" && bolehUbah()) h += asumsiHtml(b);
     });
     tutup();
     return h;
+  }
+  /* ---- masukan manual sisa tahun (satu set untuk semua menu) */
+  function asumsiHtml(b){
+    MJ.asumsi = b;
+    const ws = Object.keys(b.pilihan);
+    return `<form class="card mjform mjas" id="mjAs">
+      <label>Bidang <select name="ws">${ws.map(w=>`<option value="${w}" ${w===(MJ.asWs||ws[0])?"selected":""}>${w==="pendapatan"?"Pendapatan":"Belanja"}</option>`).join("")}</select></label>
+      <label>Untuk <select name="kode"></select></label>
+      <label>Cara isi <select name="cara"><option value="tambahan">Tambahan sampai 31 Des</option><option value="akhir">Angka akhir tahun</option></select></label>
+      <label>Nilai (Rp) <input name="nilai" inputmode="numeric" autocomplete="off" placeholder="7.000.000.000"></label>
+      <label>Keterangan <input name="catatan" maxlength="200" placeholder="jangan isi nama pasien"></label>
+      <button class="btn sm" type="submit">Pakai angka ini</button>
+      <div class="mjlihat muted" id="mjAsLihat"></div>
+      <label>Saldo awal rekening kas (Rp) <input id="mjAsSaldo" inputmode="numeric" autocomplete="off"></label><button class="btn sm ghost" type="button" data-simpan="saldo">Simpan saldo</button>
+      <label>Hutang belum dibayar (Rp) <input id="mjAsHutang" inputmode="numeric" autocomplete="off"></label><button class="btn sm ghost" type="button" data-simpan="hutang">Simpan hutang</button>
+      ${b.ids.length ? `<div class="mjbalik"><span>Kembali ke otomatis:</span> ${b.ids.map(([i,n])=>`<button type="button" class="btn sm ghost" data-balik="${i}">✕ ${esc(n)}</button>`).join(" ")} <button type="button" class="btn sm" data-balik="semua">Semua ke otomatis</button></div>` : ""}
+    </form>`;
+  }
+  const angka = v => Number(String(v).replace(/Rp|\.|\s/g,"").replace(",", ".")) || 0;
+  async function kirimAsumsi(data){
+    const r = await api("mj_ubah", "asumsi", data);
+    if (!r || !r.ok){ toast(r ? r.error : "Gagal menyimpan", 7000); return; }
+    delete MJ.opsi.saldo; SK.saldo = null; toast("Tersimpan. Angka semua menu dihitung ulang."); render(S.page); segarStatus();
+  }
+  function asumsiPasang(el){
+    const f = el.querySelector("#mjAs"); if (!f) return;
+    const b = MJ.asumsi, E = f.elements;
+    const lihat = ()=>{
+      const x = b.pilihan[E.ws.value], r = x.baris.find(r=>r[0]===E.kode.value), n = angka(E.nilai.value)*100, akhir = E.cara.value === "akhir";
+      $("#mjAsLihat").textContent = `Realisasi s.d. ${x.tgl}: ${rpS(r[2])}.` + (E.nilai.value ? (akhir ? ` Tambahan yang diperlukan: ${rpS(n - r[2])}.` : ` Akhir tahun menjadi: ${rpS(r[2] + n)}.`) : "");
+    };
+    const isiKode = ()=>{ E.kode.innerHTML = b.pilihan[E.ws.value].baris.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join(""); lihat(); };
+    E.ws.onchange = ()=>{ MJ.asWs = E.ws.value; isiKode(); };
+    E.kode.onchange = E.cara.onchange = E.nilai.oninput = lihat;
+    isiKode();
+    f.onsubmit = e=>{ e.preventDefault(); kirimAsumsi({jenis:"proyeksi", ws:E.ws.value, kode:E.kode.value, cara:E.cara.value, nilai:E.nilai.value, catatan:E.catatan.value}); };
+    f.querySelectorAll("[data-simpan]").forEach(t=>t.onclick = ()=>kirimAsumsi({jenis:t.dataset.simpan, nilai:$(t.dataset.simpan==="saldo"?"#mjAsSaldo":"#mjAsHutang").value}));
+    f.querySelectorAll("[data-balik]").forEach(t=>t.onclick = ()=>kirimAsumsi(t.dataset.balik === "semua" ? {reset:true} : {hapus:+t.dataset.balik}));
   }
   const opsiPotret = (b, pilih) => b.potret.map(p=>`<option value="${p.id}" ${+pilih===p.id?"selected":""}>${esc(p.waktu.replace("T"," ").slice(0,16))} · ${esc(p.sebab)}</option>`).join("");
 
@@ -90,6 +129,7 @@
       ${html(r.blok)}`;
     el.dataset.isi = p;
     pasang(el, p);
+    asumsiPasang(el);
     if (p === "mj_skenario") skenarioHitung();
     if (p === "mj_arus") arusUlang(r.blok);
   }
