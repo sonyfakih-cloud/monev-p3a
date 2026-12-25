@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monev P3A</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="login.css">
+<link rel="icon" href="img/logo.png">
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="brand"><div class="logo"><img src="img/logo.png" alt="Logo Monev P3A" width="30" height="30"></div><div class="bname"><b>Monev P3A</b><small id="brandSub">Realisasi Belanja</small></div></div>
+  <div class="wsw" id="wsw" role="tablist" aria-label="Ruang kerja"><button data-ws="belanja" data-ab="B" class="on" title="Bendahara Pengeluaran: realisasi belanja">Belanja</button><button data-ws="pendapatan" data-ab="P" title="Bendahara Penerimaan: realisasi pendapatan">Pendapatan</button><button data-ws="gabungan" data-ab="G" title="Gabungan & Eksekutif: Pendapatan dan Belanja berdampingan">Gabungan</button></div>
+  <div class="sbox">
+    <label class="search"><span>🔍</span><input id="navQ" placeholder="Cari menu" autocomplete="off"><kbd>Ctrl K</kbd></label>
+    <button id="btnCollapse" class="collapse" title="Ciutkan / lebarkan sidebar">⇤</button>
+  </div>
+  <nav id="nav">
+    <a data-page="beranda" data-t="Beranda"><i>🏠</i><span>Beranda</span></a>
+    <a data-page="tanya" data-t="Tanya Analis"><i>💬</i><span>Tanya Analis</span></a>
+    <div class="ngrp"><b>1</b> Tahun Berjalan <small id="ngTh"></small></div>
+    <a data-page="dashboard" class="active" data-t="Ringkasan"><i>📊</i><span>Ringkasan</span></a>
+    <a data-page="rekening" data-t="Per Rekening"><i>📁</i><span>Per Rekening</span></a>
+    <a data-page="bulanan" data-t="Pola per Bulan"><i>📅</i><span>Pola per Bulan</span></a>
+    <a data-page="banding" data-t="Analisis Grafik"><i>⚖️</i><span>Analisis Grafik</span></a>
+    <a data-page="transaksi" data-t="Transaksi BKU"><i>🧾</i><span>Transaksi BKU</span></a>
+    <a data-ws="p" data-page="setor" data-t="Penyetoran (STS)"><i>🏦</i><span>Penyetoran (STS)</span></a>
+    <a data-ws="b" data-page="hutang" data-t="Kebutuhan & Hutang (bulan pembelian)"><i>💊</i><span>Kebutuhan & Hutang</span></a>
+    <div class="ngrp"><b>2</b> Banding Tahun <small>2025 · 2024 · Tren</small></div>
+    <a data-page="tahunlalu" data-tab="ringkas" data-t="Banding Tahun · Ringkasan Banding"><i>🔁</i><span>Ringkasan Banding</span></a>
+    <a data-page="tahunlalu" data-tab="rek" data-t="Banding Tahun · Per Rekening"><i>📁</i><span>Per Rekening</span></a>
+    <a data-page="tahunlalu" data-tab="bulan" data-t="Banding Tahun · Pola per Bulan"><i>📅</i><span>Pola per Bulan</span></a>
+    <a data-page="tahunlalu" data-tab="analisis" data-t="Banding Tahun · Analisis Grafik"><i>✨</i><span>Analisis Grafik</span></a>
+    <a data-ws="b" data-page="tahunlalu" data-tab="hutang" data-t="Banding Tahun · Kewajiban & Hutang"><i>🧮</i><span>Kewajiban & Hutang</span></a>
+    <div class="ngrp"><b>3</b> Data & Mutu</div>
+    <a data-page="databku" data-t="Impor BKU (Data BKU per Periode)"><i>🗃️</i><span>Impor BKU</span><em id="navData" class="badge ok"></em></a>
+    <a data-page="master" data-t="Master Rekening"><i>🗂️</i><span>Master Rekening</span><em id="navMaster" class="badge ok"></em></a>
+    <a data-page="tahunlalu" data-tab="peta" data-t="Konversi Kode"><i>🔀</i><span>Konversi Kode</span></a>
+    <a data-ws="b" data-page="pajak" data-t="Pajak & Iuran"><i>🏛️</i><span>Pajak & Iuran</span></a>
+    <a data-page="tahunlalu" data-tab="anomali" data-t="Anomali"><i>🔎</i><span>Anomali</span></a>
+    <a data-page="integritas" data-t="Uji Integritas (Peringatan Integritas Data)"><i>📣</i><span>Uji Integritas</span><em id="navBadge" class="badge y"></em></a>
+    <a data-ws="g" data-page="g_ringkasan" data-t="Ringkasan Eksekutif"><i>🧭</i><span>Ringkasan Eksekutif</span></a>
+    <a data-ws="g" data-page="g_selisih" data-t="Pendapatan vs Belanja"><i>⚖️</i><span>Pendapatan vs Belanja</span></a>
+    <a data-ws="g" data-page="g_analisis" data-t="Analisis Gabungan"><i>📈</i><span>Analisis Gabungan</span></a>
+    <div class="ngrp ngfoot"><b>·</b> Bantuan</div>
+    <a data-page="panduan" data-t="Cara Hitung"><i>📘</i><span>Cara Hitung</span></a>
+  </nav>
+  <div class="side-foot" id="sideFoot"></div>
+</aside>
+
+<main>
+  <div class="hak" aria-label="Hak cipta"><span class="hak-t">© 2026, Sony Fakih</span></div>
+  <header class="top">
+    <div class="crumb"><span class="home" onclick="S.model?go('dashboard'):null" title="Beranda">⌂</span><span class="sep">/</span><b id="crumb">Beranda</b></div>
+    <div class="clock"><span id="clkDate"></span> <b id="clkTime"></b> <small id="clkTz">WIB</small></div>
+    <div class="unitper">
+      <div class="unit" id="unitBox" title="Klik untuk mengubah profil & unit"><b id="unitRole">MONITORING & EVALUASI BELANJA</b><small id="unitName">Unit belum diatur</small><span class="chev">⌄</span></div>
+      <div class="per"><button id="btnPer" class="perbtn" disabled title="Ubah periode di bilah filter (bawah banner)"><small>PERIODE</small><b id="perTxt">—</b><span class="chev">⌄</span></button>
+    </div>
+    <div class="pick"><button id="btnBell" class="bell" title="Notifikasi integritas data">🔔<i id="bellDot" hidden></i></button><div id="bellPop" class="pop bellpop" hidden></div></div>
+    <button id="btnProfil" class="profil" title="Ubah profil"><span id="avatar" class="avatar">?</span><b id="profName">Atur nama</b></button>
+  </header>
+
+  <div class="content" id="content">
+    <div class="banner">
+      <div class="btitle"><h1 id="bTitle">Selamat datang</h1><span id="bBadge" class="bbadge" hidden></span></div>
+      <div class="btools">
+        <button id="btnOpen" class="btn glass">📂 Buka File BKU</button>
+        <button id="btnXls" class="btn glass" disabled>⬇ Excel</button>
+        <button id="btnPdf" class="btn glass" disabled>⬇ PDF</button>
+        <div id="unduhBox" class="unduhbox"><span id="unduhApa" class="unduhapa">Unduh menu ini</span>
+          <button id="btnUPdf" class="btn glass" disabled title="Isi menu yang sedang dibuka sebagai PDF">⬇ PDF</button>
+          <button id="btnUDocx" class="btn glass" disabled title="Isi menu yang sedang dibuka sebagai dokumen Word">⬇ DOCX</button>
+          <button id="btnUXlsx" class="btn glass" disabled title="Belanja BLUD + sheet per PPKOM/PPTK + menu ini; pilih rumus hidup atau angka jadi">⬇ XLSX ▾</button>
+          <label class="unduhkotak" title="Kotak Analisis Biaya dan Cara Hitung per rekening yang ikut di unduhan PDF, DOCX, dan XLSX">+ Analisis &amp; Cara Hitung
+            <select id="uKotak"><option value="semua">semua rekening di layar</option><option value="25">25 rekening terbesar</option><option value="10">10 rekening terbesar</option><option value="1">1 rekening (terakhir dibuka)</option><option value="0">tidak ikut</option></select></label>
+          <div id="ddXlsx" class="pop ddx" hidden>
+            <button data-m="rumus"><b>Rumus hidup</b><small>LET, LAMBDA, VSTACK, HSTACK. Angka ikut berubah bila data atau parameter diubah. Perlu Excel 2024 atau Microsoft 365.</small></button>
+            <button data-m="angka"><b>Angka jadi</b><small>Susunan sheet sama, isinya nilai. Bisa dibuka di semua versi Excel.</small></button>
+            <div class="ddl">Rekap lengkap (format lama)<span><button data-m="lama" data-j="excel">Excel</button><button data-m="lama" data-j="pdf">PDF</button></span></div>
+          </div></div>
+      </div>
+      <div class="quadw"><div class="quad" id="quad" title="Klik untuk memilih gerakan animasi" role="button" aria-label="Animasi empat kotak; klik untuk memilih gerakan">
+        <div class="qb" data-k="kuning"><div class="qi"><img src="img/kotak_kuning.png" alt=""><span class="qs" style="-webkit-mask-image:url(img/kotak_kuning.png);mask-image:url(img/kotak_kuning.png)"></span></div></div>
+        <div class="qb" data-k="oranye"><div class="qi"><img src="img/kotak_oranye.png" alt=""><span class="qs" style="-webkit-mask-image:url(img/kotak_oranye.png);mask-image:url(img/kotak_oranye.png)"></span></div></div>
+        <div class="qb" data-k="hijau"><div class="qi"><img src="img/kotak_hijau.png" alt=""><span class="qs" style="-webkit-mask-image:url(img/kotak_hijau.png);mask-image:url(img/kotak_hijau.png)"></span></div></div>
+        <div class="qb" data-k="biru"><div class="qi"><img src="img/kotak_biru.png" alt=""><span class="qs" style="-webkit-mask-image:url(img/kotak_biru.png);mask-image:url(img/kotak_biru.png)"></span></div></div>
+      </div><div id="quadPop" class="pop bellpop quadpop" hidden></div></div>
+    </div>
+    <div class="fbar" id="fbar" hidden>
+      <div class="frow">
+        <span class="flbl">📅 Bulan</span>
+        <div class="seg" id="segMode" role="tablist">
+          <button data-m="sd" title="Januari s.d. bulan terpilih (kumulatif)">s.d. bulan</button>
+          <button data-m="bulan" title="Hanya satu bulan">Per bulan</button>
+          <button data-m="rentang" title="Dari bulan … sampai bulan …">Rentang</button>
+          <button data-m="tanggal" title="Pilih tanggal atau rentang tanggal (mis. 1 Maret s.d. 15 Juli, atau satu hari). Menggantikan pilihan bulan.">Tanggal</button>
+        </div>
+        <select id="selMode" hidden><option value="sd">s.d. bulan</option><option value="bulan">hanya bulan</option><option value="rentang">rentang bulan</option><option value="tanggal">tanggal</option></select>
+        <span class="fsel"><span id="sdTxt" hidden>Dari</span><select id="selDari" hidden title="Bulan awal"></select><span id="sdTo" hidden>s.d.</span><select id="selBulan" title="Bulan"></select></span>
+        <span class="fsel tglbox" id="tglBox" hidden><label>Dari <input type="date" id="tglA" title="Tanggal awal (ikut dihitung)"></label><label>s.d. <input type="date" id="tglB" title="Tanggal akhir (ikut dihitung)"></label>
+          <button class="btn sm ghost" id="tgl1Hari" title="Jadikan satu hari: tanggal akhir = tanggal awal">1 hari</button></span>
+        <div class="mchips" id="mChips" title="Klik bulan untuk memilih. Mode Rentang: klik bulan awal lalu bulan akhir."></div>
+        <span class="fsp"></span>
+        <label class="fmini" title="Acuan serapan yang dianggap wajar. Default linier: jumlah bulan ÷ 12 × 100% (mode Tanggal: jumlah hari ÷ hari setahun × 100%)">Acuan % <input id="inpAcuan" type="number" step="0.01" min="0" max="100"></label>
+        <label class="fmini" title="Selisih poin di bawah acuan yang masih dianggap 'sedikit di bawah'">Toleransi <input id="inpTol" type="number" step="1" min="0" max="100" value="20"></label>
+        <div class="fnote"><span id="perAktif" class="peraktif"></span><span id="tglMsg" class="tglmsg"></span></div>
+      </div>
+      <div class="frow">
+        <span class="flbl">📁 Rekening</span>
+        <div class="pick rekpick"><label class="rekq">🔍<input id="fRekQ" type="search" placeholder="Ketik nama atau kode rekening untuk memilih… (mis. obat, 5.1.02)" autocomplete="off"></label>
+          <div id="rekPop" class="pop" hidden></div></div>
+        <button id="btnRek" class="btn sm ghost" disabled title="Buka daftar semua rekening">Daftar ▾</button>
+        <button id="btnRekAll" class="btn sm" title="Kembali ke semua rekening">Semua rekening</button>
+        <div class="rchips" id="rekChips"></div>
+      </div>
+      <div class="frow" id="ppRow" hidden>
+        <span class="flbl">👤 PPKOM</span>
+        <div class="rchips ppchips" id="ppChips" title="Pejabat Pembuat Komitmen per rekening (dari Master Rekening). Hanya Tahun Berjalan Belanja."></div>
+      </div>
+      <div class="frow">
+        <span class="flbl">🏷 Tingkat</span>
+        <div class="seg" id="segTk" title="Tingkat kode rekening: data diringkas per kode pada tingkat ini">
+          <button data-t="1" title="Akun, mis. 5 Belanja Daerah">1 Akun</button>
+          <button data-t="2" title="Kelompok, mis. 5.1 Belanja Operasi">2 Kelompok</button>
+          <button data-t="3" title="Jenis, mis. 5.1.01 Belanja Pegawai">3 Jenis</button>
+          <button data-t="4" title="Objek, mis. 5.1.01.01 Belanja Gaji dan Tunjangan ASN">4 Objek</button>
+          <button data-t="5" title="Rincian Objek, mis. 5.1.01.01.001 Belanja Gaji Pokok ASN">5 Rincian Objek</button>
+          <button data-t="6" title="Sub Rincian Objek = rekening rinci, mis. 5.1.01.01.001.00001 Belanja Gaji Pokok PNS">6 Rinci</button>
+          <button data-t="7" title="Pendapatan: mis. 4.1.02.01.001.00005.001 Pendapatan Langsung (Pasien Umum)" hidden>7 Sub Rincian Lanjutan</button>
+          <button data-t="8" title="Pendapatan: sub-kode rinci, mis. 4.1.02.01.001.00005.001.03 Rawat Jalan" hidden>8 Sub-kode</button>
+        </div>
+        <span class="tkpath" id="tkPath"></span>
+      </div>
+    </div>
+    <div class="subhead"><h2 id="subTitle">Monev P3A (Program Perencanaan Pendapatan dan Anggaran)</h2><div id="fileName" class="fname"></div><div id="fileMeta" class="fmeta"></div></div>
+
+  <section id="welcome" class="page show">
+    <div class="welcome">
+      <h1>Monev P3A</h1>
+      <p class="appfull"><b>Program Perencanaan Pendapatan dan Anggaran</b> · <span id="wsDesc">monitoring realisasi belanja berbasis BKU</span></p>
+      <p id="wsBuka">Buka file <b>BKU Bendahara Pengeluaran (.xlsx)</b> hasil cetak SIPD. Aplikasi membaca sheet BKU
+        (baris judul <i>No · No Bukti · Tanggal · Uraian · Kode Rekening · Penerimaan · Pengeluaran · Saldo</i>)
+        dan sheet LPJ fungsional (kolom <i>Jumlah Anggaran</i>) sebagai sumber pagu.</p>
+      <p>Setiap angka direkonsiliasi: saldo berjalan per baris, total kaki BKU, saldo bank, LPJ per rekening, hirarki pagu, dan pajak.</p>
+      <button id="btnOpen2" class="btn big">📂 Pilih File BKU</button>
+      <button id="btnLast" class="btn ghost big" hidden>↻ Buka file terakhir</button>
+      <p class="note">Sudah punya data? Cukup unduh BKU untuk <b>periode yang belum ada</b> (mis. 17–20 Desember) lalu buka di sini; aplikasi menggabungkannya dengan data tersimpan. Lihat menu <b>Data BKU per Periode</b>.</p>
+      <div id="lastFile" class="muted"></div>
+    </div>
+  </section>
+
+  <section id="beranda" class="page"></section>
+  <section id="tanya" class="page"></section>
+  <section id="g_ringkasan" class="page"></section>
+  <section id="g_selisih" class="page"></section>
+  <section id="g_analisis" class="page"></section>
+  <section id="dashboard" class="page"></section>
+  <section id="rekening" class="page"></section>
+  <section id="hutang" class="page"></section>
+  <section id="tahunlalu" class="page"></section>
+  <section id="transaksi" class="page"></section>
+  <section id="banding" class="page"></section>
+  <section id="bulanan" class="page"></section>
+  <section id="setor" class="page"></section>
+  <section id="pajak" class="page"></section>
+  <section id="master" class="page"></section>
+  <section id="databku" class="page"></section>
+  <section id="integritas" class="page"></section>
+  <section id="panduan" class="page"></section>
+  </div>
+</main>
+
+<div id="overlay" class="overlay"></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="dhead"><div id="dTitle"></div><button id="dClose" class="x" title="Tutup (Esc)">✕</button></div>
+  <div id="ktkBar" class="ktkbar" hidden><span>Unduh kotak ini (Analisis Biaya + Cara Hitung):</span><button class="btn sm" data-f="pdf">⬇ PDF</button><button class="btn sm" data-f="docx">⬇ DOCX</button><button class="btn sm" data-f="xlsx" data-m="rumus" title="Perlu Excel 2024 atau Microsoft 365">⬇ XLSX rumus hidup</button><button class="btn sm ghost" data-f="xlsx" data-m="angka">⬇ XLSX angka jadi</button></div>
+  <div id="dBody" class="dbody"></div>
+</aside>
+<div id="loading" class="loading" hidden><div class="spin"></div><div id="loadingTxt">Membaca file…</div></div>
+<div id="toast" class="toast"></div>
+<div id="tip" class="tip"></div>
+<script src="config.js"></script>
+<script src="shim.js"></script>
+<script src="login.js"></script>
+<script src="tingkat.js"></script>
+<script src="biaya.js"></script>
+<script src="app.js"></script>
+<script src="potongan.js"></script>
+<script src="hutang.js"></script>
+<script src="tahunlalu.js"></script>
+<script src="tahunlalu3.js"></script>
+<script src="prediksi.js"></script>
+<script src="viz.js"></script>
+<script src="pendapatan.js"></script>
+<script src="kepala.js"></script>
+<script src="menu.js"></script>
+<script src="unduh.js"></script>
+<script src="unduh_kotak.js"></script>
+<script src="kotak.js"></script>
+<script src="tanya.js"></script>
+</body>
+</html>
