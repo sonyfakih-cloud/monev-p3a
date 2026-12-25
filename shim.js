@@ -73,6 +73,19 @@
     } catch (e){ el.textContent = "Tanggal data tidak terbaca: " + e.message; }
   }
 
+  /* ---- profil disimpan di browser ini (mesin Python hanya punya memori sementara; config.json tidak ikut diterbitkan) */
+  const kunciProfil = () => "monev_profil_web_" + S.user;
+  function ingatProfil(p){
+    if (!p) return;
+    const kunci = p.tamu ? ["ciut", "animasi"] : ["nama", "jabatan", "unit", "foto", "ciut", "animasi"];
+    try { localStorage.setItem(kunciProfil(), JSON.stringify(Object.fromEntries(kunci.filter(k => k in p).map(k => [k, p[k]])))); }
+    catch (e){ pesan("Profil tidak bisa disimpan di browser ini (penyimpanan penuh atau diblokir).", 7000); }
+  }
+  async function pulihkanProfil(){
+    let p; try { p = JSON.parse(localStorage.getItem(kunciProfil())); } catch (e){ return; }
+    if (p) await kerja("panggil", { nama: "profil_set", args: [p] });
+  }
+
   async function panggil(nama, args){
     let berkas = null;
     if (BUKA[nama]){
@@ -81,6 +94,7 @@
       berkas = { nama: f.name, bytes: new Uint8Array(await f.arrayBuffer()) };
     }
     const h = await kerja("panggil", { nama, args, berkas });
+    if (nama === "profil_set" && h.r && h.r.ok) ingatProfil(h.r.profil);
     if (h.unduh) simpan(h.unduh.nama, h.unduh.bytes);
     if (UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau){ S.belum = true; segarInfo(); }
     return h.r;
@@ -112,6 +126,7 @@
         await kerja("mulai", { peran: peran === "admin" ? "admin" : "pembaca", garam: S.garam, paket });
       } catch (e){ S.token = null; return { ok: false, error: e.message }; }
       S.peran = peran; S.user = u; S.gender = gender || "pria"; S.belum = false;
+      await pulihkanProfil().catch(() => {});
       segarInfo();
       pesan("Siap.", 1500);
       if (peran === "admin") setTimeout(panelAdmin, 800);
@@ -203,6 +218,7 @@
         const berkas = [];
         for (const [rel, f] of dipilih) berkas.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()) });
         await kerja("folder", { berkas });
+        await pulihkanProfil();
         if (window.muatUlangData) await window.muatUlangData();
         S.belum = true; segarInfo();
         const n = p => berkas.filter(b => b.rel.startsWith(p)).length;
