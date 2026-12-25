@@ -109,6 +109,16 @@
   };
   window.pywebview = { api: new Proxy(api, { get: (t, k) => k in t ? t[k] : (typeof k === "string" && k !== "then" ? (...a) => panggil(k, a).catch(e => ({ ok: false, error: e.message })) : undefined) }) };
 
+  /* Cari folder data (yang memuat bku/indeks.json) di dalam pilihan: folder MonevP3A sendiri atau induknya. */
+  function cariData(fs){
+    const awalan = fs.map(f => f.webkitRelativePath).filter(p => /^(.+\/)bku\/indeks\.json$/.test(p)).map(p => p.slice(0, -"bku/indeks.json".length));
+    const dasar = awalan.find(a => /(^|\/)MonevP3A\/$/i.test(a)) || (awalan.length === 1 ? awalan[0] : null);
+    if (!dasar) return null;
+    return fs.filter(f => f.webkitRelativePath.startsWith(dasar)).map(f => [f.webkitRelativePath.slice(dasar.length), f])
+      .filter(([rel]) => /^(bku|bku_pendapatan|banding|banding_pendapatan)\/[^/]+\.json$|^master_(rekening|pendapatan)\.json$/.test(rel));
+  }
+  const gagal = t => typeof alertBox === "function" ? alertBox("Data belum terambil", t) : alert(t);
+
   /* ---- panel admin: ambil data dari folder desktop & terbitkan ke pejabat */
   function panelAdmin(){
     if (document.getElementById("panelAdmin")) return;
@@ -118,16 +128,18 @@
     document.body.appendChild(d);
     d.querySelector("#paTutup").onclick = () => d.remove();
     d.querySelector("#paFolder").onclick = async () => {
-      const fs = (await pilih("", true)).filter(f => /\.json$/i.test(f.name));
-      const berkas = [];
-      for (const f of fs){
-        const rel = f.webkitRelativePath.split("/").slice(1).join("/");
-        if (/^(bku|bku_pendapatan|banding|banding_pendapatan)\/[^/]+\.json$|^master_(rekening|pendapatan)\.json$/.test(rel)) berkas.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()) });
-      }
-      if (!berkas.some(b => b.rel === "bku/indeks.json")) return pesan("Folder itu bukan folder data Monev P3A (pilih %APPDATA%\\MonevP3A).", 8000);
-      try { await kerja("folder", { berkas }); pesan(`${berkas.length} berkas dibaca. Periksa angkanya lewat menu, lalu tekan Terbitkan. Halaman disegarkan…`, 6000);
+      const fs = await pilih("", true);
+      if (!fs.length) return pesan("Tidak ada berkas yang dipilih.", 6000);
+      const dipilih = cariData(fs);
+      if (!dipilih) return gagal(`Data BKU tidak ditemukan di folder "${fs[0].webkitRelativePath.split("/")[0]}" (${fs.length} berkas). Pilih folder MonevP3A itu sendiri, bukan salah satu isinya seperti bku atau banding. Di jendela pilih folder, tempel %APPDATA% di kolom alamat, tekan Enter, klik sekali folder MonevP3A, lalu tekan Upload.`);
+      try {
+        const berkas = [];
+        for (const [rel, f] of dipilih) berkas.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()) });
+        await kerja("folder", { berkas });
         if (window.muatUlangData) await window.muatUlangData();
-      } catch (e){ pesan(e.message, 8000); }
+        const n = p => berkas.filter(b => b.rel.startsWith(p)).length;
+        pesan(`${berkas.length} berkas dibaca (bku ${n("bku/")}, pendapatan ${n("bku_pendapatan/")}, banding ${n("banding/")}, banding pendapatan ${n("banding_pendapatan/")}). Periksa angkanya, lalu tekan Terbitkan.`, 12000);
+      } catch (e){ gagal(e.message); }
     };
     d.querySelector("#paTerbit").onclick = async () => {
       if (!confirm("Terbitkan data yang sedang tampil ke semua pejabat? Data terbitan sebelumnya akan diganti.")) return;
