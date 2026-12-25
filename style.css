@@ -448,3 +448,25 @@ body.ws-gab nav a[data-page="tanya"]{display:flex}
 @media (prefers-reduced-motion:reduce){#tanya *{animation:none!important}}
 
 body.akun-tamu #btnOpen,body.akun-tamu #btnOpen2,body.akun-tamu #btnLast{display:none!important}
+
+/* ---- v2.8.0: menu manajemen */
+body.ws-gab nav a[data-g]{display:flex}
+.mjalat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.mjalat .fsp{flex:1}
+.mjkartu{margin:12px 0}.mjkartu h3{margin-top:0}
+.mjp{font-size:12.5px;margin:8px 0}p.mjp{color:var(--mut)}
+.mjtw{max-height:none;margin:8px 0;overflow:auto}.mjtw table{font-size:12.5px}.mjtw td.n{white-space:nowrap}.mjtw td.minus{color:#b42318;font-weight:700}
+.mjtw tr.klik,.chk.klik{cursor:pointer}.mjaksi{width:1%}
+.mjbar{height:4px;background:#e5ebf1;border-radius:3px;margin-top:3px;min-width:60px}.mjbar i{display:block;height:4px;border-radius:3px;background:#2a7bc0}
+.mjlampu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.mjl{display:flex;gap:10px;align-items:center}.mjl i{width:18px;height:18px;border-radius:50%;flex:none}.mjl small{display:block;color:var(--mut)}
+.mjl.hijau i{background:#34c759}.mjl.kuning i{background:#e0a31e}.mjl.merah i{background:#e5534b}
+.mjpaket{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.mjpaket div{flex:1;min-width:220px}
+.mjform{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}.mjform input,.mjform select{font:inherit;padding:4px 6px}
+.mjsk{flex-direction:column;align-items:stretch}.mjsk>.seg,.mjsk>.btn{align-self:flex-start}
+.mjsl{display:flex;gap:10px;align-items:center}.mjsl span{width:210px;flex:none}.mjsl input[type=range]{flex:1;min-width:80px}.mjsl b{width:52px;text-align:right}
+.mjf{display:block;margin-bottom:10px}.mjf span{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}.mjf input,.mjf select,.mjf textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px}
+.mjstatus{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.mjstatus[hidden]{display:none}
+.mjchip{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:3px 11px;cursor:pointer}
+.mjchip.merah{background:#fde2e1;color:#7d1d1d;border-color:#f3b4b1}.mjchip.kuning{background:#fff4d6;color:#6b4c00;border-color:#efd48a}.mjchip.hijau{background:#e3f6e8;color:#135f2c;border-color:#b5e3c1}
+@media (max-width:700px){.mjsl{flex-wrap:wrap}.mjsl span{width:100%}}
+body.hal-mj #unduhBox,body.hal-mj #btnXls,body.hal-mj #btnPdf{display:none}

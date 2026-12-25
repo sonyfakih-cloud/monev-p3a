@@ -55,7 +55,7 @@
   const BUKA = { pilih_file: ".xlsx,.xlsm", master_impor: ".xlsx,.xlsm", banding_impor_bku: ".xlsx,.xlsm", banding_impor_konversi: ".xlsx,.xlsm", profil_foto: "image/*" };
 
   const UBAH = new Set(["muat", "pilih_file", "bku_terapkan", "bku_hapus", "bku_kosongkan", "master_terapkan", "master_hapus",
-    "banding_impor_bku", "banding_impor_konversi", "banding_hapus", "banding_kelompok"]);
+    "banding_impor_bku", "banding_impor_konversi", "banding_hapus", "banding_kelompok", "mj_ubah"]);
 
   /* ---- baris "Data s.d. ..., diterbitkan ..." di atas setiap halaman */
   const tgl = t => t ? t.slice(0, 10).split("-").reverse().join("/") : "belum ada";
@@ -101,7 +101,7 @@
   }
 
   const api = {
-    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.7.0 web", masuk: false, potongan: [] }; },
+    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.8.0 web", masuk: false, potongan: [] }; },
     async login_status(){ return S.peran ? { masuk: true, user: S.user } : { masuk: false }; },
     async login_profil(){ return { ok: true, foto: "" }; },
     async login(username, password, gender){
@@ -154,7 +154,7 @@
     const dasar = awalan.find(a => /(^|\/)MonevP3A\/$/i.test(a)) || (awalan.length === 1 ? awalan[0] : null);
     if (!dasar) return null;
     return fs.filter(f => f.webkitRelativePath.startsWith(dasar)).map(f => [f.webkitRelativePath.slice(dasar.length), f])
-      .filter(([rel]) => /^(bku|bku_pendapatan|banding|banding_pendapatan)\/[^/]+\.json$|^master_(rekening|pendapatan)\.json$/.test(rel));
+      .filter(([rel]) => /^(bku|bku_pendapatan|banding|banding_pendapatan|manajemen)\/[^/]+\.json$|^master_(rekening|pendapatan)\.json$/.test(rel));
   }
   const namaCadangan = () => `admin/cadangan-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "")}.zip`;
 

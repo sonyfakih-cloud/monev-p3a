@@ -119,9 +119,9 @@ function kepalaUpd(){
   const per = m ? `${periodeTxt()} ${m.meta.tahun}` : "—";
   $("#perTxt").textContent = m ? per.toUpperCase() : "—";
   $("#btnPer").disabled = !m; $("#btnRek").disabled = !m;
-  $("#fbar").hidden = !m || p==="welcome" || p==="hutang" || p==="tahunlalu" || p==="beranda" || p==="tanya" || p.startsWith("g_");   // v1.7.0/v1.8.0: halaman ini memakai filter sendiri
+  $("#fbar").hidden = !m || p==="welcome" || p==="hutang" || p==="tahunlalu" || p==="beranda" || p==="tanya" || p.startsWith("g_") || p.startsWith("mj_");   // v1.7.0/v1.8.0: halaman ini memakai filter sendiri
   const unit = K.profil.unit || unitBku();
-  $("#subTitle").textContent = p==="tanya" ? "Pertanyaan pimpinan dan bendahara, dijawab dari data BKU yang sedang dimuat" : p.startsWith("g_") ? "Pendapatan dan Belanja berdampingan · hanya membaca data kedua ruang kerja" : !m ? (p==="welcome" ? "Monev P3A (Program Perencanaan Pendapatan dan Anggaran)" : t) :
+  $("#subTitle").textContent = p.startsWith("mj_") || p==="g_pimpinan" ? "Untuk manajemen · dihitung dari data BKU yang sedang dimuat" : p==="tanya" ? "Pertanyaan pimpinan dan bendahara, dijawab dari data BKU yang sedang dimuat" : p.startsWith("g_") ? "Pendapatan dan Belanja berdampingan · hanya membaca data kedua ruang kerja" : !m ? (p==="welcome" ? "Monev P3A (Program Perencanaan Pendapatan dan Anggaran)" : t) :
     (p==="dashboard" ? `Ringkasan Realisasi ${isPend()?"Pendapatan":"Belanja"}${unit?" "+unit:""}` : t) + ` — Periode ${per}` + (selAda() ? ` · ${filtTxt()}` : "") + (S.tingkat<TKMAX() ? ` · ${tkNama(S.tingkat)}` : "") + (S.tkInduk ? ` di bawah ${S.tkInduk}` : "");
   renderProfil(); renderBell();
 }

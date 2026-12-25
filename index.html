@@ -20,6 +20,8 @@
   </div>
   <nav id="nav">
     <a data-page="beranda" data-t="Beranda"><i>🏠</i><span>Beranda</span></a>
+    <a data-g data-page="mj_peringatan" data-t="Peringatan Otomatis"><i>🚨</i><span>Peringatan Otomatis</span></a>
+    <a data-g data-page="mj_catatan" data-t="Catatan & Tindak Lanjut"><i>📝</i><span>Catatan & Tindak Lanjut</span></a>
     <a data-page="tanya" data-t="Tanya Analis"><i>💬</i><span>Tanya Analis</span></a>
     <div class="ngrp"><b>1</b> Tahun Berjalan <small id="ngTh"></small></div>
     <a data-page="dashboard" class="active" data-t="Ringkasan"><i>📊</i><span>Ringkasan</span></a>
@@ -29,6 +31,11 @@
     <a data-page="transaksi" data-t="Transaksi BKU"><i>🧾</i><span>Transaksi BKU</span></a>
     <a data-ws="p" data-page="setor" data-t="Penyetoran (STS)"><i>🏦</i><span>Penyetoran (STS)</span></a>
     <a data-ws="b" data-page="hutang" data-t="Kebutuhan & Hutang (bulan pembelian)"><i>💊</i><span>Kebutuhan & Hutang</span></a>
+    <a data-page="mj_proyeksi" data-t="Proyeksi Akhir Tahun"><i>🔮</i><span>Proyeksi Akhir Tahun</span></a>
+    <a data-ws="b" data-page="mj_ppkom" data-t="Kartu PPKOM & PPTK"><i>👤</i><span>Kartu PPKOM & PPTK</span></a>
+    <a data-ws="b" data-page="mj_pagu" data-t="Pagu & Geser Anggaran"><i>🚧</i><span>Pagu & Geser Anggaran</span></a>
+    <a data-ws="b" data-page="mj_umur" data-t="Hutang & Umur"><i>⏳</i><span>Hutang & Umur</span></a>
+    <a data-ws="b" data-page="mj_efisiensi" data-t="Efisiensi Biaya"><i>⚙️</i><span>Efisiensi Biaya</span></a>
     <div class="ngrp"><b>2</b> Banding Tahun <small>2025 · 2024 · Tren</small></div>
     <a data-page="tahunlalu" data-tab="ringkas" data-t="Banding Tahun · Ringkasan Banding"><i>🔁</i><span>Ringkasan Banding</span></a>
     <a data-page="tahunlalu" data-tab="rek" data-t="Banding Tahun · Per Rekening"><i>📁</i><span>Per Rekening</span></a>
@@ -42,9 +49,16 @@
     <a data-ws="b" data-page="pajak" data-t="Pajak & Iuran"><i>🏛️</i><span>Pajak & Iuran</span></a>
     <a data-page="tahunlalu" data-tab="anomali" data-t="Anomali"><i>🔎</i><span>Anomali</span></a>
     <a data-page="integritas" data-t="Uji Integritas (Peringatan Integritas Data)"><i>📣</i><span>Uji Integritas</span><em id="navBadge" class="badge y"></em></a>
+    <a data-ws="g" data-page="g_pimpinan" data-t="Ringkasan Pimpinan"><i>🏥</i><span>Ringkasan Pimpinan</span></a>
     <a data-ws="g" data-page="g_ringkasan" data-t="Ringkasan Eksekutif"><i>🧭</i><span>Ringkasan Eksekutif</span></a>
     <a data-ws="g" data-page="g_selisih" data-t="Pendapatan vs Belanja"><i>⚖️</i><span>Pendapatan vs Belanja</span></a>
     <a data-ws="g" data-page="g_analisis" data-t="Analisis Gabungan"><i>📈</i><span>Analisis Gabungan</span></a>
+    <a data-ws="g" data-page="mj_proyeksi" data-t="Proyeksi Akhir Tahun"><i>🔮</i><span>Proyeksi Akhir Tahun</span></a>
+    <a data-ws="g" data-page="mj_kemandirian" data-t="Kemandirian"><i>🏦</i><span>Kemandirian</span></a>
+    <a data-ws="g" data-page="mj_arus" data-t="Arus Kas 30 Hari"><i>💧</i><span>Arus Kas 30 Hari</span></a>
+    <a data-ws="g" data-page="mj_skenario" data-t="Skenario"><i>🎛️</i><span>Skenario</span></a>
+    <a data-ws="g" data-page="mj_kalender" data-t="Kalender Kewajiban"><i>🗓️</i><span>Kalender Kewajiban</span></a>
+    <a data-g data-page="mj_riwayat" data-t="Riwayat Terbitan"><i>🕘</i><span>Riwayat Terbitan</span></a>
     <div class="ngrp ngfoot"><b>·</b> Bantuan</div>
     <a data-page="panduan" data-t="Cara Hitung"><i>📘</i><span>Cara Hitung</span></a>
   </nav>
@@ -136,6 +150,7 @@
         <span class="tkpath" id="tkPath"></span>
       </div>
     </div>
+    <div id="mjStatus" class="mjstatus" hidden></div>
     <div class="subhead"><h2 id="subTitle">Monev P3A (Program Perencanaan Pendapatan dan Anggaran)</h2><div id="fileName" class="fname"></div><div id="fileMeta" class="fmeta"></div></div>
 
   <section id="welcome" class="page show">
@@ -171,6 +186,19 @@
   <section id="databku" class="page"></section>
   <section id="integritas" class="page"></section>
   <section id="panduan" class="page"></section>
+  <section id="g_pimpinan" class="page"></section>
+  <section id="mj_proyeksi" class="page"></section>
+  <section id="mj_kemandirian" class="page"></section>
+  <section id="mj_peringatan" class="page"></section>
+  <section id="mj_ppkom" class="page"></section>
+  <section id="mj_arus" class="page"></section>
+  <section id="mj_pagu" class="page"></section>
+  <section id="mj_umur" class="page"></section>
+  <section id="mj_efisiensi" class="page"></section>
+  <section id="mj_skenario" class="page"></section>
+  <section id="mj_kalender" class="page"></section>
+  <section id="mj_catatan" class="page"></section>
+  <section id="mj_riwayat" class="page"></section>
   </div>
 </main>
 
@@ -203,5 +231,6 @@
 <script src="unduh_kotak.js"></script>
 <script src="kotak.js"></script>
 <script src="tanya.js"></script>
+<script src="manajemen.js"></script>
 </body>
 </html>

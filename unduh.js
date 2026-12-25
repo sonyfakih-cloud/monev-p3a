@@ -9,7 +9,7 @@ const UNDUH_NAMA = { beranda:"Beranda", dashboard:"Ringkasan", rekening:"Per Rek
 const uRuang = ()=>isPend() ? "Pendapatan" : "Belanja";
 
 function unduhMenu(){   // kunci menu untuk unduhan; null bila halaman ini tidak punya unduhan
-  if (S.gab) return G.data && /^g_/.test(S.page) && gabSiap() ? S.page : null;
+  if (S.gab) return G.data && /^g_/.test(S.page) && S.page !== "g_pimpinan" && gabSiap() ? S.page : null;
   if (!S.model) return null;
   const k = S.page === "tahunlalu" ? "tl_" + TL.tab : S.page;
   if (k === "tl_cek") return "integritas";
