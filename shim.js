@@ -57,6 +57,40 @@
   const UBAH = new Set(["muat", "pilih_file", "bku_terapkan", "bku_hapus", "bku_kosongkan", "master_terapkan", "master_hapus",
     "banding_impor_bku", "banding_impor_konversi", "banding_hapus", "banding_kelompok", "mj_ubah"]);
 
+  /* ---- draf: perubahan admin yang belum diterbitkan disimpan di peramban ini (IndexedDB, per akun).
+     Mesin Python hanya punya memori sementara dan setiap login memuat terbitan server, jadi tanpa ini impor hilang. */
+  function gudang(mode, aksi){
+    return new Promise((ok, no) => {
+      const buka = indexedDB.open("monev_p3a", 1);
+      buka.onupgradeneeded = () => buka.result.createObjectStore("draf");
+      buka.onerror = () => no(buka.error);
+      buka.onsuccess = () => {
+        const db = buka.result, t = db.transaction("draf", mode), r = aksi(t.objectStore("draf"));
+        t.oncomplete = () => { db.close(); ok(r.result); };
+        t.onerror = t.onabort = () => { db.close(); no(t.error); };
+      };
+    });
+  }
+  const bacaDraf = () => gudang("readonly", s => s.get(S.user));
+  const hapusDraf = async () => { await gudang("readwrite", s => s.delete(S.user)); S.draf = null; };
+  async function simpanDraf(){
+    S.belum = true;
+    try {
+      const h = await kerja("draf");
+      const d = { bytes: h.bytes, waktu: new Date().toISOString(), dasar: S.dasar || null };
+      await gudang("readwrite", s => s.put(d, S.user));
+      S.draf = d.waktu;
+    } catch (e){
+      S.draf = null;
+      gagal("Perubahan ini TIDAK bisa disimpan sebagai draf di peramban (" + (e && e.message || e) + "). Tekan Terbitkan sebelum keluar atau menutup halaman, atau perubahan hilang.");
+    }
+    segarInfo();
+  }
+  async function buangDraf(){
+    if (!confirm("Buang semua perubahan yang belum diterbitkan dan kembali ke data terbitan server? Tidak bisa dibatalkan.")) return;
+    try { await hapusDraf(); location.reload(); } catch (e){ pesan("Draf tidak bisa dihapus: " + e.message, 8000); }
+  }
+
   /* ---- baris "Data s.d. ..., diterbitkan ..." di atas setiap halaman */
   const tgl = t => t ? t.slice(0, 10).split("-").reverse().join("/") : "belum ada";
   const waktu = t => { const d = new Date(t); return isNaN(d) ? "waktu tidak tercatat" : d.toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
@@ -69,7 +103,13 @@
       const terbit = i.terbit || S.diubah;
       el.className = S.belum ? "belum" : "";
       el.textContent = `Data s.d. Belanja ${tgl(i.belanja)} · Pendapatan ${tgl(i.pendapatan)} · ` +
-        (S.belum ? "perubahan di layar ini BELUM diterbitkan" : terbit ? "diterbitkan " + waktu(terbit) : "belum diterbitkan");
+        (S.belum ? "ADA DATA BELUM DITERBITKAN" + (S.draf ? " (draf di peramban ini, disimpan " + waktu(S.draf) + ")" : "") +
+                   (S.bentrok ? " · PERHATIAN: terbitan server berubah sesudah draf ini dibuat" : "")
+                 : terbit ? "diterbitkan " + waktu(terbit) : "belum diterbitkan");
+      if (S.belum && S.draf){
+        const b = document.createElement("button"); b.className = "btn sm ghost"; b.textContent = "Buang draf"; b.style.marginLeft = "8px";
+        b.onclick = buangDraf; el.appendChild(b);
+      }
     } catch (e){ el.textContent = "Tanggal data tidak terbaca: " + e.message; }
   }
 
@@ -96,12 +136,12 @@
     const h = await kerja("panggil", { nama, args, berkas });
     if (nama === "profil_set" && h.r && h.r.ok) ingatProfil(h.r.profil);
     if (h.unduh) simpan(h.unduh.nama, h.unduh.bytes);
-    if (UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau){ S.belum = true; segarInfo(); }
+    if (S.peran === "admin" && UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau) await simpanDraf();
     return h.r;
   }
 
   const api = {
-    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.9.0 web", masuk: false, potongan: [] }; },
+    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.9.1 web", masuk: false, potongan: [] }; },
     async login_status(){ return S.peran ? { masuk: true, user: S.user } : { masuk: false }; },
     async login_profil(){ return { ok: true, foto: "" }; },
     async login(username, password, gender){
@@ -114,8 +154,10 @@
         if (e.status === 429) return { ok: false, error: "Terlalu banyak percobaan. Tunggu beberapa menit." };
         return { ok: false, error: "Tidak dapat menghubungi server: " + e.message };
       }
+      let draf = null, bentrok = false;
       try {
         pesan("Mengambil data dan menyiapkan mesin hitung. Pertama kali bisa sekitar satu menit…", 60000);
+        S.diubah = null;
         const paket = await unduhObjek("data/paket.zip");
         if (peran === "admin"){
           const g = await unduhObjek("admin/garam.txt");
@@ -123,12 +165,16 @@
           if (!g) await unggahObjek("admin/garam.txt", new TextEncoder().encode(S.garam), "text/plain");
         }
         if (!paket && peran !== "admin") { S.token = null; return { ok: false, error: "Data belum diterbitkan oleh admin." }; }
-        await kerja("mulai", { peran: peran === "admin" ? "admin" : "pembaca", garam: S.garam, paket });
+        S.user = u; S.dasar = S.diubah || null;
+        if (peran === "admin") draf = await bacaDraf().catch(() => { pesan("Draf di peramban ini tidak bisa dibaca.", 8000); return null; });
+        if (draf){ bentrok = (draf.dasar || null) !== S.dasar; S.dasar = draf.dasar; }     // draf tidak ditimpa terbitan lama
+        await kerja("mulai", { peran: peran === "admin" ? "admin" : "pembaca", garam: S.garam, paket: draf ? draf.bytes : paket });
       } catch (e){ S.token = null; return { ok: false, error: e.message }; }
-      S.peran = peran; S.user = u; S.gender = gender || "pria"; S.belum = false;
+      S.peran = peran; S.user = u; S.gender = gender || "pria";
+      S.belum = !!draf; S.draf = draf ? draf.waktu : null; S.bentrok = bentrok;
       await pulihkanProfil().catch(() => {});
       segarInfo();
-      pesan("Siap.", 1500);
+      pesan(draf ? "Ada data belum diterbitkan. Yang dimuat adalah draf Anda; tekan Terbitkan bila sudah benar." : "Siap.", draf ? 10000 : 1500);
       if (peran === "admin") setTimeout(panelAdmin, 800);
       return { ok: true, user: u, bawaan: false };
     },
@@ -193,6 +239,7 @@
         const kini = await unduhObjek("data/paket.zip");
         if (kini) await unggahObjek(namaCadangan(), kini, "application/zip");
         await unggahObjek("data/paket.zip", bytes, "application/zip");
+        await hapusDraf().catch(() => {});
         alert("Sudah dipulihkan. Halaman dimuat ulang; login lagi untuk melihat datanya.");
         location.reload();
       } catch (err){ ket.textContent = "Gagal: " + err.message; }
@@ -217,10 +264,12 @@
       try {
         const berkas = [];
         for (const [rel, f] of dipilih) berkas.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()) });
-        await kerja("folder", { berkas });
+        if (S.belum && !confirm("Ada data belum diterbitkan di halaman ini. Mengambil folder desktop mengganti data halaman dengan isi folder. BKU di halaman yang tanggalnya LEBIH BARU daripada folder tetap dipertahankan; impor lain (misalnya master) ikut terganti. Lanjutkan?")) return;
+        const h = await kerja("folder", { berkas });
         await pulihkanProfil();
         if (window.muatUlangData) await window.muatUlangData();
-        S.belum = true; segarInfo();
+        await simpanDraf();
+        if (h.dipertahankan.length) alert("BKU " + h.dipertahankan.join(" dan ") + " yang ada di halaman lebih baru daripada folder desktop, jadi TIDAK diganti.");
         const n = p => berkas.filter(b => b.rel.startsWith(p)).length;
         pesan(`${berkas.length} berkas dibaca (bku ${n("bku/")}, pendapatan ${n("bku_pendapatan/")}, banding ${n("banding/")}, banding pendapatan ${n("banding_pendapatan/")}). Periksa angkanya, lalu tekan Terbitkan.`, 12000);
       } catch (e){ gagal(e.message); }
@@ -233,7 +282,10 @@
         const lama = await unduhObjek("data/paket.zip");
         if (lama) await unggahObjek(namaCadangan(), lama, "application/zip");
         await unggahObjek("data/paket.zip", h.bytes, "application/zip");
-        S.belum = false; S.diubah = null; segarInfo();
+        await unduhObjek("data/paket.zip").catch(() => {}); const dasarBaru = S.diubah || null;
+        S.belum = false; S.bentrok = false; S.diubah = null; S.dasar = dasarBaru;
+        await hapusDraf().catch(() => pesan("Terbitan berhasil, tetapi draf lama tidak terhapus. Tekan Buang draf sesudah login berikutnya.", 10000));
+        segarInfo();
         pesan("Sudah diterbitkan. Pejabat melihat data baru saat masuk berikutnya.", 8000);
       } catch (e){ pesan(e.message, 10000); }
     };

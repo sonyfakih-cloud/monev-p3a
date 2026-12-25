@@ -34,11 +34,13 @@ const PERINTAH = {
     return { r };
   },
   folder({ berkas }){   // ambil data dari folder %APPDATA%\MonevP3A yang dipilih admin
+    W.simpan_bku();
     W.simpan_isian();     // catatan, tagihan, kalender, riwayat yang dibuat di web tidak boleh hilang
     py.runPython("import shutil, os; shutil.rmtree('/data/MonevP3A', ignore_errors=True); os.makedirs('/data/MonevP3A')");
     for (const b of berkas){
       const p = "/data/MonevP3A/" + b.rel; py.FS.mkdirTree(p.slice(0, p.lastIndexOf("/"))); py.FS.writeFile(p, b.bytes);
     }
+    const dipertahankan = JSON.parse(W.pulihkan_bku());
     py.runPython(`
 import json, os, webapi, saring
 for akar, _, fs in os.walk(webapi.DATA):
@@ -52,10 +54,11 @@ webapi.A._banding, webapi.A._hutang, webapi.A._tanya_cache = {}, None, None
 webapi.A._mj_cache = None
 `);
     W.gabung_isian();
-    return { ok: true };
+    return { ok: true, dipertahankan };
   },
   info(){ return JSON.parse(W.info_data()); },
   ringkas({ paket }){ py.FS.writeFile("/tmp/lama.zip", paket); return JSON.parse(W.ringkas_paket("/tmp/lama.zip")); },
+  draf(){ W.draf(); return { bytes: py.FS.readFile("/tmp/draf.zip") }; },
   paket(){ W.terbitkan(); return { ok: true, bytes: py.FS.readFile("/tmp/paket.zip") }; },
 };
 self.onmessage = async e => {
