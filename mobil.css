@@ -18,66 +18,124 @@ html.gelap img,html.gelap .avatar,html.gelap .side,html.gelap .banner,html.gelap
 html.gelap .side img,html.gelap .side .avatar,html.gelap .banner img,html.gelap .banner .avatar,html.gelap .banner .qs{filter:none}
 html.gelap .avatar img{filter:none}
 
-@media (max-width:760px){
-  body{height:100vh;height:100dvh}
-  main{height:100vh;height:100dvh;width:100%}
-  .side,body.ciut .side{position:fixed;left:0;top:0;bottom:0;width:264px;z-index:70;transform:translateX(-105%);transition:transform .22s ease}
-  body.menu-buka .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.45)}
-  body.menu-buka #tirai{display:block;position:fixed;inset:0;z-index:65;background:rgba(10,25,45,.45)}
-  body.ciut .bname,body.ciut .side-foot{display:block}
-  body.ciut .search{display:flex}
-  body.ciut nav a span{display:inline}
-  body.ciut nav a{justify-content:flex-start;padding:8px 10px}
-  body.ciut .brand{justify-content:flex-start;padding:16px}
-  body.ciut .wsw{flex-direction:row;margin:10px 12px 2px}
-  body.ciut .wsw button{font-size:12px}
-  body.ciut .wsw button::before{content:none}
-  .collapse{display:none}
-  nav a{min-height:40px}
-  #btnMenu{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:#0f4c81;font-size:20px;cursor:pointer}
-  .top{flex-wrap:wrap;gap:8px;padding:8px 10px}
-  .crumb{flex:1 1 0}
-  .crumb .home,.crumb .sep{display:none}
-  .clock,.profil b{display:none}
-  .unitper{order:5;flex:1 1 100%;min-width:0;max-width:100%}
-  .per{flex:0 0 auto}
-  select{max-width:100%}
-  .btnTema span{display:none}
-  .unit{display:none}
-  .perbtn{border-radius:10px}
-  .profil{padding:3px}
-  .content{padding:10px 10px 40px}
-  #infoData{font-size:11.5px}
-  .banner{padding:14px;min-height:0}
-  .btitle h1{font-size:19px}
-  .btools{margin-top:10px}
-  .btools .btn{padding:8px 11px}
-  .quadw,.layers{display:none}
-  .unduhapa{border-left:0;padding-left:0;flex-basis:100%}
-  .unduhkotak{flex-wrap:wrap}
-  .fbar{position:static;padding:10px}
-  .flbl{min-width:0;flex-basis:100%}
-  .rchips,.fnote{padding-left:0}
-  .rekpick{min-width:0;max-width:none;flex-basis:100%}
-  .seg{flex-wrap:wrap}
-  .fsp{display:none}
-  .pop,.rekpick .pop,.perpop,.bellpop,.ddx{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:70vh;overflow:auto;z-index:75}
-  .g2,.g3,.g4,.egrid3,.ekats,.kpi4,.kpi5,.estats,.ppgrid{grid-template-columns:minmax(0,1fr)!important}
-  .kpi .v,.kpi4 .card b.big{white-space:normal;overflow-wrap:anywhere}
-  .card,.epanel{overflow-x:auto}
-  .page{min-width:0}
-  .tw{max-height:70vh;-webkit-overflow-scrolling:touch}
-  th,td{padding:6px}
-  #hutang td:first-child{min-width:150px}
-  .card svg.chart,.card svg[width="100%"]:not([style]),.card svg[style*="width:100%"]{min-width:600px}
-  .filters input[type=search]{width:100%}
-  .count{margin-left:0}
-  .gthn .gth{grid-template-columns:38px 1fr 52px;row-gap:2px}
-  .gthn .gth>*:nth-child(4){grid-column:2/4}
-  .drawer{width:100%!important;max-width:100%!important;top:0;height:100vh;height:100dvh;z-index:72}
-  .welcome{padding:20px}
-  select,input{font-size:16px}
-  .tn-jawab{padding:14px!important}
-  .tn-simpul{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}
-  #panelAdmin{left:8px;right:8px!important;bottom:8px!important}
+/* versi HP: kelas html.hp dipasang mobil.js sesuai pilihan pengguna */
+html.hp body{height:100vh;height:100dvh}
+html.hp main{height:100vh;height:100dvh;width:100%}
+html.hp .side,html.hp body.ciut .side{position:fixed;left:0;top:0;bottom:0;width:264px;z-index:70;transform:translateX(-105%);transition:transform .22s ease}
+html.hp body.menu-buka .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.45)}
+html.hp body.menu-buka #tirai{display:block;position:fixed;inset:0;z-index:65;background:rgba(10,25,45,.45)}
+html.hp body.ciut .bname,html.hp body.ciut .side-foot{display:block}
+html.hp body.ciut .search{display:flex}
+html.hp body.ciut nav a span{display:inline}
+html.hp body.ciut nav a{justify-content:flex-start;padding:8px 10px}
+html.hp body.ciut .brand{justify-content:flex-start;padding:16px}
+html.hp body.ciut .wsw{flex-direction:row;margin:10px 12px 2px}
+html.hp body.ciut .wsw button{font-size:12px}
+html.hp body.ciut .wsw button::before{content:none}
+html.hp .collapse{display:none}
+html.hp nav a{min-height:40px}
+html.hp #btnMenu{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:#0f4c81;font-size:20px;cursor:pointer}
+html.hp .top{flex-wrap:wrap;gap:8px;padding:8px 10px}
+html.hp .crumb{flex:1 1 0}
+html.hp .crumb .home,html.hp .crumb .sep{display:none}
+html.hp .clock,html.hp .profil b{display:none}
+html.hp .unitper{order:5;flex:1 1 100%;min-width:0;max-width:100%}
+html.hp .per{flex:0 0 auto}
+html.hp select{max-width:100%}
+html.hp .btnTema span{display:none}
+html.hp .unit{display:none}
+html.hp .perbtn{border-radius:10px}
+html.hp .profil{padding:3px}
+html.hp .content{padding:10px 10px 40px}
+html.hp #infoData{font-size:11.5px}
+html.hp .banner{padding:14px;min-height:0}
+html.hp .btitle h1{font-size:19px}
+html.hp .btools{margin-top:10px}
+html.hp .btools .btn{padding:8px 11px}
+html.hp .quadw,html.hp .layers{display:none}
+html.hp .unduhapa{border-left:0;padding-left:0;flex-basis:100%}
+html.hp .unduhkotak{flex-wrap:wrap}
+html.hp .fbar{position:static;padding:10px}
+html.hp .flbl{min-width:0;flex-basis:100%}
+html.hp .rchips,html.hp .fnote{padding-left:0}
+html.hp .rekpick{min-width:0;max-width:none;flex-basis:100%}
+html.hp .seg{flex-wrap:wrap}
+html.hp .fsp{display:none}
+html.hp .pop,html.hp .rekpick .pop,html.hp .perpop,html.hp .bellpop,html.hp .ddx{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:70vh;overflow:auto;z-index:75}
+html.hp .g2,html.hp .g3,html.hp .g4,html.hp .egrid3,html.hp .ekats,html.hp .kpi4,html.hp .kpi5,html.hp .estats,html.hp .ppgrid{grid-template-columns:minmax(0,1fr)!important}
+html.hp .kpi .v,html.hp .kpi4 .card b.big{white-space:normal;overflow-wrap:anywhere}
+html.hp .card,html.hp .epanel{overflow-x:auto}
+html.hp .page{min-width:0}
+html.hp .tw{max-height:70vh;-webkit-overflow-scrolling:touch}
+html.hp th,html.hp td{padding:6px}
+html.hp #hutang td:first-child{min-width:150px}
+html.hp .card svg.chart,html.hp .card svg[width="100%"]:not([style]),html.hp .card svg[style*="width:100%"]{min-width:600px}
+html.hp .filters input[type=search]{width:100%}
+html.hp .count{margin-left:0}
+html.hp .gthn .gth{grid-template-columns:38px 1fr 52px;row-gap:2px}
+html.hp .gthn .gth>*:nth-child(4){grid-column:2/4}
+html.hp .drawer{width:100%!important;max-width:100%!important;top:0;height:100vh;height:100dvh;z-index:72}
+html.hp .welcome{padding:20px}
+html.hp select,html.hp input{font-size:16px}
+html.hp .tn-jawab{padding:14px!important}
+html.hp .tn-simpul{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}
+html.hp #panelAdmin{left:8px;right:8px!important;bottom:8px!important}
+html.hp .mjsl{flex-wrap:wrap}
+html.hp .mjsl span{width:100%}
+html.hp .rcb{grid-template-columns:1fr}
+html.hp .rcangka{font-size:24px}
+html.hp .hak{height:22px}
+html.hp .hak-t{font-size:12px;line-height:22px}
+html.hp .lcard{width:min(440px,100% - 16px);padding:24px 18px 18px}
+html.hp .lprofs{flex-direction:column;gap:8px}
+html.hp .lprof{flex-direction:row;text-align:left;gap:12px;padding:10px 12px}
+html.hp .lprof-av{width:52px;height:52px;margin:0;flex:none}
+html.hp .lprof-av.ini{font-size:19px}
+html.hp .lprof b,html.hp .lprof small{text-align:left;display:block}
+html.hp .lprof>b{flex:1}
+
+/* Versi HP dipilih di layar lebar (komputer): tampilkan selebar ponsel di tengah.
+   transform membuat lapisan "fixed" (laci, login, menu) ikut berada di dalam bingkai. */
+@media (min-width:761px){
+  html.hp{background:#cfdbe9;overflow:hidden}
+  html.hp body{max-width:430px;margin:0 auto;transform:translateZ(0);box-shadow:0 0 40px rgba(16,40,70,.35);background:var(--bg)}
 }
+
+/* pilihan versi: layar pertama dan pengalih di menu */
+#pilihVersi{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:auto;padding:16px;background:linear-gradient(150deg,#0b3a6a,#145da0 60%,#2a8bd8)}
+.pv-kartu{width:100%;max-width:420px;background:#fff;color:#1d2733;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.pv-kartu h2{margin:0 0 4px;font-size:19px;color:#0f4c81}
+.pv-kartu p{margin:0 0 14px;color:#66758a;font-size:13px}
+.pv-pilihan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv-pilihan button{font:inherit;cursor:pointer;border:2px solid #d6e4f2;background:#f7faff;color:#1d2733;border-radius:14px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.pv-pilihan button:hover,.pv-pilihan button:focus-visible{border-color:#2a7bc0}
+.pv-pilihan i{font-style:normal;font-size:34px;line-height:1.1}
+.pv-pilihan b{font-size:15px}
+.pv-pilihan small{color:#66758a;font-size:11.5px}
+.pv-pilihan em{font-style:normal;font-size:11px;font-weight:700;background:#e3f4ea;color:#146c3c;border-radius:999px;padding:2px 8px}
+.versiSaklar{display:flex;gap:4px;margin:8px 12px 0;padding:3px;border-radius:10px;background:#0a2540;flex-shrink:0}
+.versiSaklar button{flex:1;font:600 12px/1.2 inherit;font-family:inherit;border:0;border-radius:8px;padding:8px 4px;background:transparent;color:#cfe0f0;cursor:pointer;white-space:nowrap}
+.versiSaklar button.on{background:#2a7bc0;color:#fff}
+.versiSaklar+.side-foot{margin-top:0}
+.side nav+.versiSaklar{margin-top:auto}
+body.ciut .versiSaklar{flex-direction:column;margin:8px 6px 0}
+body.ciut .versiSaklar span{display:none}
+html.hp body.ciut .versiSaklar{flex-direction:row;margin:8px 12px 0}
+html.hp body.ciut .versiSaklar span{display:inline}
+.gerbang .btnVersi{position:fixed;left:12px;bottom:12px;z-index:5;border:1px solid #c7d4e2;background:#fff;color:#0f4c81;border-radius:999px;padding:9px 12px;font:600 12px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+
+/* lipatan filter dan unduh (hanya versi HP) */
+#btnLipatFilter,#btnLipatUnduh{display:none}
+html.hp #btnLipatFilter:not([hidden]){display:block;width:100%;margin-top:12px;padding:12px;border:1px solid #d6e4f2;border-radius:12px;background:#fff;color:#0f4c81;font:600 13px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
+html.hp #btnLipatUnduh:not([hidden]){display:inline-block}
+html.hp body:not(.filter-buka) .fbar{display:none}
+html.hp body:not(.unduh-buka) #unduhBox{display:none}
+html.hp .banner{padding:12px 14px}
+html.hp .banner .btools{margin-top:8px}
+html.hp .banner .bbadge{font-size:11px}
+html.hp .subhead{margin:12px 2px 10px;gap:4px}
+html.hp .subhead h2{font-size:15px}
+html.hp .subhead .fname,html.hp .subhead .fmeta{display:none}
+html.gelap #btnLipatFilter{background:#fff}
+html.hp .hero,html.hp .vgrid,html.hp .agrid{grid-template-columns:minmax(0,1fr)}
+html.hp .grid{grid-template-columns:minmax(0,1fr)!important}
