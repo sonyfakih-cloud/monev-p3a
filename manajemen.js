@@ -12,13 +12,15 @@
   /* ---- tabel & blok -> HTML */
   const sel = c => Array.isArray(c) ? {t:c[0], n:c[1]} : {t:c, n:1};
   function tabel(b, i){
-    const td = (tag, r, ri, isi) => "<tr" + (isi && b.tuju ? ` class="klik" data-tuju="${esc(b.tuju[ri])}"` : "") + (isi && b.metode ? ` class="klik" tabindex="0" data-metode="${esc(b.metode[ri])}"` : "") + ">" + r.map((c,j)=>{
+    const rinci = (mx, ri, j) => { const k = mx && mx[ri] && mx[ri][j]; return k ? ` data-rinci="${esc(JSON.stringify(k))}" tabindex="0" role="button" title="Klik untuk penjelasan"` : ""; };
+    const td = (tag, r, ri, isi, kaki) => "<tr" + (isi && b.tuju ? ` class="klik" data-tuju="${esc(b.tuju[ri])}"` : "") + (isi && b.metode ? ` class="klik" tabindex="0" data-metode="${esc(b.metode[ri])}"` : "") + ">" + r.map((c,j)=>{
       const x = sel(c); let v = esc(x.t);
       if (isi && b.bar === j){ const p = parseFloat(String(x.t).replace(/\./g,"").replace(",", ".")); if (!isNaN(p)) v += `<div class="mjbar"><i style="width:${Math.max(0,Math.min(p,100))}%"></i></div>`; }
       if (isi && b.tanda === j) v = `<span class="pill ${/Lewat|Segera|akan|Proyeksi/.test(x.t) ? "p-fail" : /Hampir|Pantau/.test(x.t) ? "p-warn" : "p-ok"}">${v}</span>`;
-      return `<${tag} class="${b.kanan[j]?"n":""}${tag==="th"?" nosort":""}"${x.n>1?` colspan="${x.n}"`:""}>${v}</${tag}>`;
+      const k = tag === "th" ? "" : rinci(kaki ? b.klik_kaki : b.klik, ri, j);
+      return `<${tag} class="${b.kanan[j]?"n":""}${tag==="th"?" nosort":""}${k?" mjklik":""}"${x.n>1?` colspan="${x.n}"`:""}${k}>${v}</${tag}>`;
     }).join("") + (b.edit && bolehUbah() ? (isi ? `<td class="mjaksi"><button class="btn sm ghost" data-edit="${esc(b.edit)}" data-id="${b.ids[ri]}">Ubah</button></td>` : `<${tag}></${tag}>`) : "") + "</tr>";
-    return `<div class="tw mjtw"${b.arus?' id="mjArusTabel"':""}><table><thead>${b.kepala.map((r,k)=>td("th",r,k)).join("")}</thead><tbody>${b.isi.map((r,k)=>td("td",r,k,true)).join("")}</tbody>${b.kaki.length?`<tfoot>${b.kaki.map((r,k)=>td("td",r,k)).join("")}</tfoot>`:""}</table></div>`;
+    return `<div class="tw mjtw"${b.arus?' id="mjArusTabel"':""}><table><thead>${b.kepala.map((r,k)=>td("th",r,k)).join("")}</thead><tbody>${b.isi.map((r,k)=>td("td",r,k,true)).join("")}</tbody>${b.kaki.length?`<tfoot>${b.kaki.map((r,k)=>td("td",r,k,false,true)).join("")}</tfoot>`:""}</table></div>`;
   }
   function html(blok){
     let h = "", buka = false;
@@ -27,7 +29,7 @@
       if (b.t === "h" && b.lv <= 2){ tutup(); h += `<h2>${esc(b.s)}</h2>`; return; }
       if (b.t === "h"){ tutup(); h += `<div class="card mjkartu"><h3>${esc(b.s)}</h3>`; buka = true; return; }
       if (b.t === "p") h += b.g ? `<div class="alert ${b.g==="fail"?"fail":"warn"} mjp">${esc(b.s)}</div>` : `<p class="mjp">${esc(b.s)}</p>`;
-      else if (b.t === "kpi") h += `<div class="kpi5">${b.x.map(x=>`<div class="card kpi"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join("")}</div>`;
+      else if (b.t === "kpi") h += `<div class="kpi5">${b.x.map((x,j)=>`<div class="card kpi${b.klik&&b.klik[j]?` mjklik" data-rinci="${esc(JSON.stringify(b.klik[j]))}" tabindex="0" role="button`:""}"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join("")}</div>`;
       else if (b.t === "tabel"){ if (!b.cetak) h += tabel(b, i); }
       else if (b.t === "lampu") h += `<div class="mjlampu">${b.x.map(x=>`<div class="card mjl ${x[1]}"><i></i><div><b>${esc(x[0])}</b><small>${esc(x[2])}</small></div></div>`).join("")}</div>`;
       else if (b.t === "arus") h += `<div class="card mjform"><label>Saldo pembuka kas (Rp) <input id="mjSaldo" type="number" step="1000000" value="${Math.round((MJ.opsi.saldo ?? b.saldo/100))}"></label><span class="muted">0 = tampilkan perubahan kumulatif saja. Perubahan di sini hanya untuk layar ini; untuk disimpan dan dipakai semua menu, isi di Proyeksi Akhir Tahun.</span></div>`;
@@ -164,14 +166,43 @@
     if (a){ a.onsubmit = e => e.preventDefault(); a.onchange = () => { MJ.opsi.arus = Object.fromEntries(new FormData(a)); render(p); }; }
   }
   function grafikTahun(b){
-    const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = ["#94a3b8","#2563eb","#d97706"].slice(-b.seri.length);
+    const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = ["#94a3b8","#2563eb","#d97706"].slice(-b.seri.length), dua = /^Pendapatan/.test(b.seri[0][0]);
     const maks = Math.max(1, ...b.seri.flatMap(s=>s[1]));
     const lebar = W / N, w = Math.max(1.5, lebar*.8 / b.seri.length);
-    const batang = b.seri.map(([th, xs], j)=>xs.map((v,i)=>{ const h = Math.max(0, v)/maks*(H-atas-bawah), kira = j === b.seri.length-1 && b.perkiraan != null && i >= b.perkiraan;
+    const batang = b.seri.map(([th, xs], j)=>xs.map((v,i)=>{ const h = Math.max(0, v)/maks*(H-atas-bawah), kira = (dua || j === b.seri.length-1) && b.perkiraan != null && i >= b.perkiraan;
       return `<rect x="${(i*lebar + lebar*.1 + j*w).toFixed(1)}" y="${(H-bawah-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${warna[j]}" ${kira?'opacity=".45"':""}><title>${esc(b.label[i])} ${th}: ${rpS(v)}${kira?" (memuat perkiraan)":""}</title></rect>`; }).join("")).join("");
     const tiap = N / 12, tanda = Array.from({length:12}, (_,m)=>`<text x="${((m*tiap + tiap/2)*lebar).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" text-anchor="middle">${["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][m]}</text>`).join("");
     return `<div class="card"><div class="muted" style="font-size:12px">${b.seri.map(([th],j)=>`<span style="display:inline-block;width:10px;height:10px;background:${warna[j]};margin:0 4px 0 10px"></span>${esc(th)}`).join("")} · batang pudar memuat perkiraan · tertinggi ${rpS(maks)}</div>
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Grafik pola arus kas antar tahun">${batang}${tanda}</svg></div>`;
+  }
+  /* ---- laci penjelasan satu angka (Pola Arus Kas) */
+  let noRinci = 0;
+  async function laciRinci(o){
+    const no = ++noRinci;
+    openDrawer(`<div class="t1">Menghitung…</div>`, `<div class="mt"><div class="rcmuat"><i></i><i></i><i></i></div></div>`);
+    const r = await api("mj_rinci", o);
+    if (no !== noRinci || !$("#drawer").classList.contains("show")) return;
+    if (!r || !r.ok){ openDrawer(`<div class="t1">Penjelasan</div>`, `<div class="alert warn">${esc(r ? r.error : "Gagal menghitung.")}</div>`); return; }
+    const x = r.rinci;
+    const batang = (rows, judul) => { if (!rows || !rows.length) return ""; const m = Math.max(1e-9, ...rows.map(a=>Math.abs(a[1])));
+      return `<h3>${esc(judul)}</h3><div class="rcbar">${rows.map((a,i)=>`<div class="rcb"><span>${esc(a[0])}</span><div><i class="${a[1]<0?"neg":""}" style="width:${(Math.abs(a[1])/m*100).toFixed(1)}%;animation-delay:${i*90}ms"></i></div><b>${esc(a[2])}${a[3]?` <small>${esc(a[3])}</small>`:""}</b></div>`).join("")}</div>`; };
+    openDrawer(`<div class="t1">${x.ikon} ${esc(x.judul)}</div><div class="muted">${esc(x.sub)}</div>`,
+      `<div class="mt">
+      <div class="rchero ${x.lencana==="Perkiraan"?"kira":""}"><span class="rcpil">${esc(x.lencana)}</span><div class="rcangka" id="rcAngka">${x.teks ? esc(x.teks) : rpS(x.sen)}</div><div class="rcingat">💡 ${esc(x.ingat||"")}</div></div>
+      <div class="mtanalogi"><div class="mtikon">${x.ikon}</div><div><b>Bayangkan begini</b><p>${esc(x.analogi)}</p></div></div>
+      <h3>Alur terbentuknya angka</h3><div class="rcalur">${x.alur.map((a,i)=>`${i?`<div class="rcpipa" style="animation-delay:${i*220-110}ms"><i></i></div>`:""}<div class="rcsimpul${i===x.alur.length-1?" akhir":""}" style="animation-delay:${i*220}ms"><span>${a[0]}</span><div><b>${esc(a[1])}</b>${a[2]?`<small>${esc(a[2])}</small>`:""}</div></div>`).join("")}</div>
+      <h3>Analisis mendalam</h3>${x.analisis.map((a,i)=>`<div class="rcan" style="animation-delay:${i*120}ms"><h4>${a[0]} ${i+1}. ${esc(a[1])}</h4><ul>${a[2].map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`).join("")}
+      <h3>Cara hitung, langkah demi langkah</h3>${steps(x.langkah.map(s=>({t:esc(s.t), d:esc(s.d), r:esc(s.r)})))}
+      ${batang(x.banding, x.banding_judul || "Dibandingkan antar tahun")}
+      ${batang(x.rekening, x.rekening_judul || "Disumbang oleh rekening")}
+      ${x.transaksi.length ? `<h3>Transaksi penyusunnya (${x.n_tx}${x.n_tx>x.transaksi.length?`, ditampilkan ${x.transaksi.length} terbesar`:""})</h3><div class="tw rctx"><table><thead><tr><th class="nosort">Tanggal</th><th class="nosort">No bukti dan uraian</th><th class="n nosort">Nilai</th></tr></thead><tbody>${x.transaksi.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[2])}<br><small class="muted">${esc(t[1])} · ${esc(t[3])}</small></td><td class="n">${esc(t[4])}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${x.catatan.map(s=>`<p class="muted">${esc(s)}</p>`).join("")}</div>`);
+    const el = $("#rcAngka");
+    if (!x.teks && el && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const t0 = performance.now(), akhir = el.textContent;
+      (function naik(now){ if (no !== noRinci || !el.isConnected) return; const q = Math.min(1, (now - t0)/700);
+        el.textContent = q < 1 ? rpS(x.sen*(1 - Math.pow(1 - q, 3))) : akhir; if (q < 1) requestAnimationFrame(naik); })(t0);
+    }
   }
   const opsiPotret = (b, pilih) => b.potret.map(p=>`<option value="${p.id}" ${+pilih===p.id?"selected":""}>${esc(p.waktu.replace("T"," ").slice(0,16))} · ${esc(p.sebab)}</option>`).join("");
 
@@ -211,7 +242,7 @@
     const o = Object.assign({}, MJ.opsi);
     if (p === "mj_proyeksi" && !S.gab) o.ws = S.ws;
     if (p === "mj_metode" && !S.gab && MJ.wsMetode !== S.ws){ MJ.wsMetode = S.ws; o.metode = MJ.opsi.metode = Object.assign({}, MJ.opsi.metode, {bidang:S.ws, rek:""}); }
-    if (p === "mj_pola" && !S.gab && MJ.wsPola !== S.ws){ MJ.wsPola = S.ws; o.pola = MJ.opsi.pola = Object.assign({}, MJ.opsi.pola, {bidang:S.ws, rek:""}); }
+    if (p === "mj_pola" && !S.gab && MJ.wsPola !== S.ws){ MJ.wsPola = S.ws; o.pola = MJ.opsi.pola = Object.assign({}, MJ.opsi.pola, (MJ.opsi.pola||{}).bidang === "semua" ? {} : {bidang:S.ws, rek:""}); }
     const r = await api("mj_halaman", p, o);
     if (no !== MJ.no || S.page !== p) return;
     if (!r || !r.ok){ el.innerHTML = `<div class="alert warn">${esc(r ? r.error : "Gagal menghitung.")}</div>`; return; }
@@ -247,9 +278,10 @@
   }
   function pasang(el, p){
     el.onclick = e=>{
-      const t = e.target.closest("[data-unduh],[data-paket],[data-tambah],[data-edit],[data-tuju],[data-metode],#mjKolom button,#mjMode button,#mjReset");
+      const t = e.target.closest("[data-unduh],[data-paket],[data-tambah],[data-edit],[data-tuju],[data-metode],[data-rinci],#mjKolom button,#mjMode button,#mjReset");
       if (!t) return;
       if (t.dataset.metode) return laciMetode(t.dataset.metode);
+      if (t.dataset.rinci) return laciRinci(JSON.parse(t.dataset.rinci));
       if (t.dataset.unduh) return unduhMj(t.dataset.unduh, [p]);
       if (t.dataset.paket) return unduhMj(t.dataset.paket, null);
       if (t.dataset.tambah) return formulir(t.dataset.tambah, null);
@@ -260,7 +292,7 @@
         const d = MJ.dasar; if (SK.saldo == null) $("#mjSkSaldo").value = Math.round((SK.mode==="depan" && d.saldo_akhir_th!=null ? d.saldo_akhir_th : d.saldo)/100); return skenarioHitung(); }
       if (t.id === "mjReset"){ SLIDER.forEach(([k])=>SK[k]=0); SK.bayar = 0; SK.saldo = null; return render(p); }
     };
-    el.onkeydown = e => { const t = e.target.closest("tr[data-metode]"); if (t && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); laciMetode(t.dataset.metode); } };
+    el.onkeydown = e => { const r = e.target.closest("[data-rinci]"); if (r && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); return laciRinci(JSON.parse(r.dataset.rinci)); } const t = e.target.closest("tr[data-metode]"); if (t && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); laciMetode(t.dataset.metode); } };
     el.querySelectorAll(".mjsk input[type=range]").forEach(i=>i.oninput = ()=>{ SK[i.dataset.k] = +i.value; skenarioHitung(); });
     const s = el.querySelector("#mjSkSaldo"); if (s) s.oninput = ()=>{ SK.saldo = +s.value || 0; skenarioHitung(); };
     ["mjSejak","mjA","mjB"].forEach(id=>{ const x = el.querySelector("#"+id); if (x) x.onchange = ()=>{ MJ.opsi.sejak = $("#mjSejak").value; MJ.opsi.a = $("#mjA") ? +$("#mjA").value : null; MJ.opsi.b = $("#mjB") ? +$("#mjB").value : null; render(p); }; });

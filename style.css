@@ -498,3 +498,38 @@ body.hal-mj #unduhBox,body.hal-mj #btnXls,body.hal-mj #btnPdf{display:none}
 @keyframes mtalir{from{top:0}to{top:20px}}
 @keyframes mtayun{50%{transform:translateY(-4px) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){.mt *{animation:none!important}.mtkotak,.mtpanah{opacity:1}}
+
+/* v2.15.0 — laci penjelasan angka */
+.mjklik{cursor:pointer;transition:background .15s}
+td.mjklik:hover,td.mjklik:focus-visible{background:#e7f0ff;text-decoration:underline dotted;outline:none}
+.card.kpi.mjklik:hover{box-shadow:0 10px 24px rgba(29,78,216,.18)}
+.rchero{border-radius:16px;padding:16px 18px;color:#fff;background:linear-gradient(125deg,#0f4c81,#1d4ed8 60%,#0891b2);animation:mtmuncul .5s ease}
+.rchero.kira{background:linear-gradient(125deg,#92400e,#d97706 60%,#eab308)}
+.rcpil{display:inline-block;font-size:11px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px}
+.rcangka{font-size:30px;font-weight:800;margin:6px 0 4px;font-variant-numeric:tabular-nums;word-break:break-word}
+.rcingat{font-size:13px;opacity:.95}
+.mt .mtanalogi{margin-top:12px}
+.rcb{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+.rcb>div{background:#e8eef5;border-radius:6px;height:12px;overflow:hidden}
+.rcb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2563eb,#06b6d4);transform-origin:left;animation:rcisi .7s ease both}
+.rcb i.neg{background:linear-gradient(90deg,#e11d48,#fb7185)}
+.rcb small{color:#64748b}
+.rctx{max-height:360px;overflow:auto}
+.rcmuat{display:flex;gap:8px;justify-content:center;padding:40px}
+.rcmuat i{width:10px;height:10px;border-radius:50%;background:#1d4ed8;animation:mtayun .8s ease-in-out infinite}
+.rcmuat i:nth-child(2){animation-delay:.15s}.rcmuat i:nth-child(3){animation-delay:.3s}
+@keyframes rcisi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:520px){.rcb{grid-template-columns:1fr}.rcangka{font-size:24px}}
+.rcalur{display:flex;flex-direction:column;align-items:center}
+.rcsimpul{display:flex;gap:10px;align-items:center;width:min(440px,100%);box-sizing:border-box;padding:9px 14px;border-radius:14px;border:1px solid #bfdbfe;background:linear-gradient(120deg,#eff6ff,#ecfeff);color:#0f172a;animation:rcmuncul .5s cubic-bezier(.2,1.4,.4,1) both}
+.rcsimpul>span{font-size:22px}.rcsimpul b{display:block;font-size:13px}.rcsimpul small{display:block;color:#475569;font-variant-numeric:tabular-nums}
+.rcsimpul.akhir{color:#fff;border:0;background:linear-gradient(120deg,#047857,#0891b2);box-shadow:0 0 0 0 rgba(8,145,178,.5);animation:rcmuncul .5s both,rcdenyut 1.8s 2s 3}
+.rcsimpul.akhir small{color:#e0f2fe;font-size:14px;font-weight:700}
+.rcpipa{position:relative;width:3px;height:22px;background:#bfdbfe;animation:rcmuncul .3s both}
+.rcpipa i{position:absolute;left:-3px;width:9px;height:9px;border-radius:50%;background:#1d4ed8;animation:rcalir 1.3s linear infinite}
+.rcan{border-left:4px solid #1d4ed8;background:#f8fafc;color:#0f172a;border-radius:10px;padding:10px 14px;margin:8px 0;animation:rcmuncul .45s both}
+.rcan h4{margin:0 0 4px;font-size:13px}.rcan ul{margin:0;padding-left:18px}.rcan li{margin:3px 0;line-height:1.45}
+@keyframes rcmuncul{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rcalir{from{top:-4px}to{top:17px}}
+@keyframes rcdenyut{70%{box-shadow:0 0 0 14px rgba(8,145,178,0)}}
+@media(prefers-reduced-motion:reduce){.rchero,.rcsimpul,.rcsimpul.akhir,.rcpipa,.rcpipa i,.rcan,.rcb i,.rcmuat i{animation:none}}
