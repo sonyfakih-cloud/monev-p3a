@@ -4,7 +4,7 @@
 (function(){
   const MJ = { opsi:{}, blok:null, status:null, no:0 };
   window.MJ = MJ;
-  const GAB = ["g_pimpinan","mj_metode","mj_kemandirian","mj_arus","mj_skenario","mj_kalender"];
+  const GAB = ["g_pimpinan","mj_metode","mj_pola","mj_kemandirian","mj_arus","mj_skenario","mj_kalender"];
   const adalah = p => p === "g_pimpinan" || /^mj_/.test(p || "");
   const bolehUbah = () => !akunTamu();
   const rpS = s => { const v = Math.round(s/100)*100; return (v < 0 ? "-" : "") + rp(Math.abs(v)); };
@@ -38,6 +38,9 @@
       else if (b.t === "metode_saring"){ tutup(); h += metodeHtml(b); }
       else if (b.t === "grafik") h += grafikHtml(b);
       else if (b.t === "metode_info") MJ.info = b.info;
+      else if (b.t === "pola_saring"){ tutup(); h += polaHtml(b); }
+      else if (b.t === "arus_saring"){ tutup(); MJ.opsi.arus = {periode:b.nilai}; h += `<form class="card mjform mjas" id="mjArusPer"><label>Tabel arus kas per periode <select name="periode">${b.periode.map(([k,n])=>`<option value="${k}" ${b.nilai===k?"selected":""}>${n}</option>`).join("")}</select></label></form>`; }
+      else if (b.t === "grafik_tahun") h += grafikTahun(b);
       else if (b.t === "koreksi_hutang" && bolehUbah()) h += `<form class="card mjform mjas" id="mjKh">
         <label>Rekening <select name="kode">${b.rek.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label>
         <label>Hutang yang Anda ketahui (Rp) <input name="nilai" inputmode="numeric" autocomplete="off" placeholder="1.500.000.000"></label>
@@ -148,6 +151,28 @@
       <div class="mtdua"><div class="ya"><b>✔ Cocok untuk</b><p>${esc(x.cocok)}</p></div><div class="tidak"><b>✖ Kelemahannya</b><p>${esc(x.lemah)}</p></div></div></div>`);
     $("#mtUlang").onclick = ()=>{ const a = document.querySelector("#dBody .mtalur"); a.innerHTML = a.innerHTML; };
   }
+  /* ---- Pola Arus Kas: saringan dan grafik antar tahun */
+  function polaHtml(b){
+    const v = b.nilai; MJ.opsi.pola = Object.assign({}, v);
+    const pilih = (nama, label, isi) => `<label>${label} <select name="${nama}">${isi.map(([k,n])=>`<option value="${esc(k)}" ${v[nama]===k?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+    return `<form class="card mjform mjas" id="mjPola">${pilih("periode","Periode",b.periode)}${pilih("bidang","Bidang",b.bidang)}${pilih("rek","Rekening",b.rek)}</form>`;
+  }
+  function polaPasang(el, p){
+    const f = el.querySelector("#mjPola");
+    if (f){ f.onsubmit = e => e.preventDefault(); f.onchange = e => { const o = Object.fromEntries(new FormData(f)); if (e.target.name === "bidang") o.rek = ""; MJ.opsi.pola = o; render(p); }; }
+    const a = el.querySelector("#mjArusPer");
+    if (a){ a.onsubmit = e => e.preventDefault(); a.onchange = () => { MJ.opsi.arus = Object.fromEntries(new FormData(a)); render(p); }; }
+  }
+  function grafikTahun(b){
+    const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = ["#94a3b8","#2563eb","#d97706"].slice(-b.seri.length);
+    const maks = Math.max(1, ...b.seri.flatMap(s=>s[1]));
+    const lebar = W / N, w = Math.max(1.5, lebar*.8 / b.seri.length);
+    const batang = b.seri.map(([th, xs], j)=>xs.map((v,i)=>{ const h = Math.max(0, v)/maks*(H-atas-bawah), kira = j === b.seri.length-1 && b.perkiraan != null && i >= b.perkiraan;
+      return `<rect x="${(i*lebar + lebar*.1 + j*w).toFixed(1)}" y="${(H-bawah-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${warna[j]}" ${kira?'opacity=".45"':""}><title>${esc(b.label[i])} ${th}: ${rpS(v)}${kira?" (memuat perkiraan)":""}</title></rect>`; }).join("")).join("");
+    const tiap = N / 12, tanda = Array.from({length:12}, (_,m)=>`<text x="${((m*tiap + tiap/2)*lebar).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" text-anchor="middle">${["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][m]}</text>`).join("");
+    return `<div class="card"><div class="muted" style="font-size:12px">${b.seri.map(([th],j)=>`<span style="display:inline-block;width:10px;height:10px;background:${warna[j]};margin:0 4px 0 10px"></span>${esc(th)}`).join("")} · batang pudar memuat perkiraan · tertinggi ${rpS(maks)}</div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Grafik pola arus kas antar tahun">${batang}${tanda}</svg></div>`;
+  }
   const opsiPotret = (b, pilih) => b.potret.map(p=>`<option value="${p.id}" ${+pilih===p.id?"selected":""}>${esc(p.waktu.replace("T"," ").slice(0,16))} · ${esc(p.sebab)}</option>`).join("");
 
   /* ---- skenario (dihitung di layar dari dasar yang dikirim Python) */
@@ -186,6 +211,7 @@
     const o = Object.assign({}, MJ.opsi);
     if (p === "mj_proyeksi" && !S.gab) o.ws = S.ws;
     if (p === "mj_metode" && !S.gab && MJ.wsMetode !== S.ws){ MJ.wsMetode = S.ws; o.metode = MJ.opsi.metode = Object.assign({}, MJ.opsi.metode, {bidang:S.ws, rek:""}); }
+    if (p === "mj_pola" && !S.gab && MJ.wsPola !== S.ws){ MJ.wsPola = S.ws; o.pola = MJ.opsi.pola = Object.assign({}, MJ.opsi.pola, {bidang:S.ws, rek:""}); }
     const r = await api("mj_halaman", p, o);
     if (no !== MJ.no || S.page !== p) return;
     if (!r || !r.ok){ el.innerHTML = `<div class="alert warn">${esc(r ? r.error : "Gagal menghitung.")}</div>`; return; }
@@ -204,6 +230,7 @@
     asumsiPasang(el);
     saringPasang(el, p);
     metodePasang(el, p);
+    polaPasang(el, p);
     const kh = el.querySelector("#mjKh");
     if (kh){
       kh.onsubmit = e => { e.preventDefault(); kirimAsumsi({jenis:"hutang_rek", kode:kh.elements.kode.value, nilai:kh.elements.nilai.value}); };
