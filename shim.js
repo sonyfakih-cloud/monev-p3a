@@ -141,7 +141,7 @@
   }
 
   const api = {
-    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.12.0 web", masuk: false, potongan: [] }; },
+    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.13.0 web", masuk: false, potongan: [] }; },
     async login_status(){ return S.peran ? { masuk: true, user: S.user } : { masuk: false }; },
     async login_profil(){ return { ok: true, foto: "" }; },
     async login(username, password, gender){
@@ -154,6 +154,7 @@
         if (e.status === 429) return { ok: false, error: "Terlalu banyak percobaan. Tunggu beberapa menit." };
         return { ok: false, error: "Tidak dapat menghubungi server: " + e.message };
       }
+      document.dispatchEvent(new CustomEvent("monev:sandi-benar"));
       let draf = null, bentrok = false;
       try {
         pesan("Mengambil data dan menyiapkan mesin hitung. Pertama kali bisa sekitar satu menit…", 60000);

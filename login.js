@@ -105,6 +105,81 @@ function gerbangHtml(){
   </div>`;
 }
 
+/* ===== v2.13.0: animasi sandi salah (titik terpental dari isian) dan sandi benar (titik menjadi cincin pemuat).
+   Yang digambar hanya titik; isi kata sandi tidak pernah masuk ke DOM lain. Gerak dikurangi: hanya warna. */
+const gerakKurang = ()=> !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const halus = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+function lapisTitik(form, n){
+  const lin = form.querySelector("#lPass").closest(".lin"), inp = form.querySelector("#lPass");
+  const F = form.getBoundingClientRect(), I = inp.getBoundingClientRect(), B = lin.getBoundingClientRect();
+  const sk = F.width / form.offsetWidth || 1;
+  const kotak = r => ({x:(r.left - F.left)/sk, y:(r.top - F.top)/sk, w:r.width/sk, h:r.height/sk});
+  const i = kotak(I), b = kotak(B);
+  const lap = document.createElement("div"); lap.className = "la"; lap.setAttribute("aria-hidden", "true");
+  lap.innerHTML = `<svg width="100%" height="100%"><path></path></svg>`;
+  const langkah = Math.min(13, (i.w - 8) / Math.max(n, 1));
+  const titik = Array.from({length:n}, (_, k)=>{ const el = document.createElement("i"); lap.appendChild(el); return {el, x:i.x + 4 + k*langkah, y:i.y + i.h/2}; });
+  form.appendChild(lap);
+  return {lap, titik, b, path:lap.querySelector("path")};
+}
+const taruh = (el, x, y, s, o)=>{ el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`; el.style.opacity = o; };
+
+function animSalah(form, panjang){
+  const lin = form.querySelector("#lPass").closest(".lin"), inp = form.querySelector("#lPass");
+  lin.classList.add("la-salah");
+  const bersih = ()=>{ inp.value = ""; inp.classList.remove("la-hilang"); };
+  if (gerakKurang()){ bersih(); return Promise.resolve(); }
+  const L2 = lapisTitik(form, Math.min(Math.max(panjang, 1), 18)), b = L2.b, dasar = b.y + b.h, tengah = b.x + b.w/2;
+  lin.classList.add("la-tarik"); inp.classList.add("la-hilang");
+  const acak = L2.titik.map(()=>({vx:(Math.random() - .5)*260, vy:-(330 + Math.random()*260), s:.6 + Math.random()*.7}));
+  return new Promise(selesai=>{
+    const t0 = performance.now(); let lepas = null;
+    (function gambar(now){
+      const t = Math.max(0, now - t0);
+      // 0-250 diam merah; 250-800 alas melengkung ke bawah; 800-920 tahan; lalu memantul dan melontarkan titik
+      let d = t < 250 ? 0 : t < 800 ? 34*halus((t - 250)/550) : t < 920 ? 34 : 34*Math.exp(-(t - 920)/130)*Math.cos((t - 920)/60);
+      L2.path.setAttribute("d", `M${b.x + 12} ${dasar} Q${tengah} ${dasar + 2*d} ${b.x + b.w - 12} ${dasar}`);
+      L2.path.style.opacity = t > 1250 ? Math.max(0, 1 - (t - 1250)/250) : 1;
+      if (t < 920){
+        const q = d/34;
+        L2.titik.forEach(p=>{ p.px = p.x + (tengah - p.x)*.35*q; const u = Math.min(1, Math.max(0, (p.px - b.x)/b.w));
+          p.py = p.y + q*(dasar - p.y + 4*d/34*8)*(0.6 + 1.6*u*(1 - u)); taruh(p.el, p.px, p.py, 1, 1); });
+      } else {
+        if (lepas === null){ lepas = now; bersih(); }
+        const s = (now - lepas)/1000;
+        L2.titik.forEach((p,k)=>{ const a = acak[k]; taruh(p.el, p.px + a.vx*s, p.py + a.vy*s + 260*s*s, a.s, Math.max(0, 1 - s/.75)); });
+      }
+      if (t < 1700) requestAnimationFrame(gambar); else { L2.lap.remove(); lin.classList.remove("la-tarik"); selesai(); }
+    })(t0);
+  });
+}
+
+function animBenar(form){
+  const lin = form.querySelector("#lPass").closest(".lin");
+  lin.classList.add("la-benar");
+  if (gerakKurang()) return {min:Promise.resolve(), henti(){ lin.classList.remove("la-benar"); }};
+  const N = 18, L2 = lapisTitik(form, N), cx = form.offsetWidth/2, cy = form.offsetHeight*.42, R = 30;
+  const ket = document.createElement("span"); ket.textContent = "Masuk…"; ket.style.top = (cy + R + 22) + "px"; L2.lap.appendChild(ket);
+  const inp = form.querySelector("#lPass"); inp.classList.add("la-hilang");
+  L2.path.remove(); form.classList.add("la-pudar");
+  let hidup = true; const t0 = performance.now();
+  (function gambar(now){
+    if (!hidup) return;
+    const t = Math.max(0, now - t0), putar = t/1000*Math.PI*2*.8;
+    L2.titik.forEach((p,k)=>{
+      const sudut = k/N*Math.PI*2 + putar, tx = cx + R*Math.cos(sudut), ty = cy + R*Math.sin(sudut), s = .4 + .9*k/(N - 1);
+      const q = halus(Math.min(1, Math.max(0, (t - (N - 1 - k)*18)/520)));      // berbaris seperti ular menuju tengah
+      const mx = p.x - 30, my = cy - 40;
+      const x = (1-q)*(1-q)*p.x + 2*(1-q)*q*mx + q*q*tx, y = (1-q)*(1-q)*p.y + 2*(1-q)*q*my + q*q*ty;
+      taruh(p.el, x, y, 1 + (s - 1)*q, 1);
+    });
+    ket.style.opacity = Math.min(1, Math.max(0, (t - 600)/300));
+    requestAnimationFrame(gambar);
+  })(t0);
+  return {min:new Promise(r=>setTimeout(r, 1400)),
+    henti(){ hidup = false; L2.lap.remove(); inp.classList.remove("la-hilang"); form.classList.remove("la-pudar"); lin.classList.remove("la-benar"); }};
+}
+
 function tampilLogin(g, selesai){
   const spl = g.querySelector("#spl"), lgn = g.querySelector("#lgn");
   spl.classList.add("out");
@@ -115,11 +190,11 @@ function tampilLogin(g, selesai){
     $("#lEye").innerHTML = show ? IKON.eyeOff : IKON.eye; $("#lEye").setAttribute("aria-label", show?"Sembunyikan kata sandi":"Tampilkan kata sandi"); p.focus(); };
   const caps = e=>{ if (e.getModifierState) $("#lCaps").hidden = !e.getModifierState("CapsLock"); };
   p.addEventListener("keyup", caps); p.addEventListener("keydown", caps);
-  p.addEventListener("input", ()=>{ err.textContent=""; err.classList.remove("panjang"); form.classList.remove("salah"); });
+  p.addEventListener("input", ()=>{ err.textContent=""; err.classList.remove("panjang"); p.closest(".lin").classList.remove("la-salah"); });
   // pilih profil -> isian username (sudah terisi) + kata sandi. Kata sandi TIDAK pernah diisi/ditebak di sini.
   const keForm = pr=>{
-    pilih = pr; u.value = pr.user; p.value = ""; p.type = "password"; $("#lEye").innerHTML = IKON.eye;
-    err.textContent = ""; err.classList.remove("panjang"); form.classList.remove("salah");
+    pilih = pr; u.value = pr.user; p.value = ""; p.type = "password"; $("#lEye").innerHTML = IKON.eye; p.closest(".lin").classList.remove("la-salah");
+    err.textContent = ""; err.classList.remove("panjang");
     $("#lWho").innerHTML = avatarHtml(pr, "lwho-av"); $("#lWhoNama").textContent = pr.nama;
     $("#lJad").hidden = pr.user !== TAMU_USER;
     pick.hidden = true; form.hidden = false; p.focus();
@@ -133,14 +208,21 @@ function tampilLogin(g, selesai){
   form.addEventListener("keydown", e=>{ if (e.key === "Escape" && !btn.disabled) keProfil(); });
   form.onsubmit = async e=>{
     e.preventDefault();
+    if (btn.disabled) return;
     if (!u.value.trim()){ err.textContent = "Isi nama pengguna."; u.focus(); return; }
     if (!p.value){ err.textContent = "Isi kata sandi."; p.focus(); return; }
-    btn.disabled = true; btn.classList.add("busy"); err.textContent = "";
+    btn.disabled = true; btn.classList.add("busy"); err.textContent = ""; btn.querySelector("span").textContent = "Memeriksa…";
+    p.closest(".lin").classList.remove("la-salah");
+    const panjang = p.value.length; let anim = null;
+    const benar = ()=>{ if (!anim) anim = animBenar(form); };      // di web dipicu begitu sandi diterima, sebelum data selesai dimuat
+    document.addEventListener("monev:sandi-benar", benar);
     // Pria/Wanita ditetapkan oleh profil yang diklik (bawaan Pria bila tak ada pilihan)
     const gender = normUser(u.value) === TAMU_USER ? ((pilih && pilih.gender) || "pria") : null;
     let r; try { r = await loginApi(u.value, p.value, gender); } catch(ex){ r = {ok:false, error:String(ex)}; }
-    btn.disabled = false; btn.classList.remove("busy");
+    document.removeEventListener("monev:sandi-benar", benar);
+    btn.classList.remove("busy"); btn.querySelector("span").textContent = "Masuk";
     if (r && r.ok){
+      benar(); await anim.min;
       L.user = r.user; p.value = "";
       if (r.tamu) awasiSesi(r);
       g.classList.add("bye"); setTimeout(()=>{ g.remove(); }, 520);
@@ -148,11 +230,17 @@ function tampilLogin(g, selesai){
       if (r.bawaan) setTimeout(()=>toast("Anda masih memakai kata sandi master bawaan. Ganti lewat menu profil → Ganti kata sandi.", 7000), 900);
       selesai(r);
     } else {
-      err.textContent = (r && r.error) || "Gagal masuk.";
+      if (anim) anim.henti();
+      let pesanGagal = (r && r.error) || "Gagal masuk.";
+      if (r && r.sisa_coba) pesanGagal += ` Sisa ${r.sisa_coba} percobaan.`;
       err.classList.toggle("panjang", !!(r && r.jadwal));
-      if (r && r.sisa_coba) err.textContent += ` Sisa ${r.sisa_coba} percobaan.`;
-      form.classList.remove("salah"); void form.offsetWidth; form.classList.add("salah");
-      p.select();
+      // animasi lontar hanya untuk sandi yang memang ditolak; jadwal / server tak terjangkau cukup pesannya
+      if (r && !r.jadwal && /salah/i.test(r.error || "")){
+        err.textContent = "Kata sandi salah. Mengeluarkannya…";
+        await animSalah(form, panjang);
+      } else p.select();
+      err.textContent = pesanGagal;
+      btn.disabled = false; p.focus();
     }
   };
 }

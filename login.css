@@ -134,3 +134,18 @@
 .gerbang>.hak ~ .spl .spl-badge{top:40px}
 .gerbang>.hak ~ .lgn{padding-top:30px;box-sizing:border-box}
 .gerbang>.hak ~ .lgn .lcard{margin:auto}
+
+/* v2.13.0 — animasi sandi salah / benar */
+#lForm{position:relative}
+.lin.la-salah,.lin.la-salah:focus-within{border-color:#e5385c;background:#fff1f4;color:#e5385c;box-shadow:0 0 0 3px rgba(229,56,92,.18)}
+.lin.la-tarik,.lin.la-tarik:focus-within{border-bottom-color:transparent}
+.lin.la-benar,.lin.la-benar:focus-within{border-color:#22a55b;background:#f0fdf4;color:#22a55b;box-shadow:0 0 0 3px rgba(34,165,91,.2)}
+.lin input.la-hilang{color:transparent;caret-color:transparent}
+.la{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:3}
+.la svg{position:absolute;left:0;top:0;overflow:visible}
+.la path{fill:none;stroke:#e5385c;stroke-width:2.2;stroke-linecap:round}
+.la i{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;background:#e5385c;will-change:transform,opacity}
+.la-pudar .la i{background:#1b6cc9}
+.la span{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:#14202e;opacity:0}
+.la-pudar>*:not(.la){opacity:.06;transition:opacity .35s .1s}
+@media(prefers-reduced-motion:reduce){.la-pudar>*:not(.la){opacity:1}}
