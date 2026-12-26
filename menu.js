@@ -204,6 +204,7 @@ function eksTulis(){
     D.kpi.pendapatan.pct_lalu!==null ? [[`% Capaian Pendapatan periode sama ${D.kpi.pendapatan.tahun_lalu}`, pct(D.kpi.pendapatan.pct_lalu)]] : [],
     D.kpi.belanja.pct_lalu!==null ? [[`% Serapan Belanja periode sama ${D.kpi.belanja.tahun_lalu}`, pct(D.kpi.belanja.pct_lalu)]] : [],
     [["Perlu perhatian segera / dipantau (rekening)", `${D.n_segera} / ${D.n_pantau}`]]);
+  if (D.kas) window.__gabRows = window.__gabRows.concat([[`Saldo awal ${D.kas.tahun} (SiLPA ${D.kas.tahun-1})`, rp(D.kas.awal)], ["Posisi kas (saldo awal + pendapatan − belanja)", rp(D.kas.kas)]]);
   window.__gabNarasi = D.narasi;
   box.innerHTML = eksRingkas(D, per) + eksKategori(D, per) + eksStatus(D, per) + eksTren(D, per) + eksPerhatian(D)
     + (D.catatan && D.catatan.length ? `<div class="note" style="margin-top:8px">Catatan data pembanding: ${D.catatan.map(esc).join(" · ")}</div>` : "");
@@ -221,6 +222,7 @@ function eksRingkas(D, per){
     ${kpiEks("% Realisasi Belanja", pc1(B.pct), `acuan waktu ${pc1(D.acuan)}${banding(B)}`, null, TB)}
     ${kpiEks("Sisa Anggaran Belanja", rp(B.sisa), `pagu dikurangi realisasi ${per}`, null, TB)}
     ${kpiEks("Selisih Pendapatan − Belanja", `${s<0?"− ":""}${rp(Math.abs(s))}`, `${s>=0?"Pendapatan lebih besar":"Belanja lebih besar"} ${per} · bukan saldo kas`, s>=0?"#13803d":"#b42318", `onclick="G.tab='selisih';go('g_selisih')" title="Klik untuk rincian per bulan"`)}
+    ${D.kas ? kpiEks(`Saldo awal ${D.kas.tahun}`, rp(D.kas.awal), `SiLPA ${D.kas.tahun-1}, diisi admin`) + kpiEks("Posisi kas", rp(D.kas.kas), "saldo awal + pendapatan − belanja") : ""}
    </div></div>`;
 }
 function donutGab(parts, R=46, r=30){   // v2.5.0: dulu bernama donut dan menimpa donut() viz.js
@@ -373,7 +375,10 @@ function gabSelisih(el, A){
       ${gabDipakai()}
       <tr><td>Target / Pagu</td><td class="n">${fmt(p.pagu)}</td><td class="n">${fmt(b.pagu)}</td><td class="n">${fmt(p.pagu-b.pagu)}</td></tr></tbody></table></div>`;
   }
-  el.innerHTML = `<h2>Pendapatan vs Belanja — ${p.tahun}</h2>${gabPilihBulan()}<div class="tabseg">${tabs.map(([t,n])=>`<button class="${tab===t?"on":""}" onclick="G.tab='${t}';go('g_selisih')">${n}</button>`).join("")}</div>${isi}`;
+  el.innerHTML = `<h2>Pendapatan vs Belanja — ${p.tahun}</h2>${gabPilihBulan()}<div class="tabseg">${tabs.map(([t,n])=>`<button class="${tab===t?"on":""}" onclick="G.tab='${t}';go('g_selisih')">${n}</button>`).join("")}</div>${isi}<div id="gabKas"></div>`;
+  api("kas_posisi").then(r=>{ const box = $("#gabKas"), x = r && r.ok && r.kas; if (!box || !x) return;
+    box.innerHTML = `<div class="card" style="margin-top:14px"><h3>Posisi kas dengan saldo awal ${x.tahun}: ${rp(x.awal)}</h3><div class="tw"><table><thead><tr>${["Bulan","Saldo awal bulan","Pendapatan","Belanja","Surplus/defisit","Saldo akhir bulan"].map((h,i)=>`<th class="${i?"n ":""}nosort">${h}</th>`).join("")}</tr></thead><tbody>${x.baris.map(r=>`<tr><td>${r.bulan}</td>${[r.awal,r.pend,r.bel,r.selisih,r.akhir].map(v=>`<td class="n">${v<0?"− ":""}${rp(Math.abs(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="note">Saldo awal = SiLPA ${x.tahun-1} isian admin.${x.sa_bku?` Baris saldo awal di BKU Penerimaan (${rp(x.sa_bku)}) tidak ditambahkan lagi.`:""}</div></div>`;
+  });
 }
 function gabAnalisis(el, A){
   const {p,b,k} = A, W=720,H=250,L=60,R=12,T=14,B=28, w=(W-L-R)/11, h=H-T-B;

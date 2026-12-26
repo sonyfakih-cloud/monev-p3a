@@ -476,3 +476,25 @@ body.hal-mj #unduhBox,body.hal-mj #btnXls,body.hal-mj #btnPdf{display:none}
 .mjas label{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:150px;max-width:100%}
 .mjas select,.mjas input{max-width:340px}
 .mjas .mjlihat,.mjas .mjbalik{flex-basis:100%}
+
+/* v2.12.0 — laci penjelasan metode proyeksi */
+.mt h3{margin:18px 0 8px}
+.mtringkas{font-size:15px;font-weight:600}
+.mtanalogi{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:linear-gradient(120deg,#fff7e6,#eef6ff);color:#1f2937;border:1px solid #f3d9a4}
+.mtanalogi p{margin:4px 0 0}
+.mtikon{font-size:34px;animation:mtayun 2.4s ease-in-out infinite}
+.mtalur{display:flex;flex-direction:column;align-items:center}
+.mtkotak{display:flex;gap:10px;align-items:center;width:min(440px,100%);padding:10px 14px;border-radius:12px;color:#fff;background:linear-gradient(120deg,#1d4ed8,#0891b2);box-shadow:0 6px 16px rgba(29,78,216,.25);opacity:0;animation:mtmuncul .5s ease forwards}
+.mtkotak b{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:12px}
+.mtkotak:last-child{background:linear-gradient(120deg,#b45309,#d97706)}
+.mtpanah{position:relative;width:4px;height:30px;background:repeating-linear-gradient(180deg,#60a5fa 0 6px,transparent 6px 12px);opacity:0;animation:mtmuncul .3s ease forwards}
+.mtpanah::after{content:"";position:absolute;left:-4px;bottom:-1px;border:6px solid transparent;border-top-color:#2563eb;border-bottom:0}
+.mtpanah i{position:absolute;left:-3px;top:0;width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px #f59e0b;animation:mtalir 1.2s linear infinite}
+.mtdua{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.mtdua>div{flex:1 1 220px;padding:10px 14px;border-radius:12px;color:#1f2937}
+.mtdua .ya{background:#ecfdf5;border:1px solid #a7f3d0}.mtdua .tidak{background:#fef2f2;border:1px solid #fecaca}
+.mtdua p{margin:4px 0 0}
+@keyframes mtmuncul{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes mtalir{from{top:0}to{top:20px}}
+@keyframes mtayun{50%{transform:translateY(-4px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.mt *{animation:none!important}.mtkotak,.mtpanah{opacity:1}}

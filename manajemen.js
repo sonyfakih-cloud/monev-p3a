@@ -4,7 +4,7 @@
 (function(){
   const MJ = { opsi:{}, blok:null, status:null, no:0 };
   window.MJ = MJ;
-  const GAB = ["g_pimpinan","mj_kemandirian","mj_arus","mj_skenario","mj_kalender"];
+  const GAB = ["g_pimpinan","mj_metode","mj_kemandirian","mj_arus","mj_skenario","mj_kalender"];
   const adalah = p => p === "g_pimpinan" || /^mj_/.test(p || "");
   const bolehUbah = () => !akunTamu();
   const rpS = s => { const v = Math.round(s/100)*100; return (v < 0 ? "-" : "") + rp(Math.abs(v)); };
@@ -12,7 +12,7 @@
   /* ---- tabel & blok -> HTML */
   const sel = c => Array.isArray(c) ? {t:c[0], n:c[1]} : {t:c, n:1};
   function tabel(b, i){
-    const td = (tag, r, ri, isi) => "<tr" + (isi && b.tuju ? ` class="klik" data-tuju="${esc(b.tuju[ri])}"` : "") + ">" + r.map((c,j)=>{
+    const td = (tag, r, ri, isi) => "<tr" + (isi && b.tuju ? ` class="klik" data-tuju="${esc(b.tuju[ri])}"` : "") + (isi && b.metode ? ` class="klik" tabindex="0" data-metode="${esc(b.metode[ri])}"` : "") + ">" + r.map((c,j)=>{
       const x = sel(c); let v = esc(x.t);
       if (isi && b.bar === j){ const p = parseFloat(String(x.t).replace(/\./g,"").replace(",", ".")); if (!isNaN(p)) v += `<div class="mjbar"><i style="width:${Math.max(0,Math.min(p,100))}%"></i></div>`; }
       if (isi && b.tanda === j) v = `<span class="pill ${/Lewat|Segera|akan|Proyeksi/.test(x.t) ? "p-fail" : /Hampir|Pantau/.test(x.t) ? "p-warn" : "p-ok"}">${v}</span>`;
@@ -30,11 +30,14 @@
       else if (b.t === "kpi") h += `<div class="kpi5">${b.x.map(x=>`<div class="card kpi"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join("")}</div>`;
       else if (b.t === "tabel"){ if (!b.cetak) h += tabel(b, i); }
       else if (b.t === "lampu") h += `<div class="mjlampu">${b.x.map(x=>`<div class="card mjl ${x[1]}"><i></i><div><b>${esc(x[0])}</b><small>${esc(x[2])}</small></div></div>`).join("")}</div>`;
-      else if (b.t === "arus") h += `<div class="card mjform"><label>Saldo awal rekening kas (Rp) <input id="mjSaldo" type="number" step="1000000" value="${Math.round((MJ.opsi.saldo ?? b.saldo/100))}"></label><span class="muted">0 = tampilkan perubahan kumulatif saja. Perubahan di sini hanya untuk layar ini; untuk disimpan dan dipakai semua menu, isi di Proyeksi Akhir Tahun.</span></div>`;
+      else if (b.t === "arus") h += `<div class="card mjform"><label>Saldo pembuka kas (Rp) <input id="mjSaldo" type="number" step="1000000" value="${Math.round((MJ.opsi.saldo ?? b.saldo/100))}"></label><span class="muted">0 = tampilkan perubahan kumulatif saja. Perubahan di sini hanya untuk layar ini; untuk disimpan dan dipakai semua menu, isi di Proyeksi Akhir Tahun.</span></div>`;
       else if (b.t === "skenario") h += skenarioHtml(b.dasar);
       else if (b.t === "sejak") h += `<div class="card mjform"><label>Tanggal transaksi setelah <input id="mjSejak" type="date" value="${esc(b.sejak)}"></label>
         ${b.potret.length > 1 ? `<label>Terbitan lama <select id="mjA">${opsiPotret(b, b.a ?? b.potret[b.potret.length-2].id)}</select></label><label>Terbitan baru <select id="mjB">${opsiPotret(b, b.b ?? b.potret[b.potret.length-1].id)}</select></label>` : ""}</div>`;
       else if (b.t === "saring"){ tutup(); h += saringHtml(b); }
+      else if (b.t === "metode_saring"){ tutup(); h += metodeHtml(b); }
+      else if (b.t === "grafik") h += grafikHtml(b);
+      else if (b.t === "metode_info") MJ.info = b.info;
       else if (b.t === "koreksi_hutang" && bolehUbah()) h += `<form class="card mjform mjas" id="mjKh">
         <label>Rekening <select name="kode">${b.rek.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label>
         <label>Hutang yang Anda ketahui (Rp) <input name="nilai" inputmode="numeric" autocomplete="off" placeholder="1.500.000.000"></label>
@@ -57,7 +60,8 @@
       <label>Keterangan <input name="catatan" maxlength="200" placeholder="jangan isi nama pasien"></label>
       <button class="btn sm" type="submit">Pakai angka ini</button>
       <div class="mjlihat muted" id="mjAsLihat"></div>
-      <label>Saldo awal rekening kas (Rp) <input id="mjAsSaldo" inputmode="numeric" autocomplete="off"></label><button class="btn sm ghost" type="button" data-simpan="saldo">Simpan saldo</button>
+      <label>Saldo awal ${b.tahun}: SiLPA ${b.tahun-1} (Rp) <input id="mjAsSilpa" inputmode="numeric" autocomplete="off" value="${b.silpa ? rp(b.silpa/100*100).replace("Rp ","") : ""}"></label><button class="btn sm ghost" type="button" data-simpan="silpa">Simpan saldo awal</button>
+      <label>Saldo rekening kas pada tanggal data (Rp) <input id="mjAsSaldo" inputmode="numeric" autocomplete="off"></label><button class="btn sm ghost" type="button" data-simpan="saldo">Simpan saldo</button>
       <label>Hutang belum dibayar (Rp) <input id="mjAsHutang" inputmode="numeric" autocomplete="off"></label><button class="btn sm ghost" type="button" data-simpan="hutang">Simpan hutang</button>
       ${b.ids.length ? `<div class="mjbalik"><span>Kembali ke otomatis:</span> ${b.ids.map(([i,n])=>`<button type="button" class="btn sm ghost" data-balik="${i}">✕ ${esc(n)}</button>`).join(" ")} <button type="button" class="btn sm" data-balik="semua">Semua ke otomatis</button></div>` : ""}
     </form>`;
@@ -80,7 +84,7 @@
     E.kode.onchange = E.cara.onchange = E.nilai.oninput = lihat;
     isiKode();
     f.onsubmit = e=>{ e.preventDefault(); kirimAsumsi({jenis:"proyeksi", ws:E.ws.value, kode:E.kode.value, cara:E.cara.value, nilai:E.nilai.value, catatan:E.catatan.value}); };
-    f.querySelectorAll("[data-simpan]").forEach(t=>t.onclick = ()=>kirimAsumsi({jenis:t.dataset.simpan, nilai:$(t.dataset.simpan==="saldo"?"#mjAsSaldo":"#mjAsHutang").value}));
+    f.querySelectorAll("[data-simpan]").forEach(t=>t.onclick = ()=>kirimAsumsi({jenis:t.dataset.simpan, nilai:$({saldo:"#mjAsSaldo",silpa:"#mjAsSilpa",hutang:"#mjAsHutang"}[t.dataset.simpan]).value}));
     f.querySelectorAll("[data-balik]").forEach(t=>t.onclick = ()=>kirimAsumsi(t.dataset.balik === "semua" ? {reset:true} : {hapus:+t.dataset.balik}));
   }
   /* ---- saringan Hutang & Umur (dihitung Python, jadi unduhan sama dengan layar) */
@@ -100,6 +104,50 @@
     f.onkeydown = e => { if (e.key === "Enter" && e.target.tagName === "INPUT"){ e.preventDefault(); e.target.blur(); } };
     el.querySelector("#mjSaringReset").onclick = () => { delete MJ.opsi.umur; render(p); };
   }
+  /* ---- Proyeksi 10 Metode: saringan (dihitung Python) dan grafik */
+  function metodeHtml(b){
+    const v = b.nilai;
+    MJ.opsi.metode = Object.assign({}, v);
+    const pilih = (nama, label, isi, nilai) => `<label>${label} <select name="${nama}">${isi.map(([k,n])=>`<option value="${esc(k)}" ${nilai===k?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+    return `<form class="card mjform mjas" id="mjMetode">
+      ${pilih("bidang","Bidang",b.bidang,v.bidang)}${pilih("rek","Rekening",b.rek,v.rek)}
+      ${pilih("metode","Metode",[["","Otomatis (meleset terkecil)"]].concat(b.metode),v.metode)}
+      ${pilih("h","Jumlah bulan proyeksi",Array.from({length:12},(_,i)=>[String(i+1),`${i+1} bulan`]),v.h)}
+      ${pilih("semua","Daftar rekening",[["","25 terbesar"],["1","Semua"]],v.semua)}</form>`;
+  }
+  function metodePasang(el, p){
+    const f = el.querySelector("#mjMetode"); if (!f) return;
+    f.onsubmit = e => e.preventDefault();
+    f.onchange = e => { const o = Object.fromEntries(new FormData(f)); if (e.target.name === "bidang") o.rek = ""; MJ.opsi.metode = o; render(p); };
+  }
+  function grafikHtml(b){
+    const n = b.nyata.length, N = b.label.length, W = 900, H = 220, kiri = 10, atas = 10, bawah = 22;
+    const maks = Math.max(1, ...b.nyata, ...b.ramal);
+    const x = i => kiri + i * (W - 2*kiri) / Math.max(1, N-1), y = v => atas + (1 - v/maks) * (H - atas - bawah);
+    const garis = (xs, mulai) => xs.map((v,i)=>`${x(mulai+i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    const titik = (xs, mulai, warna) => xs.map((v,i)=>`<circle cx="${x(mulai+i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${warna}"><title>${esc(b.label[mulai+i])}: ${rpS(v)}</title></circle>`).join("");
+    const tanda = b.label.map((l,i)=> (N - 1 - i) % 4 === 0 ? `<text x="${x(i).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" text-anchor="${i===0?"start":i===N-1?"end":"middle"}">${esc(l.slice(0,3)+" "+l.slice(-2))}</text>` : "").join("");
+    return `<div class="card"><div class="muted" style="font-size:12px">Garis utuh: realisasi (24 bulan terakhir). Garis putus-putus: proyeksi ${esc(b.nama)}. Tertinggi ${rpS(maks)}.</div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Grafik realisasi dan proyeksi">
+      <polyline fill="none" stroke="#2563eb" stroke-width="2" points="${garis(b.nyata,0)}"/>
+      <polyline fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" points="${garis([b.nyata[n-1]].concat(b.ramal), n-1)}"/>
+      ${titik(b.nyata,0,"#2563eb")}${titik(b.ramal,n,"#d97706")}${tanda}</svg></div>`;
+  }
+  function laciMetode(k){
+    const x = MJ.info && MJ.info[k]; if (!x) return;
+    const alur = x.alur.map((s,i)=>`<div class="mtkotak" style="animation-delay:${i*350}ms"><b>${i+1}</b><span>${esc(s)}</span></div>` +
+      (i < x.alur.length-1 ? `<div class="mtpanah" style="animation-delay:${i*350+200}ms"><i></i></div>` : "")).join("");
+    const tabelDua = rows => `<div class="tw mjtw"><table><tbody>${rows.map(([a,v])=>`<tr><td>${esc(a)}</td><td class="n"><b>${esc(v)}</b></td></tr>`).join("")}</tbody></table></div>`;
+    openDrawer(`<div class="t1">${x.ikon} ${esc(x.nama)}</div><div class="muted">Peringkat ${x.peringkat} dari 10 untuk rekening ini</div>`,
+      `<div class="mt"><p class="mtringkas">${esc(x.ringkas)}</p>
+      <div class="mtanalogi"><div class="mtikon">${x.ikon}</div><div><b>Analoginya</b><p>${esc(x.analogi)}</p></div></div>
+      <h3>Alur kerja <button class="btn sm ghost" type="button" id="mtUlang">↻ Putar ulang</button></h3><div class="mtalur">${alur}</div>
+      <h3>Penjelasan rinci</h3><ul>${x.rinci.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+      <h3>Contoh hitung dengan angka rekening ini</h3>${tabelDua(x.contoh)}${x.lantai?`<p class="muted">${esc(x.lantai)}</p>`:""}
+      <h3>Seberapa meleset (uji balik)</h3>${tabelDua(x.galat)}
+      <div class="mtdua"><div class="ya"><b>✔ Cocok untuk</b><p>${esc(x.cocok)}</p></div><div class="tidak"><b>✖ Kelemahannya</b><p>${esc(x.lemah)}</p></div></div></div>`);
+    $("#mtUlang").onclick = ()=>{ const a = document.querySelector("#dBody .mtalur"); a.innerHTML = a.innerHTML; };
+  }
   const opsiPotret = (b, pilih) => b.potret.map(p=>`<option value="${p.id}" ${+pilih===p.id?"selected":""}>${esc(p.waktu.replace("T"," ").slice(0,16))} · ${esc(p.sebab)}</option>`).join("");
 
   /* ---- skenario (dihitung di layar dari dasar yang dikirim Python) */
@@ -110,7 +158,7 @@
     return `<div class="card mjform mjsk"><div class="seg" id="mjMode"><button data-m="depan" class="${SK.mode==="depan"?"on":""}">Tahun depan (${d.tahun+1})</button><button data-m="sisa" class="${SK.mode==="sisa"?"on":""}">Sisa tahun ${d.tahun}</button></div>
       ${SLIDER.map(([k,l])=>`<label class="mjsl"><span>${l}</span><input type="range" min="-30" max="30" step="1" value="${SK[k]}" data-k="${k}"><b id="mjv_${k}"></b></label>`).join("")}
       <label class="mjsl"><span>Tambahan pelunasan hutang</span><input type="range" min="0" max="100" step="5" value="${SK.bayar}" data-k="bayar"><b id="mjv_bayar"></b></label>
-      <label class="mjsl"><span>Saldo awal kas (Rp)</span><input id="mjSkSaldo" type="number" step="1000000" value="${Math.round((SK.saldo ?? d.saldo/100))}"></label>
+      <label class="mjsl"><span>Saldo awal kas (Rp)</span><input id="mjSkSaldo" type="number" step="1000000" value="${Math.round(SK.saldo ?? (SK.mode==="depan" && d.saldo_akhir_th!=null ? d.saldo_akhir_th : d.saldo)/100)}"></label>
       <button class="btn sm ghost" id="mjReset">Kembalikan ke dasar</button></div><div id="mjSkHasil"></div>`;
   }
   function skenarioHitung(){
@@ -121,7 +169,7 @@
     const P = nilai("pend", d.pend, d.pend_ytd);
     const B = [nilai("obat", d.obat, d.obat_ytd), nilai("pegawai", d.pegawai, d.pegawai_ytd), nilai("modal", d.modal, d.modal_ytd), nilai("lain", d.lain, lainYtd)];
     const b0 = B.reduce((a,x)=>a+x[0],0), b1 = B.reduce((a,x)=>a+x[1],0), hut = d.hutang * SK.bayar/100;
-    const saldo = (SK.saldo ?? d.saldo/100) * 100, s0 = saldo + P[0] - b0, s1 = saldo + P[1] - b1 - hut;
+    const saldo = SK.saldo!=null ? SK.saldo*100 : (SK.mode==="depan" && d.saldo_akhir_th!=null ? d.saldo_akhir_th : d.saldo), s0 = saldo + P[0] - b0, s1 = saldo + P[1] - b1 - hut;
     const baris = [["Pendapatan", P[0], P[1]], ["Belanja", b0, b1], ["Pendapatan − Belanja", P[0]-b0, P[1]-b1], ["Tambahan pelunasan hutang", 0, hut],
       ["Saldo akhir perkiraan", s0, s1]];
     SLIDER.concat([["bayar",""]]).forEach(([k])=>{ $("#mjv_"+k).textContent = (k!=="bayar" && SK[k]>0 ? "+" : "") + SK[k] + "%"; });
@@ -137,6 +185,7 @@
     if (!el.dataset.isi || el.dataset.isi !== p) el.innerHTML = `<div class="card"><p class="muted">Menghitung…</p></div>`;
     const o = Object.assign({}, MJ.opsi);
     if (p === "mj_proyeksi" && !S.gab) o.ws = S.ws;
+    if (p === "mj_metode" && !S.gab && MJ.wsMetode !== S.ws){ MJ.wsMetode = S.ws; o.metode = MJ.opsi.metode = Object.assign({}, MJ.opsi.metode, {bidang:S.ws, rek:""}); }
     const r = await api("mj_halaman", p, o);
     if (no !== MJ.no || S.page !== p) return;
     if (!r || !r.ok){ el.innerHTML = `<div class="alert warn">${esc(r ? r.error : "Gagal menghitung.")}</div>`; return; }
@@ -154,6 +203,7 @@
     pasang(el, p);
     asumsiPasang(el);
     saringPasang(el, p);
+    metodePasang(el, p);
     const kh = el.querySelector("#mjKh");
     if (kh){
       kh.onsubmit = e => { e.preventDefault(); kirimAsumsi({jenis:"hutang_rek", kode:kh.elements.kode.value, nilai:kh.elements.nilai.value}); };
@@ -170,17 +220,20 @@
   }
   function pasang(el, p){
     el.onclick = e=>{
-      const t = e.target.closest("[data-unduh],[data-paket],[data-tambah],[data-edit],[data-tuju],#mjKolom button,#mjMode button,#mjReset");
+      const t = e.target.closest("[data-unduh],[data-paket],[data-tambah],[data-edit],[data-tuju],[data-metode],#mjKolom button,#mjMode button,#mjReset");
       if (!t) return;
+      if (t.dataset.metode) return laciMetode(t.dataset.metode);
       if (t.dataset.unduh) return unduhMj(t.dataset.unduh, [p]);
       if (t.dataset.paket) return unduhMj(t.dataset.paket, null);
       if (t.dataset.tambah) return formulir(t.dataset.tambah, null);
       if (t.dataset.edit) return formulir(t.dataset.edit, +t.dataset.id);
       if (t.dataset.tuju) return tuju(t.dataset.tuju);
       if (t.parentElement.id === "mjKolom"){ MJ.opsi.kolom = t.dataset.v; return render(p); }
-      if (t.parentElement.id === "mjMode"){ SK.mode = t.dataset.m; t.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b===t)); return skenarioHitung(); }
+      if (t.parentElement.id === "mjMode"){ SK.mode = t.dataset.m; t.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b===t));
+        const d = MJ.dasar; if (SK.saldo == null) $("#mjSkSaldo").value = Math.round((SK.mode==="depan" && d.saldo_akhir_th!=null ? d.saldo_akhir_th : d.saldo)/100); return skenarioHitung(); }
       if (t.id === "mjReset"){ SLIDER.forEach(([k])=>SK[k]=0); SK.bayar = 0; SK.saldo = null; return render(p); }
     };
+    el.onkeydown = e => { const t = e.target.closest("tr[data-metode]"); if (t && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); laciMetode(t.dataset.metode); } };
     el.querySelectorAll(".mjsk input[type=range]").forEach(i=>i.oninput = ()=>{ SK[i.dataset.k] = +i.value; skenarioHitung(); });
     const s = el.querySelector("#mjSkSaldo"); if (s) s.oninput = ()=>{ SK.saldo = +s.value || 0; skenarioHitung(); };
     ["mjSejak","mjA","mjB"].forEach(id=>{ const x = el.querySelector("#"+id); if (x) x.onchange = ()=>{ MJ.opsi.sejak = $("#mjSejak").value; MJ.opsi.a = $("#mjA") ? +$("#mjA").value : null; MJ.opsi.b = $("#mjB") ? +$("#mjB").value : null; render(p); }; });
