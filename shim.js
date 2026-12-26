@@ -141,7 +141,7 @@
   }
 
   const api = {
-    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.10.0 web", masuk: false, potongan: [] }; },
+    async info(){ return S.peran ? panggil("info", []) : { nama: "Monev P3A", versi: "2.11.0 web", masuk: false, potongan: [] }; },
     async login_status(){ return S.peran ? { masuk: true, user: S.user } : { masuk: false }; },
     async login_profil(){ return { ok: true, foto: "" }; },
     async login(username, password, gender){

@@ -35,6 +35,11 @@
       else if (b.t === "sejak") h += `<div class="card mjform"><label>Tanggal transaksi setelah <input id="mjSejak" type="date" value="${esc(b.sejak)}"></label>
         ${b.potret.length > 1 ? `<label>Terbitan lama <select id="mjA">${opsiPotret(b, b.a ?? b.potret[b.potret.length-2].id)}</select></label><label>Terbitan baru <select id="mjB">${opsiPotret(b, b.b ?? b.potret[b.potret.length-1].id)}</select></label>` : ""}</div>`;
       else if (b.t === "saring"){ tutup(); h += saringHtml(b); }
+      else if (b.t === "koreksi_hutang" && bolehUbah()) h += `<form class="card mjform mjas" id="mjKh">
+        <label>Rekening <select name="kode">${b.rek.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label>
+        <label>Hutang yang Anda ketahui (Rp) <input name="nilai" inputmode="numeric" autocomplete="off" placeholder="1.500.000.000"></label>
+        <button class="btn sm" type="submit">Pakai angka ini</button>
+        ${b.ids.length ? `<div class="mjbalik"><span>Kembali ke taksiran:</span> ${b.ids.map(([i,n])=>`<button type="button" class="btn sm ghost" data-balik="${i}">✕ ${esc(n)}</button>`).join(" ")}</div>` : ""}</form>`;
       else if (b.t === "asumsi" && bolehUbah()) h += asumsiHtml(b);
     });
     tutup();
@@ -149,6 +154,11 @@
     pasang(el, p);
     asumsiPasang(el);
     saringPasang(el, p);
+    const kh = el.querySelector("#mjKh");
+    if (kh){
+      kh.onsubmit = e => { e.preventDefault(); kirimAsumsi({jenis:"hutang_rek", kode:kh.elements.kode.value, nilai:kh.elements.nilai.value}); };
+      kh.querySelectorAll("[data-balik]").forEach(t => t.onclick = () => kirimAsumsi({hapus:+t.dataset.balik}));
+    }
     if (p === "mj_skenario") skenarioHitung();
     if (p === "mj_arus") arusUlang(r.blok);
   }
