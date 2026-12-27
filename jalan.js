@@ -18,16 +18,18 @@
     let el = document.getElementById("jalan");
     if (!el){
       el = document.createElement("section"); el.id = "jalan"; el.hidden = true; el.setAttribute("aria-label", "Peringatan berjalan");
-      el.innerHTML = `<div class="jl-ikon" aria-hidden="true"><i class="jl-ring"></i><i class="jl-ring"></i><span></span></div>
+      el.innerHTML = `<button type="button" class="jl-lipat" data-a="lipat" aria-expanded="false" aria-label="Buka rincian peringatan">▾</button><div class="jl-ikon" aria-hidden="true"><i class="jl-ring"></i><i class="jl-ring"></i><span></span></div>
         <div class="jl-badan"><div class="jl-isi"></div>
         <div class="jl-garis"><i></i></div>
         <div class="jl-kaki"><small>Berganti otomatis setiap 1 menit: peringatan dan hasil analisis yang perlu perhatian.</small>
           <span class="jl-tombol"><button type="button" data-a="sebelum">‹ Sebelumnya</button><button type="button" data-a="jeda" aria-pressed="false">Jeda</button><button type="button" data-a="lanjut">Berikutnya ›</button><button type="button" data-a="buka" class="utama">Buka di Tanya Analis</button></span></div></div>`;
       document.querySelector("#content > .banner").before(el);
       el.addEventListener("click", e=>{
-        const b = e.target.closest("button[data-a]"); if (!b) return;
+        const b = e.target.closest("button[data-a]");
+        if (!b){ if (document.documentElement.classList.contains("hp") && !el.classList.contains("lebar")) lipat(true); return; }   // ketuk kotak ringkas = buka
         const a = b.dataset.a;
-        if (a === "sebelum") ganti(-1);
+        if (a === "lipat") lipat(!el.classList.contains("lebar"));
+        else if (a === "sebelum") ganti(-1);
         else if (a === "lanjut") ganti(1);
         else if (a === "jeda"){ J.jeda = !J.jeda; el.classList.toggle("jeda", J.jeda); b.textContent = J.jeda ? "Lanjutkan" : "Jeda"; b.setAttribute("aria-pressed", String(J.jeda)); }
         else buka();
@@ -38,6 +40,13 @@
       el.addEventListener("touchend", e=>{ if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 60) ganti(d < 0 ? 1 : -1); }, {passive:true});
     }
     return el;
+  }
+  /* Versi HP: ringkas satu baris; dibuka untuk rincian (pergantian berhenti selama terbuka) */
+  function lipat(ya){
+    const el = document.getElementById("jalan"); if (!el) return;
+    el.classList.toggle("lebar", ya);
+    const b = el.querySelector(".jl-lipat");
+    b.setAttribute("aria-expanded", String(ya)); b.setAttribute("aria-label", (ya ? "Tutup" : "Buka") + " rincian peringatan"); b.textContent = ya ? "▴" : "▾";
   }
   function buka(){
     const x = J.daftar[J.i]; if (!x) return;
@@ -111,7 +120,7 @@
   }
   window.jalanSegar = segar;
   const _go = window.go;
-  window.go = function(p){ const r = _go.apply(this, arguments); tampil(); return r; };
+  window.go = function(p){ const r = _go.apply(this, arguments); lipat(false); tampil(); return r; };
   const _r = window.renderAll;
   window.renderAll = function(){ const r = _r.apply(this, arguments); setTimeout(segar, 0); return r; };
   const _g = window.gantiRuang;

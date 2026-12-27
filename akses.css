@@ -22,7 +22,9 @@
 #jalan mark{background:linear-gradient(color-mix(in srgb,var(--w2) 34%,#fff),color-mix(in srgb,var(--w2) 34%,#fff)) 0 88%/0 42% no-repeat;color:inherit;font-weight:700;animation:jlStabilo .8s .5s ease-out forwards}
 .jl-garis{height:4px;margin:11px 0 8px;border-radius:4px;background:#e4eaf3;overflow:hidden}
 .jl-garis i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--w1),var(--w2))}
-#jalan.jeda .jl-garis i,#jalan:hover .jl-garis i,#jalan:focus-within:has(:focus-visible) .jl-garis i{animation-play-state:paused!important}
+#jalan.jeda .jl-garis i,#jalan:focus-within:has(:focus-visible) .jl-garis i,html.hp #jalan.lebar .jl-garis i{animation-play-state:paused!important}
+@media (hover:hover){#jalan:hover .jl-garis i{animation-play-state:paused!important}}
+.jl-lipat{display:none}
 .jl-kaki{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .jl-kaki small{color:var(--mut);flex:1 1 200px}
 .jl-tombol{display:flex;flex-wrap:wrap;gap:8px}
@@ -39,9 +41,23 @@
 @keyframes jlKanan{from{opacity:0;transform:translateX(46px)}}
 @keyframes jlKiri{from{opacity:0;transform:translateX(-46px)}}
 @keyframes jlStabilo{to{background-size:100% 42%}}
-html.hp #jalan{flex-direction:column;gap:8px;padding:12px}
-html.hp .jl-ikon{flex-basis:auto;width:40px;height:40px;font-size:19px;margin:0}
-html.hp .jl-ringkas{-webkit-line-clamp:6}
+/* Versi HP: satu baris ringkas (kira-kira 8% tinggi layar) */
+html.hp #jalan{align-items:center;gap:9px;margin:0 0 8px;padding:7px 6px 10px 9px;border-radius:14px;cursor:pointer}
+html.hp .jl-ikon{flex:0 0 32px;height:32px;font-size:15px;margin:0}
+html.hp .jl-badan{position:static}
+html.hp .jl-lipat{display:grid;place-items:center;order:3;flex:0 0 40px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--w1);font-size:19px;cursor:pointer}
+html.hp #jalan:not(.lebar) .jl-isi{min-height:0}
+html.hp #jalan:not(.lebar) .jl-atas{flex-wrap:nowrap;gap:6px;font-size:11px}
+html.hp #jalan:not(.lebar) .jl-lencana{padding:1px 8px;gap:5px;white-space:nowrap}
+html.hp #jalan:not(.lebar) .jl-judul{margin:3px 0 0;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hp #jalan:not(.lebar) .jl-meta,html.hp #jalan:not(.lebar) .jl-ringkas,html.hp #jalan:not(.lebar) .jl-kaki{display:none}
+html.hp #jalan:not(.lebar) .jl-garis{position:absolute;left:0;right:0;bottom:0;height:3px;margin:0;border-radius:0}
+html.hp #jalan.lebar{flex-direction:column;align-items:stretch;padding:12px;cursor:default}
+html.hp #jalan.lebar .jl-ikon{align-self:flex-start;flex-basis:auto;width:36px;height:36px}
+html.hp #jalan.lebar .jl-lipat{position:absolute;right:6px;top:8px;z-index:1}
+html.hp .jl-ringkas{-webkit-line-clamp:8}
+html.hp .jl-kaki small{display:none}
+html.hp .jl-tombol{flex:1}
 html.hp .jl-tombol button{flex:1 1 auto;padding:11px 10px}
 @media (prefers-reduced-motion:reduce){ #jalan,#jalan::before,.jl-ikon span,.jl-ring,.jl-lencana i,.jl-isi>*{animation:none!important} #jalan mark{animation:none;background-size:100% 42%} .jl-ring{display:none} }
 
