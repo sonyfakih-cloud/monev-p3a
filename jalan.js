@@ -95,14 +95,30 @@
     el.dataset.jenis = x.jenis;
     el.querySelector(".jl-ikon span").textContent = ikon;
     const isi = el.querySelector(".jl-isi");
+    const h0 = isi.offsetHeight;     // tinggi lama, untuk peralihan halus ke tinggi baru
+    if (J.animasi){ J.animasi.cancel(); J.animasi = null; }
     isi.innerHTML = `<div class="jl-atas"><span class="jl-lencana"><i></i>Perhatian ${J.i+1} dari ${J.daftar.length}</span><span class="jl-jenis">${nama}</span><span class="jl-meta">${esc(x.meta)}</span></div>
       <h3 class="jl-judul">${sorot(x.judul)}</h3>${ringkas ? `<p class="jl-ringkas">${sorot(ringkas)}</p>` : ""}${bolehRinci(x) ? tabel(x.id ? dariJawab(J.jawab[x.id]) : x.rinci) : ""}`;
-    isi.scrollTop = 0;
+    halus(el, isi, h0);
     isi.classList.remove("masuk-kanan","masuk-kiri"); void isi.offsetWidth; isi.classList.add(arah < 0 ? "masuk-kiri" : "masuk-kanan");
     const b = el.querySelector('[data-a="buka"]');
     b.textContent = x.id ? "Buka di Tanya Analis" : "Buka halamannya";
     b.hidden = !!window.AKSES && !AKSES.bolehTuju(x.id ? "tanya" : x.tuju);
     putar();
+  }
+  /* tinggi kotak mengikuti isi (v2.25.0): berubah bertahap, dan bacaan di bawahnya tidak ikut tergeser bila kotak sudah tergulung keluar layar */
+  function halus(el, isi, h0){
+    const h1 = isi.offsetHeight;
+    if (!h0 || !h1 || h0 === h1) return;
+    let w = el.parentElement;
+    while (w && !(w.scrollHeight > w.clientHeight && /auto|scroll/.test(getComputedStyle(w).overflowY))) w = w.parentElement;
+    const lewat = el.getBoundingClientRect().bottom <= (w ? w.getBoundingClientRect().top : 0);
+    if (lewat){    // peramban tanpa penahan gulir (Safari) digeser manual; yang lain sudah menahannya sendiri
+      if (!(window.CSS && CSS.supports("overflow-anchor", "auto"))) (w || document.scrollingElement).scrollTop += h1 - h0;
+      return;
+    }
+    if (!isi.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    J.animasi = isi.animate([{height:h0 + "px", overflow:"hidden"}, {height:h1 + "px", overflow:"hidden"}], {duration:420, easing:"cubic-bezier(.4,0,.2,1)"});
   }
   function putar(){    // mulai ulang garis waktu; selesai = ganti peringatan
     const el = document.getElementById("jalan"); if (!el) return;

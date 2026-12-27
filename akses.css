@@ -9,7 +9,7 @@
 .jl-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--w1);opacity:0;animation:jlDenyut 2.8s ease-out infinite}
 .jl-ring+.jl-ring{animation-delay:1.4s}
 .jl-badan{position:relative;flex:1;min-width:0}
-.jl-isi{min-height:96px}
+.jl-isi{min-height:0}
 .jl-isi.masuk-kanan>*{animation:jlKanan .55s cubic-bezier(.2,.8,.2,1) both}
 .jl-isi.masuk-kiri>*{animation:jlKiri .55s cubic-bezier(.2,.8,.2,1) both}
 .jl-isi>:nth-child(2){animation-delay:.08s}.jl-isi>:nth-child(3){animation-delay:.16s}
@@ -30,8 +30,6 @@
 .jl-lain{margin:4px 0 0;font-size:12px;color:#5a6b81}
 .jl-saran{margin:7px 0 0;font-size:13px;line-height:1.55;color:#173250;padding:7px 10px;border-radius:9px;border-left:3px solid var(--w1);background:color-mix(in srgb,var(--w1) 6%,#fff)}
 #jalan.tanpa-rinci .jl-rinci{display:none}
-/* tinggi tetap di desktop supaya halaman di bawahnya tidak naik-turun tiap pergantian */
-html:not(.hp) #jalan:not(.tanpa-rinci) .jl-isi{min-height:300px}
 .jl-chip{display:flex;flex-wrap:wrap;gap:8px}
 .jl-chip span{display:flex;flex-direction:column;padding:6px 12px;border:1px solid #e4eaf3;border-radius:10px;background:#fff;color:#10243c;font-size:13.5px}
 .jl-chip small{font-size:11px;color:#5a6b81}
