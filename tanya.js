@@ -212,6 +212,7 @@ async function tnBuka(id){
   if (i>=0 && i<TN.urut.length-1) $("#tnSesudah").onclick = ()=>tnBuka(TN.urut[i+1]);
   if ($("#tnPutar")) $("#tnPutar").onclick = ()=>{ const L = box.querySelectorAll(".tn-masuk .tn-kotak, .tn-langkah li"); L.forEach(e=>{ e.classList.remove("tn-muncul"); void e.offsetWidth; });
     L.forEach((e,k)=>{ e.style.animationDelay = k*650 + "ms"; e.classList.add("tn-muncul"); }); };
+  tlPasang(box, j);
   tnPasangUnduh(box, ()=>[id], `${j.pola} ${j.nama}`);
 }
 

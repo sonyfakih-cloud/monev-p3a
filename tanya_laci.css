@@ -1,0 +1,43 @@
+/* v2.27.0 laci angka Tanya Analis */
+.tnA{cursor:pointer;text-decoration:underline dotted #0891b2 1.5px;text-underline-offset:3px;border-radius:4px;transition:background .15s,box-shadow .15s}
+.tnA:hover,.tnA:focus-visible{background:rgba(6,182,212,.18);box-shadow:0 0 0 2px rgba(6,182,212,.35);outline:0}
+.tnA-g{cursor:pointer}.tnA-g:hover,.tnA-g:focus{filter:brightness(1.25);stroke:#0f172a;stroke-width:1.5}
+.tnA-petunjuk{font-size:12px;background:linear-gradient(120deg,#ecfeff,#eff6ff);color:#0f172a;border:1px solid #bae6fd;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.tnA-petunjuk span{display:inline-block;animation:tlketuk 1.4s ease-in-out 3}
+.tl{padding-bottom:70px}.tl>*{margin:10px 0}
+.tl-lencana{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.tl .rchero{position:relative;overflow:hidden}
+.tl .rchero::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:tlkilau 1.6s .4s ease 2}
+.tl-analogi>span{font-size:34px;line-height:1;animation:tlapung 2.4s ease-in-out infinite}
+.tl .rcan p{margin:4px 0;line-height:1.55}.tl .formula{overflow-wrap:anywhere}
+.tl-kutip{font-style:italic}.tl-kutip mark{background:#fde68a;color:#111;border-radius:4px;padding:0 3px;font-style:normal;font-weight:700}
+.tl-baris{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:4px 0;border-bottom:1px dashed #cbd5e1;font-size:13px}
+.tl-lompat{font:inherit;font-weight:700;color:#1d4ed8;background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:2px 8px;cursor:pointer;white-space:nowrap}
+.tl-alur{display:flex;flex-direction:column;align-items:center}
+.tl-op{font-size:11px;color:#64748b;margin:2px 0}
+.tl-mesin{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px;background:#0f172a;color:#fff;border-radius:99px;padding:6px 16px;animation:rcmuncul .4s both;text-align:center}
+.tl-mesin span{display:inline-block;animation:tlputar 2.5s linear infinite}
+.tl-cincin{display:flex;gap:14px;align-items:center}.tl-cincin svg{width:120px;flex:none}
+.tl-cincin circle{fill:none;stroke-width:14}.tl-cincin .dasar{stroke:#e2e8f0}
+.tl-cincin .isi{stroke:#0891b2;stroke-linecap:round;stroke-dasharray:var(--p) 100;transform:rotate(-90deg);transform-origin:60px 60px;animation:tlcincin 1.2s ease both}
+.tl-cincin text{text-anchor:middle;font-weight:800;font-size:17px;fill:currentColor}
+.tl-koin{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.tl-koin p{flex:1;min-width:160px;margin:0;line-height:1.55}
+.tl-koin .kisi{display:grid;grid-template-columns:repeat(10,12px);gap:3px}
+.tl-koin i{width:12px;height:12px;border-radius:3px;background:#e2e8f0;animation:tlmuncul .3s both;animation-delay:calc(var(--i)*9ms)}
+.tl-koin i.on{background:linear-gradient(135deg,#f59e0b,#fbbf24)}.tl-koin i.sebagian{background:linear-gradient(90deg,#fbbf24 50%,#e2e8f0 50%)}
+.tl-besar{font-size:18px;color:#d97706}
+.tl-bintik{display:flex;flex-wrap:wrap;gap:6px}.tl-bintik i{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);animation:tlmuncul .35s both;animation-delay:calc(var(--i)*35ms)}
+.tl-garis{display:flex;gap:8px;align-items:center;font-size:11px}.tl-garis>div{flex:1;height:8px;border-radius:8px;background:#e2e8f0;position:relative}
+.tl-garis i{position:absolute;left:0;top:0;bottom:0;width:var(--p);border-radius:8px;background:linear-gradient(90deg,#2563eb,#06b6d4);animation:tllebar 1.1s ease both}
+.tl-garis i::after{content:"📍";position:absolute;right:-9px;top:-16px;font-size:16px}
+.tl .rcb.tl-ini{background:#fef3c7;color:#111;border-radius:8px;padding:3px 6px;font-weight:700}
+.tl-ingat{display:flex;gap:12px;border-radius:14px;padding:12px 14px;background:linear-gradient(120deg,#312e81,#6d28d9);color:#fff;animation:rcmuncul .5s .5s both}
+.tl-ingat>span{font-size:30px;animation:tlapung 2s ease-in-out infinite}.tl-ingat p{margin:4px 0 0}
+@keyframes tlketuk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tlkilau{to{left:120%}}
+@keyframes tlapung{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes tlputar{to{transform:rotate(360deg)}}
+@keyframes tlcincin{from{stroke-dasharray:0 100}}
+@keyframes tlmuncul{from{opacity:0;transform:scale(0)}}
+@keyframes tllebar{from{width:0}}
+@media(prefers-reduced-motion:reduce){.tl *,.tl *::after,.tnA-petunjuk span{animation:none!important}}
