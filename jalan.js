@@ -14,6 +14,28 @@
   /* angka penting disorot supaya pokok pesannya terbaca sekilas */
   const sorot = s => esc(s).replace(/(Rp\s?[\d.,]+(?:\s?(?:miliar|juta|ribu|triliun|M|jt|rb))?|[\d.,]+\s?%|[\d.,]+ kali)/g, "<mark>$1</mark>");
 
+  /* v2.23.0: rincian (tabel + saran). Menu yang ditutup untuk suatu profil tidak boleh bocor lewat rincian ini. */
+  let tutupRinci = false; try{ tutupRinci = localStorage.getItem("monev_rinci") === "0"; }catch(e){}
+  const bolehRinci = x => !window.AKSES || AKSES.bolehTuju(x.id ? "tanya" : x.tuju);
+  /* pertanyaan Tanya Analis: angka pendukung, catatan, dan rekomendasi dari jawabannya sendiri */
+  function dariJawab(j){
+    if (!j) return null;
+    const d = j.data || [];
+    return { ket:[...(j.risiko||[]), ...(j.batas||[])].join(" "), chip:d.slice(0,12).map(v=>[v.label, window.tnNilai ? tnNilai(v.nilai, v.u) : v.nilai]),
+      baris:[], lain:Math.max(0, d.length - 12), saran:(j.rekomendasi||[]).join(" "), tombol:"Buka di Tanya Analis" };
+  }
+  function tabel(r){
+    if (!r) return "";
+    return `<div class="jl-rinci"><p class="jl-ket">${esc(r.ket)}</p>
+      ${r.baris.length ? `<div class="jl-tabel"><table><thead><tr>${r.kolom.map(k=>`<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${r.baris.map(b=>`<tr>${b.map((v,i)=>`<td data-l="${esc(r.kolom[i])}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
+      ${r.chip && r.chip.length ? `<div class="jl-chip">${r.chip.map(c=>`<span><small>${esc(c[0])}</small><b>${c[1]}</b></span>`).join("")}</div>` : ""}
+      ${r.lain ? `<p class="jl-lain">dan ${r.lain} baris lain; lihat lengkap lewat “${esc(r.tombol || "Buka halamannya")}”.</p>` : ""}
+      ${r.saran ? `<p class="jl-saran"><b>Saran:</b> ${esc(r.saran)}</p>` : ""}</div>`;
+  }
+  function aturRinci(el){
+    el.classList.toggle("tanpa-rinci", tutupRinci);
+    const b = el.querySelector('[data-a="rinci"]'); b.textContent = tutupRinci ? "Tampilkan rincian" : "Sembunyikan rincian"; b.setAttribute("aria-pressed", String(!tutupRinci));
+  }
   function kotak(){
     let el = document.getElementById("jalan");
     if (!el){
@@ -22,18 +44,20 @@
         <div class="jl-badan"><div class="jl-isi"></div>
         <div class="jl-garis"><i></i></div>
         <div class="jl-kaki"><small></small>
-          <span class="jl-tombol"><button type="button" data-a="sebelum">‹ Sebelumnya</button><button type="button" data-a="jeda" aria-pressed="false">Jeda</button><button type="button" data-a="lanjut">Berikutnya ›</button><button type="button" data-a="buka" class="utama">Buka di Tanya Analis</button></span></div></div>`;
+          <span class="jl-tombol"><button type="button" data-a="rinci"></button><button type="button" data-a="sebelum">‹ Sebelumnya</button><button type="button" data-a="jeda" aria-pressed="false">Jeda</button><button type="button" data-a="lanjut">Berikutnya ›</button><button type="button" data-a="buka" class="utama">Buka di Tanya Analis</button></span></div></div>`;
       document.querySelector("#content > .banner").before(el);
       el.addEventListener("click", e=>{
         const b = e.target.closest("button[data-a]");
         if (!b){ if (document.documentElement.classList.contains("hp") && !el.classList.contains("lebar")) lipat(true); return; }   // ketuk kotak ringkas = buka
         const a = b.dataset.a;
         if (a === "lipat") lipat(!el.classList.contains("lebar"));
+        else if (a === "rinci"){ tutupRinci = !tutupRinci; try{ localStorage.setItem("monev_rinci", tutupRinci ? "0" : "1"); }catch(e){} aturRinci(el); }
         else if (a === "sebelum") ganti(-1);
         else if (a === "lanjut") ganti(1);
         else if (a === "jeda"){ J.jeda = !J.jeda; el.classList.toggle("jeda", J.jeda); b.textContent = J.jeda ? "Lanjutkan" : "Jeda"; b.setAttribute("aria-pressed", String(J.jeda)); }
         else buka();
       });
+      aturRinci(el);
       el.querySelector(".jl-garis i").addEventListener("animationend", ()=>ganti(1));
       let x0 = null;   // geser jari di HP
       el.addEventListener("touchstart", e=>{ x0 = e.touches[0].clientX; }, {passive:true});
@@ -62,9 +86,9 @@
     const el = kotak(), x = J.daftar[J.i], no = ++J.muat; if (!x) return;
     let ringkas = x.ringkas;
     if (x.id){
-      if (J.jawab[x.id] === undefined){ const r = await api("tanya_jawab", x.id); J.jawab[x.id] = r && r.ok ? r.jawab.ringkasan : ""; }
+      if (J.jawab[x.id] === undefined){ const r = await api("tanya_jawab", x.id); J.jawab[x.id] = r && r.ok ? r.jawab : null; }
       if (no !== J.muat) return;
-      ringkas = J.jawab[x.id];
+      ringkas = J.jawab[x.id] ? J.jawab[x.id].ringkasan : "";
     }
     const [w1, w2, ikon, nama] = RUPA[x.jenis] || RUPA.lain;
     el.style.setProperty("--w1", w1); el.style.setProperty("--w2", w2);
@@ -72,7 +96,8 @@
     el.querySelector(".jl-ikon span").textContent = ikon;
     const isi = el.querySelector(".jl-isi");
     isi.innerHTML = `<div class="jl-atas"><span class="jl-lencana"><i></i>Perhatian ${J.i+1} dari ${J.daftar.length}</span><span class="jl-jenis">${nama}</span><span class="jl-meta">${esc(x.meta)}</span></div>
-      <h3 class="jl-judul">${sorot(x.judul)}</h3>${ringkas ? `<p class="jl-ringkas">${sorot(ringkas)}</p>` : ""}`;
+      <h3 class="jl-judul">${sorot(x.judul)}</h3>${ringkas ? `<p class="jl-ringkas">${sorot(ringkas)}</p>` : ""}${bolehRinci(x) ? tabel(x.id ? dariJawab(J.jawab[x.id]) : x.rinci) : ""}`;
+    isi.scrollTop = 0;
     isi.classList.remove("masuk-kanan","masuk-kiri"); void isi.offsetWidth; isi.classList.add(arah < 0 ? "masuk-kiri" : "masuk-kanan");
     const b = el.querySelector('[data-a="buka"]');
     b.textContent = x.id ? "Buka di Tanya Analis" : "Buka halamannya";
@@ -93,6 +118,14 @@
     const per = (st && st.ok ? st.peringatan : []).filter(p=>p.ws === "rapat" || boleh(p.ws)).map(p=>({ jenis:p.tingkat === "segera" ? "segera" : "pantau", judul:p.teks, ringkas:"", meta:`${WSN[p.ws]||p.ws} · peringatan otomatis`, tuju:p.tuju }));
     if (ke !== J.muatKe) return;
     if (!J.daftar.length) pasang(per);     // pemuatan pertama: peringatan otomatis tampil dulu
+    const rc = await api("peringatan_rinci");
+    if (ke !== J.muatKe) return;
+    if (rc && rc.ok){
+      per.forEach(x=>{ x.rinci = rc.rinci[x.judul] || null; });
+      const kini = J.daftar[J.i];      // lengkapi juga yang sedang tampil
+      J.daftar.forEach(x=>{ if (!x.id) x.rinci = rc.rinci[x.judul] || null; });
+      if (kini && !kini.id) tulis(1);
+    }
     await new Promise(r=>setTimeout(r, 1500));     // biarkan layar selesai digambar sebelum mesin menyusun pertanyaan
     const r = await api("peringatan_berjalan");
     if (ke !== J.muatKe) return;

@@ -20,6 +20,29 @@
 #jalan .jl-judul{margin:8px 0 4px;font-size:16.5px;line-height:1.4;color:#10243c}
 .jl-ringkas{margin:0;font-size:14px;line-height:1.65;color:#33475f;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #jalan mark{background:linear-gradient(color-mix(in srgb,var(--w2) 34%,#fff),color-mix(in srgb,var(--w2) 34%,#fff)) 0 88%/0 42% no-repeat;color:inherit;font-weight:700;animation:jlStabilo .8s .5s ease-out forwards}
+.jl-rinci{margin-top:6px}
+.jl-ket{margin:0 0 6px;font-size:13px;line-height:1.55;color:#33475f}
+.jl-tabel{overflow-x:auto}
+.jl-rinci table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.4;color:#10243c}
+.jl-rinci th{text-align:right;font-weight:700;color:#5a6b81;padding:3px 8px;border-bottom:2px solid #e4eaf3;background:transparent}
+.jl-rinci td{text-align:right;padding:4px 8px;border-bottom:1px solid #edf1f7;white-space:nowrap}
+.jl-rinci th:first-child,.jl-rinci td:first-child{text-align:left;white-space:normal;min-width:170px}
+.jl-lain{margin:4px 0 0;font-size:12px;color:#5a6b81}
+.jl-saran{margin:7px 0 0;font-size:13px;line-height:1.55;color:#173250;padding:7px 10px;border-radius:9px;border-left:3px solid var(--w1);background:color-mix(in srgb,var(--w1) 6%,#fff)}
+#jalan.tanpa-rinci .jl-rinci{display:none}
+/* tinggi tetap di desktop supaya halaman di bawahnya tidak naik-turun tiap pergantian */
+html:not(.hp) #jalan:not(.tanpa-rinci) .jl-isi{min-height:300px}
+.jl-chip{display:flex;flex-wrap:wrap;gap:8px}
+.jl-chip span{display:flex;flex-direction:column;padding:6px 12px;border:1px solid #e4eaf3;border-radius:10px;background:#fff;color:#10243c;font-size:13.5px}
+.jl-chip small{font-size:11px;color:#5a6b81}
+html.hp #jalan:not(.lebar) .jl-rinci,html.hp #jalan:not(.lebar) [data-a="rinci"]{display:none}
+html.hp .jl-rinci thead{display:none}
+html.hp .jl-rinci table,html.hp .jl-rinci tbody,html.hp .jl-rinci tr,html.hp .jl-rinci td{display:block;width:auto}
+html.hp .jl-rinci tr{border:1px solid #e4eaf3;border-radius:9px;padding:6px 9px;margin:0 0 6px}
+html.hp .jl-rinci td{display:flex;justify-content:space-between;gap:10px;border:0;padding:1px 0;white-space:normal}
+html.hp .jl-rinci td::before{content:attr(data-l);color:#5a6b81;text-align:left}
+html.hp .jl-rinci td:first-child{min-width:0;font-weight:700;display:block}
+html.hp .jl-rinci td:first-child::before{content:none}
 .jl-garis{height:4px;margin:11px 0 8px;border-radius:4px;background:#e4eaf3;overflow:hidden}
 .jl-garis i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--w1),var(--w2))}
 #jalan.jeda .jl-garis i,#jalan:focus-within:has(:focus-visible) .jl-garis i,html.hp #jalan.lebar .jl-garis i{animation-play-state:paused!important}
