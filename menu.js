@@ -214,7 +214,7 @@ function eksRingkas(D, per){
   const P = D.kpi.pendapatan, B = D.kpi.belanja, s = D.selisih, TP = gk('pendapatan','4'), TB = gk('belanja','5');
   const banding = x => x.pct_lalu===null ? "" : ` · periode sama ${x.tahun_lalu}: ${pc1(x.pct_lalu)} (${x.poin>=0?"+":"−"}${pct(Math.abs(x.poin),1).replace("%","")} poin)`;
   return `<div class="card epanel"><h3>Ringkasan Eksekutif <span class="muted">— Tahun Anggaran ${D.tahun} (${per})</span></h3>
-   <div class="enarasi">${D.narasi.map(esc).join(" ")}</div>
+   <div class="enarasi">${D.narasi.map(esc).join(" ")} ${D.kas ? "" : `Saldo awal ${D.tahun} belum diisi, jadi saldo kas belum dihitung (isi di Proyeksi Akhir Tahun).`}</div>
    <div class="egrid3">
     ${kpiEks(`Total Pendapatan (${per})`, rp(P.real), `dari target ${rp(P.pagu)}`, null, TP)}
     ${kpiEks("% Realisasi Pendapatan", pc1(P.pct), `sisa target ${rp(P.sisa)}${banding(P)}`, null, TP)}
@@ -376,7 +376,8 @@ function gabSelisih(el, A){
       <tr><td>Target / Pagu</td><td class="n">${fmt(p.pagu)}</td><td class="n">${fmt(b.pagu)}</td><td class="n">${fmt(p.pagu-b.pagu)}</td></tr></tbody></table></div>`;
   }
   el.innerHTML = `<h2>Pendapatan vs Belanja — ${p.tahun}</h2>${gabPilihBulan()}<div class="tabseg">${tabs.map(([t,n])=>`<button class="${tab===t?"on":""}" onclick="G.tab='${t}';go('g_selisih')">${n}</button>`).join("")}</div>${isi}<div id="gabKas"></div>`;
-  api("kas_posisi").then(r=>{ const box = $("#gabKas"), x = r && r.ok && r.kas; if (!box || !x) return;
+  api("kas_posisi").then(r=>{ const box = $("#gabKas"), x = r && r.ok && r.kas; if (!box || !r || !r.ok) return;
+    if (!x){ box.innerHTML = `<div class="note">Saldo awal tahun belum diisi, jadi angka di atas hanya selisih pendapatan − belanja, bukan saldo kas. Admin mengisinya di Proyeksi Akhir Tahun.</div>`; return; }
     box.innerHTML = `<div class="card" style="margin-top:14px"><h3>Posisi kas dengan saldo awal ${x.tahun}: ${rp(x.awal)}</h3><div class="tw"><table><thead><tr>${["Bulan","Saldo awal bulan","Pendapatan","Belanja","Surplus/defisit","Saldo akhir bulan"].map((h,i)=>`<th class="${i?"n ":""}nosort">${h}</th>`).join("")}</tr></thead><tbody>${x.baris.map(r=>`<tr><td>${r.bulan}</td>${[r.awal,r.pend,r.bel,r.selisih,r.akhir].map(v=>`<td class="n">${v<0?"− ":""}${rp(Math.abs(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="note">Saldo awal = SiLPA ${x.tahun-1} isian admin.${x.sa_bku?` Baris saldo awal di BKU Penerimaan (${rp(x.sa_bku)}) tidak ditambahkan lagi.`:""}</div></div>`;
   });
 }

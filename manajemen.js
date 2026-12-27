@@ -157,21 +157,22 @@
   function polaHtml(b){
     const v = b.nilai; MJ.opsi.pola = Object.assign({}, v);
     const pilih = (nama, label, isi) => `<label>${label} <select name="${nama}">${isi.map(([k,n])=>`<option value="${esc(k)}" ${v[nama]===k?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
-    return `<form class="card mjform mjas" id="mjPola">${pilih("periode","Periode",b.periode)}${pilih("bidang","Bidang",b.bidang)}${pilih("rek","Rekening",b.rek)}</form>`;
+    const bln = b.bulan ? pilih("dari","Dari bulan",[["","Semua bulan"], ...b.bulan]) + (v.dari ? pilih("sampai","Sampai bulan",b.bulan) : "") : "";
+    return `<form class="card mjform mjas" id="mjPola">${pilih("periode","Periode",b.periode)}${pilih("bidang","Bidang",b.bidang)}${pilih("rek","Rekening",b.rek)}${b.tahun ? pilih("tahun","Tahun",b.tahun) : ""}${bln}</form>`;
   }
   function polaPasang(el, p){
     const f = el.querySelector("#mjPola");
-    if (f){ f.onsubmit = e => e.preventDefault(); f.onchange = e => { const o = Object.fromEntries(new FormData(f)); if (e.target.name === "bidang") o.rek = ""; MJ.opsi.pola = o; render(p); }; }
+    if (f){ f.onsubmit = e => e.preventDefault(); f.onchange = e => { const o = Object.fromEntries(new FormData(f)); if (e.target.name === "bidang") o.rek = ""; if (e.target.name === "dari") o.sampai = o.dari; MJ.opsi.pola = o; render(p); }; }
     const a = el.querySelector("#mjArusPer");
     if (a){ a.onsubmit = e => e.preventDefault(); a.onchange = () => { MJ.opsi.arus = Object.fromEntries(new FormData(a)); render(p); }; }
   }
   function grafikTahun(b){
-    const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = ["#94a3b8","#2563eb","#d97706"].slice(-b.seri.length), dua = /^Pendapatan/.test(b.seri[0][0]);
+    const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = b.warna || ["#94a3b8","#2563eb","#d97706"].slice(-b.seri.length), bulan = b.bulan || [1,2,3,4,5,6,7,8,9,10,11,12], dua = /^Pendapatan/.test(b.seri[0][0]);
     const maks = Math.max(1, ...b.seri.flatMap(s=>s[1]));
     const lebar = W / N, w = Math.max(1.5, lebar*.8 / b.seri.length);
-    const batang = b.seri.map(([th, xs], j)=>xs.map((v,i)=>{ const h = Math.max(0, v)/maks*(H-atas-bawah), kira = (dua || j === b.seri.length-1) && b.perkiraan != null && i >= b.perkiraan;
+    const batang = b.seri.map(([th, xs], j)=>xs.map((v,i)=>{ const h = Math.max(0, v)/maks*(H-atas-bawah), kira = (b.kira_seri ? b.kira_seri[j] : (dua || j === b.seri.length-1)) && b.perkiraan != null && i >= b.perkiraan;
       return `<rect x="${(i*lebar + lebar*.1 + j*w).toFixed(1)}" y="${(H-bawah-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${warna[j]}" ${kira?'opacity=".45"':""}><title>${esc(b.label[i])} ${th}: ${rpS(v)}${kira?" (memuat perkiraan)":""}</title></rect>`; }).join("")).join("");
-    const tiap = N / 12, tanda = Array.from({length:12}, (_,m)=>`<text x="${((m*tiap + tiap/2)*lebar).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" text-anchor="middle">${["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][m]}</text>`).join("");
+    const tiap = N / bulan.length, tanda = bulan.map((bl,m)=>`<text x="${((m*tiap + tiap/2)*lebar).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" text-anchor="middle">${["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][bl-1]}</text>`).join("");
     return `<div class="card"><div class="muted" style="font-size:12px">${b.seri.map(([th],j)=>`<span style="display:inline-block;width:10px;height:10px;background:${warna[j]};margin:0 4px 0 10px"></span>${esc(th)}`).join("")} · batang pudar memuat perkiraan · tertinggi ${rpS(maks)}</div>
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Grafik pola arus kas antar tahun">${batang}${tanda}</svg></div>`;
   }
