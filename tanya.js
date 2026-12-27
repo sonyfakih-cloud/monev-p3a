@@ -1,7 +1,7 @@
 /* Monev P3A v2.7.0 — menu Tanya Analis: daftar pertanyaan per tema → rekening, pencarian, jawaban bergambar, unduhan. */
 "use strict";
 const TN = { R:null, tema:null, ws:"", rek:"", q:"", n:30, buka:new Set(), id:null, urut:[], muat:0, scroll:0 };
-const TN_WARNA = ["#0f4c81","#e8871e","#2f9e6e","#b4447a"];
+const TN_WARNA = ["#93b6c6","#d9b7a6","#b9cdb6","#c3bbd6"];
 const TN_IKON = { prediksi:"🔮", diagnostik:"🔎", deskriptif:"📊", banding:"🔁", hutang:"💊", kendali:"🛡️", rasio:"⚖️", skenario:"🧪", tindakan:"🎯", mutu:"🧹", gabungan:"🧭" };
 const TN_WSN = { belanja:"Belanja", pendapatan:"Pendapatan", gabungan:"Gabungan" };
 

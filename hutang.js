@@ -103,7 +103,7 @@ function renderHutang(){
   // grafik per bulan pembelian
   const pil = `<select onchange="hutLihat(this.value)"><option value="gabungan">Gabungan rekening terpilih</option>${A.map(a=>`<option value="${a.kode}" ${H.lihat===a.kode?"selected":""}>${esc(a.nama)}</option>`).join("")}</select>`;
   x += `<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Kebutuhan menurut bulan pembelian ${pil}</h3>${chartKohor(h)}
-     <p class="muted">Biru = sudah dibayar (menurut bulan pembelian, bukan bulan bayar). Jingga = taksiran belum dibayar. ${H.lihat!=="gabungan"?"Garis tipis = rentang 80% (P10–P90). ":""}Garis putus = kebutuhan per bulan (Cape Cod).</p></div>
+     <p class="muted">Biru keabuan = sudah dibayar (menurut bulan pembelian, bukan bulan bayar). Merah muda = taksiran belum dibayar. ${H.lihat!=="gabungan"?"Garis tipis = rentang 80% (P10–P90). ":""}Garis putus = kebutuhan per bulan (Cape Cod).</p></div>
      <div class="card"><h3>Pola jeda bayar</h3>${chartJeda(A)}<p class="muted">Porsi nilai pembelian yang sudah lunas setelah j bulan. Mis. 0,75 di bulan ke-3 = 75% pembelian bulan X lunas paling lambat bulan X+3.</p></div></div>`;
   x += rincianRek(h);
   x += `<div class="card" style="margin-top:14px"><h3>Metode, asumsi & batas keyakinan</h3>
@@ -130,15 +130,15 @@ function chartKohor(h, W=640, HH=260){
   let s = `<svg viewBox="0 0 ${W} ${HH}" class="chart" role="img" aria-label="Kebutuhan menurut bulan pembelian">`;
   for (let i=0;i<=4;i++){ const val=mx*i/4; s += `<line x1="${pl}" x2="${W-pr}" y1="${y(val)}" y2="${y(val)}" stroke="#e6ebf1"/><text x="${pl-6}" y="${y(val)+4}" text-anchor="end" font-size="10" fill="#667">${shE(val)}</text>`; }
   K.forEach((k,i)=>{ const cx = pl + iw*(i+.5)/K.length, x0 = cx-bw/2;
-    s += `<rect x="${x0}" y="${y(k.dibayar)}" width="${bw}" height="${ih+pt-y(k.dibayar)}" fill="#1f6fb2"><title>${BLN[k.bulan-1]}: dibayar ${rpE(k.dibayar)}</title></rect>`;
-    if (k.sisa > 0) s += `<rect x="${x0}" y="${y(k.dibayar+k.sisa)}" width="${bw}" height="${y(k.dibayar)-y(k.dibayar+k.sisa)}" fill="#f59e0b" opacity=".75"><title>${BLN[k.bulan-1]}: taksiran belum dibayar ${rpE(k.sisa)}</title></rect>`;
+    s += `<rect x="${x0}" y="${y(k.dibayar)}" width="${bw}" height="${ih+pt-y(k.dibayar)}" fill="#93b6c6"><title>${BLN[k.bulan-1]}: dibayar ${rpE(k.dibayar)}</title></rect>`;
+    if (k.sisa > 0) s += `<rect x="${x0}" y="${y(k.dibayar+k.sisa)}" width="${bw}" height="${y(k.dibayar)-y(k.dibayar+k.sisa)}" fill="#ecdedb"><title>${BLN[k.bulan-1]}: taksiran belum dibayar ${rpE(k.sisa)}</title></rect>`;
     if (v.band && k.p90 > k.dibayar + 1) s += `<line x1="${cx}" x2="${cx}" y1="${y(k.p10)}" y2="${y(k.p90)}" stroke="#7a4b00" stroke-width="1.2"/><line x1="${cx-4}" x2="${cx+4}" y1="${y(k.p90)}" y2="${y(k.p90)}" stroke="#7a4b00"/><line x1="${cx-4}" x2="${cx+4}" y1="${y(k.p10)}" y2="${y(k.p10)}" stroke="#7a4b00"/>`;
     s += `<text x="${cx}" y="${HH-10}" text-anchor="middle" font-size="10" fill="#445">${BLS[k.bulan-1]}</text>`; });
   s += `<line x1="${pl}" x2="${W-pr}" y1="${y(v.mu)}" y2="${y(v.mu)}" stroke="#0f4c81" stroke-dasharray="5 4"/><text x="${W-pr}" y="${y(v.mu)-4}" text-anchor="end" font-size="10" fill="#0f4c81">μ ${shE(v.mu)}/bln</text>`;
   return s + `</svg>`;
 }
 function chartJeda(A, W=420, HH=260){
-  const col = ["#1f6fb2","#e8590c","#2f9e44","#9c36b5","#c92a2a","#495057"], pl=36, pr=10, pt=12, pb=40, J = Math.max(...A.map(a=>a.F.length));
+  const col = ["#93b6c6","#d9b7a6","#b9cdb6","#c3bbd6","#ecdedb","#cfd3d6"], pl=36, pr=10, pt=12, pb=40, J = Math.max(...A.map(a=>a.F.length));
   const iw=W-pl-pr, ih=HH-pt-pb, x = j => pl + iw*j/Math.max(1,J-1), y = v => pt + ih*(1-v);
   let s = `<svg viewBox="0 0 ${W} ${HH}" class="chart" role="img" aria-label="Pola jeda bayar">`;
   for (let i=0;i<=4;i++) s += `<line x1="${pl}" x2="${W-pr}" y1="${y(i/4)}" y2="${y(i/4)}" stroke="#e6ebf1"/><text x="${pl-4}" y="${y(i/4)+4}" text-anchor="end" font-size="10" fill="#667">${i*25}%</text>`;

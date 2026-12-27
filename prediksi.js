@@ -87,11 +87,11 @@ function prdGrafikBulanan(R, n) {
   const I = R.info, hist = n.y.slice(-24), f = n.bulanan, W = 520, Ht = 230, L = 46, B = 28, T = 14;
   const all = hist.concat(f), mx = Math.max(...all, 1), N = all.length, bw = (W - L - 8) / N;
   const y = v => T + (Ht - T - B) * (1 - v / mx);
-  let s = `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto"><text x="${L}" y="10" font-size="11" fill="#555">Realisasi bulanan (biru) dan prediksi titik (oranye)</text>`;
+  let s = `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto"><text x="${L}" y="10" font-size="11" fill="#555">Realisasi bulanan (biru keabuan) dan prediksi titik (merah muda)</text>`;
   for (let i = 0; i <= 3; i++) { const v = mx * i / 3, yy = y(v); s += `<line x1="${L}" x2="${W - 4}" y1="${yy}" y2="${yy}" stroke="#e5e9ef"/><text x="${L - 4}" y="${yy + 3}" font-size="9" text-anchor="end" fill="#667">${short(v)}</text>`; }
   all.forEach((v, i) => {
     const isF = i >= hist.length, x = L + i * bw + 1;
-    s += `<rect x="${x}" y="${y(v)}" width="${Math.max(bw - 2, 1)}" height="${Math.max(Ht - B - y(v), 0)}" fill="${isF ? "#e8903a" : "#2a7bc0"}" opacity="${isF ? .85 : .75}"><title>${isF ? prdNamaBulan(I, i - hist.length + 1) + " (prediksi)" : "riwayat"}: ${fmt(v)}</title></rect>`;
+    s += `<rect x="${x}" y="${y(v)}" width="${Math.max(bw - 2, 1)}" height="${Math.max(Ht - B - y(v), 0)}" fill="${isF ? "#ecdedb" : "#93b6c6"}"><title>${isF ? prdNamaBulan(I, i - hist.length + 1) + " (prediksi)" : "riwayat"}: ${fmt(v)}</title></rect>`;
   });
   [0, 6, 12, 18, 24, 30].forEach(i => { if (i < N) s += `<text x="${L + i * bw + bw / 2}" y="${Ht - 12}" font-size="9" text-anchor="middle" fill="#667">${i < hist.length ? "t" + (i - hist.length) : prdNamaBulan(I, i - hist.length + 1).slice(0, 8)}</text>`; });
   return s + `<line x1="${L + hist.length * bw}" x2="${L + hist.length * bw}" y1="${T}" y2="${Ht - B}" stroke="#999" stroke-dasharray="3 3"/></svg>`;
@@ -108,7 +108,7 @@ function prdGrafikKipas(R, n) {
   const line = (j, col, dash, w = 1.6) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${pts(j).map(p => p.join(",")).join(" ")}"/>`;
   let s = `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto"><text x="${L}" y="10" font-size="11" fill="#555">Kumulatif ke depan: pita P10–P90, garis P50 / P80 / P90 / P95</text>`;
   for (let i = 0; i <= 3; i++) { const v = mx * i / 3, yy = Y(v); s += `<line x1="${L}" x2="${W - 8}" y1="${yy}" y2="${yy}" stroke="#e5e9ef"/><text x="${L - 4}" y="${yy + 3}" font-size="9" text-anchor="end" fill="#667">${short(v)}</text>`; }
-  s += `<polygon points="${poly(0, 3)}" fill="#2a7bc0" opacity=".16"/>${line(1, "#1b4f82", "", 2.2)}${line(2, "#e8903a", "5 3")}${line(3, "#d4572f", "5 3")}${line(4, "#a3262a", "2 3")}`;
+  s += `<polygon points="${poly(0, 3)}" fill="#93b6c6" opacity=".25"/>${line(1, "#1b4f82", "", 2.2)}${line(2, "#e8903a", "5 3")}${line(3, "#d4572f", "5 3")}${line(4, "#a3262a", "2 3")}`;
   [1, 3, 6, 9, 12].forEach(h => { s += `<text x="${X(h)}" y="${Ht - 12}" font-size="9" text-anchor="middle" fill="#667">+${h} bln</text>`; });
   [[1, "P50", "#1b4f82"], [2, "P80", "#e8903a"], [3, "P90", "#d4572f"], [4, "P95", "#a3262a"]].forEach(([j, nm, c], i) => { s += `<text x="${L + 8 + i * 48}" y="${T + 14}" font-size="10" fill="${c}">━ ${nm}</text>`; });
   [3, 6, 12].forEach(h => { const r = K[h - 1]; if (r) s += `<circle cx="${X(h)}" cy="${Y(r[1])}" r="3.5" fill="#1b4f82"><title>+${h} bln: P50 ${fmt(r[1])}; P80 ${fmt(r[2])}; P90 ${fmt(r[3])}; P95 ${fmt(r[4])}</title></circle>`; });

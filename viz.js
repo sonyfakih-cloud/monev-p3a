@@ -1,6 +1,6 @@
 /* Perbandingan rekening & analisis biaya beranimasi. Angka dari Biaya.metrik (diuji silang dgn core/biaya.py). */
 "use strict";
-const PAL = ["#2a7bc0","#e08a1e","#14b8a6","#d64545","#7c5cc4","#3fa34d","#c2477f","#8a6d3b","#0ea5e9","#64748b","#b45309","#0f766e"];
+const PAL = ["#93b6c6","#d9b7a6","#b9cdb6","#e6d3a8","#c3bbd6","#ecdedb","#a8c8bd","#cbbba0","#a9bfe0","#cfd3d6","#e3b9c0","#b7c9a0"];
 const MAXLINE = 10;
 Object.assign(S, {bandN: 8, bandSort: {k: "real", d: -1}});
 
@@ -26,22 +26,25 @@ function countUp(root){
   });
 }
 function nice(mx){ if (mx<=0) return 1; const p = Math.pow(10, Math.floor(Math.log10(mx))); for (const m of [1,2,2.5,5,10]) if (m*p>=mx) return m*p; return 10*p; }
-function sparkSvg(v, a, b){ const mx=Math.max(...v,1); return `<svg class="spark" width="96" height="24" viewBox="0 0 96 24">${v.map((x,i)=>`<rect x="${i*8}" y="${24-x/mx*22}" width="6" height="${x/mx*22}" rx="1" fill="${(i+1)>=a&&(i+1)<=b?"#2a7bc0":"#c7d4e2"}"/>`).join("")}</svg>`; }
+function sparkSvg(v, a, b){ const mx=Math.max(...v,1); return `<svg class="spark" width="96" height="24" viewBox="0 0 96 24">${v.map((x,i)=>`<rect x="${i*8}" y="${24-x/mx*22}" width="6" height="${x/mx*22}" rx="1" fill="${(i+1)>=a&&(i+1)<=b?"#5f8fa6":"#d5dde3"}"/>`).join("")}</svg>`; }
 
 /* ---------- grafik: satu rekening */
 function chartBarBulan(M, rk){   // rk (v1.8.1): objek rekening lain (mis. tahun lalu); bawaan = rekObj(M.kode)
-  const W=640,H=250,L=60,R=14,Tp=18,B=30,w=(W-L-R)/12,h=H-Tp-B, mx=nice(Math.max(...M.v,1));
+  const W=640,H=250,L=60,R=14,Tp=30,B=30,w=(W-L-R)/12,h=H-Tp-B, mx=nice(Math.max(...M.v,1));
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  const sat=GY.satuan(mx);
+  s+=GY.satuanTeks(W-R, 9, sat);
   s+=`<rect x="${L+(M.a-1)*w}" y="${Tp-6}" width="${(M.b-M.a+1)*w}" height="${h+6}" fill="#eef5fc" rx="6"/>`;
   for(let i=0;i<=4;i++){ const y=Tp+h-h*i/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`; }
   const r = rk || rekObj(M.kode);
   M.v.forEach((x,i)=>{ const inR=(i+1)>=M.a&&(i+1)<=M.b;
     const ls=r.ls[i], gu=r.gu[i], x0=L+i*w+w*.16, bw=w*.68, yl=ls/mx*h, yg=gu/mx*h, spike=M.lonjakan.includes(i+1);
     s+=`<g data-tip="<b>${BLN[i]}</b>${isPend()?`<br>${T(rp(ls+gu))}`:`<br>LS ${T(rp(ls))}<br>UP/GU ${T(rp(gu))}<br>Total ${T(rp(ls+gu))}`}${spike?"<br>⚠ lonjakan":""}" opacity="${inR?1:.35}">`+
-      `<rect class="grow" style="animation-delay:${i*60}ms" x="${x0}" y="${Tp+h-yl}" width="${bw}" height="${yl}" fill="#2a7bc0" rx="2"/>`+
-      `<rect class="grow" style="animation-delay:${i*60+120}ms" x="${x0}" y="${Tp+h-yl-yg}" width="${bw}" height="${yg}" fill="#e08a1e" rx="2"/></g>`+
-      (M.rendah.includes(i+1)?`<text class="fade" style="animation-delay:1.1s" x="${x0+bw/2}" y="${Tp+h-yl-yg-5}" font-size="12" text-anchor="middle" fill="#e08a1e">▼</text>`:"")+
-      (spike?`<text class="fade" style="animation-delay:1.1s" x="${x0+bw/2}" y="${Tp+h-yl-yg-5}" font-size="12" text-anchor="middle" fill="#d64545">▲</text>`:"")+
+      `<rect class="grow" style="animation-delay:${i*60}ms" x="${x0}" y="${Tp+h-yl}" width="${bw}" height="${yl}" fill="#93b6c6"/>`+
+      `<rect class="grow" style="animation-delay:${i*60+120}ms" x="${x0}" y="${Tp+h-yl-yg}" width="${bw}" height="${yg}" fill="#d9a9a0"/></g>`+
+      (x>0?GY.nilai(x0+bw/2, Tp+h-yl-yg-4, GY.angka(x,sat), 10):"")+``+
+      (M.rendah.includes(i+1)?`<text class="fade" style="animation-delay:1.1s" x="${x0+bw/2}" y="${Tp+h-yl-yg-17}" font-size="12" text-anchor="middle" fill="#e08a1e">▼</text>`:"")+
+      (spike?`<text class="fade" style="animation-delay:1.1s" x="${x0+bw/2}" y="${Tp+h-yl-yg-17}" font-size="12" text-anchor="middle" fill="#d64545">▲</text>`:"")+
       `<text x="${L+i*w+w/2}" y="${H-12}" font-size="10" text-anchor="middle" fill="${inR?"#1d2733":"#9aa8b8"}">${BLS[i]}</text>`; });
   if (M.real){ const y=Tp+h-M.rata/mx*h; s+=`<line class="fade" style="animation-delay:1s" x1="${L+(M.a-1)*w}" x2="${L+M.b*w}" y1="${y}" y2="${y}" stroke="#7c5cc4" stroke-dasharray="5 4" stroke-width="1.5"/><text class="fade" style="animation-delay:1.1s" x="${L+M.b*w-4}" y="${y-4}" font-size="10" text-anchor="end" fill="#7c5cc4">rata-rata ${short(M.rata)}</text>`; }
   return s+"</svg>";
@@ -58,9 +61,9 @@ function chartKumulatif(M){
     s+=`<path class="draw" pathLength="1" d="M${X(0)},${Y(M.pagu/12)} L${X(11)},${Y(M.pagu)}" stroke="#94a3b8" stroke-dasharray="4 4" fill="none"/>`; }
   const pts=cum.slice(0,M.b).map((v,i)=>`${X(i)},${Y(v)}`).join(" L");
   s+=`<path d="M${X(0)},${Y(0)} L${pts} L${X(M.b-1)},${Y(0)} Z" fill="url(#gk)" class="fade" style="animation-delay:.6s"/>`;
-  s+=`<defs><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8a6" stop-opacity=".35"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></linearGradient></defs>`;
-  s+=`<path class="draw" pathLength="1" d="M${pts}" stroke="#14b8a6" stroke-width="3" fill="none"/>`;
-  cum.slice(0,M.b).forEach((v,i)=>s+=`<circle class="popin" style="animation-delay:${.3+i*.08}s" cx="${X(i)}" cy="${Y(v)}" r="4" fill="#fff" stroke="#14b8a6" stroke-width="2" data-tip="<b>s.d. ${BLN[i]}</b><br>${T(rp(v))}${M.pagu?"<br>"+T(pct(v/M.pagu*100)):""}"/>`);
+  s+=`<defs><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93b6c6" stop-opacity=".45"/><stop offset="1" stop-color="#93b6c6" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<path class="draw" pathLength="1" d="M${pts}" stroke="#93b6c6" stroke-width="3" fill="none"/>`;
+  cum.slice(0,M.b).forEach((v,i)=>s+=`<circle class="popin" style="animation-delay:${.3+i*.08}s" cx="${X(i)}" cy="${Y(v)}" r="4" fill="#fff" stroke="#93b6c6" stroke-width="2" data-tip="<b>s.d. ${BLN[i]}</b><br>${T(rp(v))}${M.pagu?"<br>"+T(pct(v/M.pagu*100)):""}"/>`);
   if (M.sisaBulan>0){ s+=`<path class="draw" style="animation-delay:1.2s" pathLength="1" d="M${X(M.b-1)},${Y(cum[M.b-1])} L${X(11)},${Y(M.proyTren)}" stroke="#7c5cc4" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>`;
     s+=`<circle class="popin" style="animation-delay:2.2s" cx="${X(11)}" cy="${Y(M.proyTren)}" r="5" fill="#7c5cc4" data-tip="Proyeksi akhir tahun<br>${T(rp(M.proyTren))}"/><text class="fade" style="animation-delay:2.2s" x="${W-R+4}" y="${Y(M.proyTren)+(M.pagu&&Math.abs(Y(M.proyTren)-Y(M.pagu))<12?(M.proyTren>M.pagu?-8:16):4)}" font-size="10" fill="#7c5cc4">${M.pagu?pct(M.proyPct,0):short(M.proyTren)}</text>`; }
   return s+"</svg>";
@@ -79,9 +82,11 @@ function gauge(val, acuan){
 }
 function donut(parts, size=180){
   const tot=parts.reduce((s,p)=>s+p.v,0)||1, r=60, C=2*Math.PI*r; let off=0;
-  let s=`<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><g transform="rotate(-90 ${size/2} ${size/2})">`;
+  let s=`<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><g class="gy-donat"><g transform="rotate(-90 ${size/2} ${size/2})">`;
   parts.forEach((p,i)=>{ const L=p.v/tot*C; s+=`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${p.c}" stroke-width="26" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" class="fade" style="animation-delay:${i*.12}s" data-tip="<b>${T(p.l)}</b><br>${T(rp(p.v))} (${T(pct(p.v/tot*100))})"/>`; off+=L; });
-  return s+`</g><circle cx="${size/2}" cy="${size/2}" r="46" fill="#fff"/><text x="${size/2}" y="${size/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2733">${short(tot)}</text></svg>`;
+  s+="</g>"; let t0=-Math.PI/2, lbl="";
+  parts.forEach(p=>{ const f=p.v/tot, m=t0+f*Math.PI; t0+=f*2*Math.PI; if(f>=.08) lbl+=GY.nilai(size/2+r*Math.cos(m), size/2+r*Math.sin(m)+3.5, Math.round(f*100)+"%", 10); });
+  return s+`</g>${lbl}<circle cx="${size/2}" cy="${size/2}" r="46" fill="#fff"/><text x="${size/2}" y="${size/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2733">${short(tot)}</text></svg>`;
 }
 function legend(items){ return `<div class="legend" style="flex-wrap:wrap">${items.map(x=>`<span style="--c:${x.c}">${esc(x.l)}</span>`).join("")}</div>`; }
 function heroCard(l, v, s, cls="", kind="rp"){ return `<div class="card ${cls}"><div class="l">${l}</div><div class="v" data-count="${v}" data-kind="${kind}">0</div><div class="s" style="color:inherit;opacity:.85">${s}</div></div>`; }
@@ -112,12 +117,12 @@ function analisisRek(kode){
      <div class="card" style="background:#fff;color:var(--ink);display:grid;place-items:center">${gauge(M.serapanYtd, M.acuanYtd)}<div class="pill ${pillSt(M.status)}">${esc(M.status)}</div></div>
    </div>
    <div class="vgrid">
-     <div class="card"><h3>${isPend()?"Penerimaan":"Belanja"} per bulan</h3><div class="sub">Area biru = periode terpilih · ▲ = lonjakan · ▼ = bulan sangat rendah · garis ungu = rata-rata</div>${chartBarBulan(M)}${isPend()?"":legend([{c:"#2a7bc0",l:LT("ls")},{c:"#e08a1e",l:LT("gu")}])}</div>
+     <div class="card"><h3>${isPend()?"Penerimaan":"Belanja"} per bulan</h3><div class="sub">Area biru = periode terpilih · ▲ = lonjakan · ▼ = bulan sangat rendah · garis ungu = rata-rata</div>${chartBarBulan(M)}${isPend()?"":legend([{c:"#93b6c6",l:LT("ls")},{c:"#d9a9a0",l:LT("gu")}])}</div>
      <div class="card"><h3>Kumulatif vs ${LT("pagu").toLowerCase()} & proyeksi</h3><div class="sub">Garis abu = acuan linier · garis ungu putus = proyeksi (${M.metode==="tren"?"median 3 bulan terakhir":M.metode+", tanpa ekstrapolasi"})</div>${chartKumulatif(M)}</div>
    </div>
    <div class="vgrid" style="grid-template-columns:${isPend()?"1fr":"1fr 1.3fr"}">
-     ${isPend()?"":`<div class="card"><h3>Komposisi pembayaran</h3><div style="display:flex;gap:14px;align-items:center">${donut([{l:LT("ls"),v:M.ls,c:"#2a7bc0"},{l:LT("gu"),v:M.gu,c:"#e08a1e"}],170)}
-       <div>${legend([{c:"#2a7bc0",l:LT("ls")+" "+pct(M.real?M.ls/M.real*100:null)},{c:"#e08a1e",l:LT("gu")+" "+pct(M.real?M.gu/M.real*100:null)}])}${M.hutang.n?`<div class="note">Berlabel HUTANG: ${rp(M.hutang.nilai)}</div>`:""}</div></div></div>`}
+     ${isPend()?"":`<div class="card"><h3>Komposisi pembayaran</h3><div style="display:flex;gap:14px;align-items:center">${donut([{l:LT("ls"),v:M.ls,c:"#93b6c6"},{l:LT("gu"),v:M.gu,c:"#d9a9a0"}],170)}
+       <div>${legend([{c:"#93b6c6",l:LT("ls")+" "+pct(M.real?M.ls/M.real*100:null)},{c:"#d9a9a0",l:LT("gu")+" "+pct(M.real?M.gu/M.real*100:null)}])}${M.hutang.n?`<div class="note">Berlabel HUTANG: ${rp(M.hutang.nilai)}</div>`:""}</div></div></div>`}
      <div class="card"><h3>Tiga ${isPend()?"penerimaan":"pembayaran"} terbesar</h3>${M.topTx.length?`<table>${M.topTx.map(t=>`<tr class="clk" onclick="txDrawer(${t.idx})"><td>${tglID(t.tanggal)}</td><td>${esc(t.uraian)}</td><td class="n"><b>${fmt(amtT(t))}</b><br><small class="muted">${pct(M.real?amtT(t)/M.real*100:null)}</small></td></tr>`).join("")}</table>`:`<div class="note">Tidak ada transaksi.</div>`}</div>
    </div>
    <div class="agrid">

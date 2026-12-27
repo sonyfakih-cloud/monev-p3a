@@ -7,8 +7,8 @@ const t3Ys = h => h.tahun.map(String);
 const t3Ini = h => String(h.tahun_ini);
 const t3Tgl = (h, t) => t === t3Ini(h) ? h.tgl_ini : h.tgl[t];
 const t3Bln = (h, t) => +t3Tgl(h, t).slice(5, 7);
-const T3_WARNA = ["#b6c2d0", "#7f93ab", "#2a7bc0", "#1b4f82"];
-const t3Warna = (h, t) => { const ys = t3Ys(h), i = ys.indexOf(t); return i === ys.length - 1 ? "#2a7bc0" : (ys.length === 3 ? ["#b6c2d0", "#7f93ab"][i] : T3_WARNA[i]); };
+const T3_WARNA = ["#cfd3d6", "#b9cdb6", "#93b6c6", "#ecdedb"];
+const t3Warna = (h, t) => { const ys = t3Ys(h), i = ys.indexOf(t); return i === ys.length - 1 ? "#ecdedb" : (ys.length === 3 ? ["#cfd3d6", "#93b6c6"][i] : T3_WARNA[i]); };
 const t3Node = (h, k) => h.simpul.find(x => x.kode === k) || (h.kelompok || []).find(g => g.kode === k);
 const t3Pct = x => x === null || x === undefined || !isFinite(x) ? "-" : (x >= 0 ? "▲ +" : "▼ −") + (Math.abs(x) * 100).toFixed(1).replace(".", ",") + "%";
 const t3Col = x => x === null || x === undefined || !isFinite(x) ? "" : `style="color:${x >= 0 ? "#1a7f37" : "#b42318"}"`;
@@ -121,7 +121,7 @@ function tlBulan3(h) {
   const ys = t3Ys(h), ini = t3Ini(h), tot = t3Node(h, tlRoot());
   if (!tot) return `<div class="alert warn">Tidak ada data belanja untuk pilihan ini.</div>`;
   const S3 = t3Seris(h, tot), ab = [1, t3Bln(h, ini)];
-  return `<div class="vgrid"><div class="card"><h3>Belanja bulanan ${ys[0]}–${ini}</h3><div class="sub">Seluruh belanja (kode 5) · garis abu = tahun lalu setahun penuh · biru = ${ini} s.d. ${tglID(h.tgl_ini)}</div>${chartMulti(S3, "bulan", 700, ab)}${legend(S3.map(m => ({ c: m.c, l: m.nama })))}</div>
+  return `<div class="vgrid"><div class="card"><h3>Belanja bulanan ${ys[0]}–${ini}</h3><div class="sub">Seluruh belanja (kode 5) · merah muda = ${ini} s.d. ${tglID(h.tgl_ini)}</div>${chartMulti(S3, "bulan", 700, ab)}${legend(S3.map(m => ({ c: m.c, l: m.nama })))}</div>
     <div class="card"><h3>Serapan kumulatif (% pagu)</h3><div class="sub">Pagu masing-masing tahun; garis putus = acuan linier</div>${chartMulti(S3, "kum", 700, ab)}${legend(S3.map(m => ({ c: m.c, l: m.nama })))}</div></div>
    <div class="card" style="margin-top:12px"><h3>Rincian bulanan</h3><div class="tw" style="max-height:none"><table><thead><tr><th class="nosort">Bulan</th>${ys.map(t => `<th class="n nosort">Realisasi ${t}</th>`).join("")}${ys.map(t => `<th class="n nosort">Kumulatif ${t}</th>`).join("")}${ys.map(t => `<th class="n nosort">Bayar kewajiban lalu ${t}</th>`).join("")}</tr></thead><tbody>
     ${h.bulanan.map(b => `<tr><td>${b.nama}</td>${ys.map(t => `<td class="n">${fmt(b.real[t])}</td>`).join("")}${ys.map(t => `<td class="n">${fmt(b.kum[t])}</td>`).join("")}${ys.map(t => `<td class="n">${fmt(b.kw[t] || 0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
@@ -234,9 +234,9 @@ function analisisTL3() {
    <div class="vgrid"><div class="card"><h3>Peringkat realisasi ${ini} s.d. ${t1}</h3><div class="sub">Panjang batang = realisasi; label = nilai & kontribusi</div>${chartRank(Mi)}</div>
      <div class="card"><h3>Kontribusi</h3><div style="display:grid;place-items:center">${donut(rank.map(x => ({ l: x.M[ini].nama, v: x.M[ini].real, c: x.c })), 210)}</div>${legend(shown.map(x => ({ c: x.c, l: x.M[ini].nama.slice(0, 28) })))}</div></div>
    <div class="card" style="margin-top:12px"><h3>Realisasi tiap ${TL.tingkat === tlMax() ? "rekening" : "kode"} per tahun</h3><div class="sub">${ys.map(t => `<span style="color:${t3Warna(h, t)}">■</span> ${t}`).join(" &nbsp; ")} (s.d. tanggal setara)</div>${chart3Bar(rank.slice(0, 8), h)}</div>
-   <div class="vgrid"><div class="card"><h3>Peringkat selisih ${ini} − ${y0} (tanggal setara)</h3><div class="sub">Hijau = naik · merah = turun · label = selisih & pertumbuhan</div>${chartDelta(rankD)}</div>
+   <div class="vgrid"><div class="card"><h3>Peringkat selisih ${ini} − ${y0} (tanggal setara)</h3><div class="sub">Hijau = naik · kuning = turun · label = selisih & pertumbuhan</div>${chartDelta(rankD)}</div>
      <div class="card"><h3>Kontribusi perubahan</h3><div class="sub">Besar irisan = |selisih|; warna = kode</div><div style="display:grid;place-items:center">${donut(rankD.map((x, i) => ({ l: `${x.nama} (${x.d >= 0 ? "+" : "−"}${short(Math.abs(x.d))})`, v: Math.abs(x.d), c: PAL[i % PAL.length] })), 210)}</div>${legend(rankD.slice(0, MAXLINE).map((x, i) => ({ c: PAL[i % PAL.length], l: `${x.d >= 0 ? "▲" : "▼"} ${x.nama.slice(0, 26)}` })))}</div></div>
-   <div class="vgrid"><div class="card"><h3>Tren belanja bulanan ${y0}–${ini}</h3><div class="sub">Seluruh belanja (kode 5) · abu = tahun lalu setahun penuh · biru = ${ini} · area biru = periode banding</div>${chartMulti(sTot, "bulan", 700, ab)}${legend(sTot.map(m => ({ c: m.c, l: m.nama })))}</div>
+   <div class="vgrid"><div class="card"><h3>Tren belanja bulanan ${y0}–${ini}</h3><div class="sub">Seluruh belanja (kode 5) · merah muda = ${ini} · area biru = periode banding</div>${chartMulti(sTot, "bulan", 700, ab)}${legend(sTot.map(m => ({ c: m.c, l: m.nama })))}</div>
      <div class="card"><h3>Matriks risiko pagu ${ini}</h3><div class="sub">Kanan-atas merah = cepat & akan melampaui pagu · kiri-bawah kuning = lambat & berpotensi sisa · ukuran = pagu</div>${chartMatriks(Mi, tlSdTxt())}</div></div>
    <div class="card" style="margin-top:12px"><h3>Serapan kumulatif (% pagu) vs acuan</h3><div class="sub">Gabungan seluruh belanja, tiap tahun terhadap pagunya sendiri</div>${chartMulti(sTot, "kum", 1100, ab)}${legend(sTot.map(m => ({ c: m.c, l: m.nama })))}</div>
    <div class="agrid" style="grid-template-columns:1fr">${acard("🧠", `Analisis perbandingan ${ini} (metode sama dengan menu Perbandingan)`, Biaya.narasiSet(Mi, Si), "p")}${acard("🔁", `Analisis tren ${y0}–${ini}`, t3Narasi(h), "y")}</div>
@@ -260,7 +260,7 @@ function analisisRek3(kode) {
      ${heroCard(`Pagu ${ini}`, M.pagu, M.pagu ? `sisa ${rp(M.sisaPagu)} · pagu ${ys.slice(0, -1).map(t => `${t} ${short(Ms[t].pagu)}`).join(", ")}` : "tanpa pagu", "mut")}
      ${heroCard(`Proyeksi akhir tahun ${ini}`, Math.round(M.proyTren), M.proyPct !== null ? `${pct(M.proyPct)} dari pagu${prj.length ? " · pola tahun lalu: " + prj.map(t => `${t} ${short(tlR(n.proyeksi[t]))}`).join(", ") : ""}` : "", M.status === "Risiko melampaui pagu" ? "bad" : "alt")}
      <div class="card" style="display:grid;place-items:center">${M.serapanYtd !== null ? gauge(M.serapanYtd, M.acuanYtd) + `<div>${tlStatusPill(M.status)}</div>` : ""}</div></div>
-   <div class="vgrid"><div class="card"><h3>Tren belanja bulanan ${y0}–${ini}</h3><div class="sub">Abu = tahun lalu setahun penuh · biru = ${ini}</div>${chartMulti(S3, "bulan", 700, ab)}${legend(S3.map(m => ({ c: m.c, l: m.nama })))}</div>
+   <div class="vgrid"><div class="card"><h3>Tren belanja bulanan ${y0}–${ini}</h3><div class="sub">Merah muda = ${ini}</div>${chartMulti(S3, "bulan", 700, ab)}${legend(S3.map(m => ({ c: m.c, l: m.nama })))}</div>
      <div class="card"><h3>Serapan kumulatif (% pagu)</h3><div class="sub">Garis putus abu = acuan linier</div>${chartMulti(S3, "kum", 700, ab)}${legend(S3.map(m => ({ c: m.c, l: m.nama })))}</div></div>
    <div class="vgrid">${ys.map(t => `<div class="card"><h3>Belanja per bulan ${t}${t === ini ? ` (s.d. ${t1.slice(0, 5)})` : ""}</h3><div class="sub">Metode yang sama pada data ${t}</div>${chartBarBulan(Ms[t], Ms[t].rek)}</div>`).join("")}</div>
    <div class="card" style="margin-top:12px"><h3>Angka per tahun</h3><div class="tw" style="max-height:none"><table><thead><tr><th class="nosort">Tahun</th><th class="n nosort">Pagu</th><th class="n nosort">Realisasi s.d. setara</th><th class="n nosort">Realisasi setahun</th><th class="n nosort">Serapan</th><th class="n nosort">Bayar kewajiban lalu</th><th class="nosort">Status (metode tren)</th></tr></thead><tbody>

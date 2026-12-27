@@ -200,14 +200,17 @@ function tlDrawer(kode){
 }
 
 /* ---------------- grafik */
-function tlChartBulan(v0, v1, a, b, W=760, H=240){
-  const mx = Math.max(...v0, ...v1, 1), pl=60, pb=24, pt=10, bw=(W-pl-10)/12;
+function tlChartBulan(v0, v1, a, b, W=760, H=320){
+  const mx = Math.max(...v0, ...v1, 1), pl=60, pb=24, pt=58, bw=(W-pl-10)/12, sat=GY.satuan(mx);
   const y = v => pt + (H-pt-pb)*(1-v/mx);
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Realisasi per bulan">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Realisasi per bulan">`+GY.satuanTeks(W-10, 9, sat);
   for (let i=0;i<=4;i++){ const v=mx*i/4; s += `<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#e6edf5"/><text x="${pl-6}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#6b7a8c">${short(v)}</text>`; }
   for (let i=0;i<12;i++){ const x0 = pl + i*bw;
-    s += `<rect x="${x0+bw*.12}" y="${y(v0[i])}" width="${bw*.36}" height="${H-pb-y(v0[i])}" fill="#b8c4d2"><title>${BLN[i]} ${a}: ${rp(v0[i])}</title></rect>`;
-    s += `<rect x="${x0+bw*.5}" y="${y(v1[i])}" width="${bw*.36}" height="${H-pb-y(v1[i])}" fill="#2a7bc0"><title>${BLN[i]} ${b}: ${rp(v1[i])}</title></rect>`;
+    s += `<rect x="${x0+bw*.12}" y="${y(v0[i])}" width="${bw*.38}" height="${H-pb-y(v0[i])}" fill="#93b6c6"><title>${BLN[i]} ${a}: ${rp(v0[i])}</title></rect>`;
+    s += `<rect x="${x0+bw*.5}" y="${y(v1[i])}" width="${bw*.38}" height="${H-pb-y(v1[i])}" fill="#ecdedb"><title>${BLN[i]} ${b}: ${rp(v1[i])}</title></rect>`;
+    if (v0[i]>0) s += GY.nilai(x0+bw*.31, y(v0[i])-4, GY.angka(v0[i],sat), 9);
+    if (v1[i]>0) s += GY.nilai(x0+bw*.69, y(v1[i])-4, GY.angka(v1[i],sat), 9);
+    if (v0[i]>0 && v1[i]>0) s += GY.lencana(x0+bw/2, Math.min(y(v0[i]),y(v1[i]))-46, v1[i]/v0[i]-1);
     s += `<text x="${x0+bw/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="#6b7a8c">${BLS[i]}</text>`; }
   return s + `</svg>`;
 }
@@ -218,16 +221,16 @@ function tlChartKum(h, W=760, H=260){
   const line = (f, c, dash) => { const pts=[[x(0),y(0)]]; h.bulanan.forEach((b,i)=>{ const v=f(b); if (v!==null) pts.push([x(i+1),y(v)]); });
     return `<polyline fill="none" stroke="${c}" stroke-width="2.4" ${dash?`stroke-dasharray="6 4"`:""} points="${pts.map(p=>p.join(",")).join(" ")}"/>`; };
   const bAkhir = +h.tgl_ini.slice(5,7);
-  s += line(b=>b.pct_pagu0, "#8a9bb0") + line(b=>b.bulan<=bAkhir?b.pct_pagu1:null, "#2a7bc0") + line(b=>b.porsi_th0, "#e08a1e", true);
+  s += line(b=>b.pct_pagu0, "#93b6c6") + line(b=>b.bulan<=bAkhir?b.pct_pagu1:null, "#ecdedb") + line(b=>b.porsi_th0, "#b9cdb6", true);
   for (let i=1;i<=12;i++) s += `<text x="${x(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#6b7a8c">${BLS[i-1]}</text>`;
-  return s + `</svg><div style="display:flex;gap:14px;font-size:12px;flex-wrap:wrap"><span><i style="display:inline-block;width:14px;height:3px;background:#8a9bb0;vertical-align:middle"></i> Kumulatif ÷ pagu ${h.tahun_lalu}</span><span><i style="display:inline-block;width:14px;height:3px;background:#2a7bc0;vertical-align:middle"></i> Kumulatif ÷ pagu ${h.tahun_ini}</span><span><i style="display:inline-block;width:14px;height:3px;background:#e08a1e;vertical-align:middle"></i> Kurva acuan: kumulatif ÷ realisasi setahun ${h.tahun_lalu}</span></div>`;
+  return s + `</svg><div style="display:flex;gap:14px;font-size:12px;flex-wrap:wrap"><span><i style="display:inline-block;width:14px;height:3px;background:#5f8fa6;vertical-align:middle"></i> Kumulatif ÷ pagu ${h.tahun_lalu}</span><span><i style="display:inline-block;width:14px;height:3px;background:#c4938c;vertical-align:middle"></i> Kumulatif ÷ pagu ${h.tahun_ini}</span><span><i style="display:inline-block;width:14px;height:3px;background:#7da077;vertical-align:middle"></i> Kurva acuan: kumulatif ÷ realisasi setahun ${h.tahun_lalu}</span></div>`;
 }
 function tlBulan(h){
   const a=h.tahun_lalu, b=h.tahun_ini;
   return `<div class="grid g2"><div class="card"><h3>Realisasi per bulan</h3>${tlChartBulan(h.bulanan.map(x=>x.real0), h.bulanan.map(x=>x.real1), a, b)}
-      <div style="display:flex;gap:14px;font-size:12px"><span><i style="display:inline-block;width:10px;height:10px;background:#b8c4d2"></i> ${a}</span><span><i style="display:inline-block;width:10px;height:10px;background:#2a7bc0"></i> ${b} (s.d. ${tglID(h.tgl_ini)})</span></div></div>
+      <div style="display:flex;gap:14px;font-size:12px"><span><i style="display:inline-block;width:10px;height:10px;background:#93b6c6"></i> ${a}</span><span><i style="display:inline-block;width:10px;height:10px;background:#ecdedb"></i> ${b} (s.d. ${tglID(h.tgl_ini)})</span></div></div>
     <div class="card"><h3>Kumulatif serapan</h3>${tlChartKum(h)}</div></div>
-    <div class="alert warn" style="margin-top:14px">Sesudah ${tglID(h.tgl_lalu)}, tahun ${a} masih membayar <b>${rp(h.bayar_setelah_tgl_lalu.nilai)}</b> (${h.bayar_setelah_tgl_lalu.n} baris). Kurva acuan oranye = porsi belanja setahun ${a} yang sudah terjadi tiap akhir bulan; pakai untuk menilai apakah serapan ${b} wajar menurut pola ${a}, bukan pola merata 1/12 per bulan.</div>
+    <div class="alert warn" style="margin-top:14px">Sesudah ${tglID(h.tgl_lalu)}, tahun ${a} masih membayar <b>${rp(h.bayar_setelah_tgl_lalu.nilai)}</b> (${h.bayar_setelah_tgl_lalu.n} baris). Kurva acuan hijau = porsi belanja setahun ${a} yang sudah terjadi tiap akhir bulan; pakai untuk menilai apakah serapan ${b} wajar menurut pola ${a}, bukan pola merata 1/12 per bulan.</div>
     <div class="card"><div class="tw" style="max-height:none"><table><thead><tr><th class="nosort">Bulan</th><th class="n nosort">Realisasi ${a}</th><th class="n nosort">Realisasi ${b}</th><th class="n nosort">Kumulatif ${a}</th><th class="n nosort">Kumulatif ${b}</th><th class="n nosort">÷ pagu ${a}</th><th class="n nosort">÷ pagu ${b}</th><th class="n nosort">Kurva acuan ${a}</th><th class="n nosort">Bayar kewajiban lalu ${a}</th><th class="n nosort">Bayar kewajiban lalu ${b}</th></tr></thead><tbody>
     ${h.bulanan.map(x=>`<tr><td>${x.nama}</td><td class="n">${fmt(x.real0)}</td><td class="n">${fmt(x.real1)}</td><td class="n">${fmt(x.kum0)}</td><td class="n">${fmt(x.kum1)}</td><td class="n">${tlPct(x.pct_pagu0)}</td><td class="n">${tlPct(x.pct_pagu1)}</td><td class="n">${tlPct(x.porsi_th0)}</td><td class="n">${fmt(x.kw0)}</td><td class="n">${fmt(x.kw1)}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
@@ -333,7 +336,7 @@ function tlKodes(){   // seperti bandKodes(): N kode realisasi terbesar pada tin
   return tlBaris(h, TL.tingkat).filter(n=>(n.real1>0 || n.real0>0))
     .sort((x,y)=>y.real1-x.real1 || y.real0-x.real0).slice(0, TL.N).map(n=>n.kode);
 }
-function tlPasang(kodes){   // [{m1, m0, d, ...}] + St
+function tlPasangan(kodes){   // [{m1, m0, d, ...}] + St
   const h = TL.hasil;
   const L = kodes.map(k=>{ const m1 = tlM(k,1), m0 = tlM(k,0), n = tlNode(h, k);
     return { kode:k, nama:m1.nama, m1, m0, n, d: m1.real - m0.real, tumbuh: m0.real>0 ? (m1.real-m0.real)/m0.real : null }; });
@@ -350,7 +353,7 @@ function tlUjiProy(m0, real0_th){ return { proy: m0.proyTren, aktual: real0_th, 
 function chartDelta(L, W=700){
   const rowH=34, H=L.length*rowH+30, Lm=230, R=110, mx=nice(Math.max(...L.map(x=>Math.abs(x.d)),1)), half=(W-Lm-R)/2, x0=Lm+half;
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${x0}" x2="${x0}" y1="4" y2="${H-14}" stroke="#94a3b8"/>`;
-  L.forEach((x,i)=>{ const y=10+i*rowH, wv=half*Math.abs(x.d)/mx, pos=x.d>=0, col=pos?"#1f9d55":"#d64545";
+  L.forEach((x,i)=>{ const y=10+i*rowH, wv=half*Math.abs(x.d)/mx, pos=x.d>=0, col=pos?"#a9d8a0":"#f1df86";
     s+=`<text x="${Lm-8}" y="${y+15}" font-size="11" text-anchor="end" fill="#1d2733">${esc((x.nama||x.kode).slice(0,34))}</text>`+
       `<rect class="growx" style="animation-delay:${i*90}ms;transform-origin:${pos?"0":"100%"} 50%" x="${pos?x0:x0-wv}" y="${y+3}" width="${Math.max(wv,1)}" height="${rowH-12}" rx="5" fill="${col}" data-tip="<b>${T(x.nama)}</b><br>${T(String(x.m0.th))}: ${T(rp(x.m0.real))}<br>${T(String(x.m1.th))}: ${T(rp(x.m1.real))}<br>Selisih ${T(rp(x.d))}${x.tumbuh!==null?" ("+T(pct(x.tumbuh*100,1))+")":""}"/>`+
       `<text class="fade" style="animation-delay:${.6+i*.09}s" x="${pos?x0+wv+6:x0+6}" y="${y+16}" font-size="11" font-weight="700" text-anchor="start" fill="#1d2733">${pos?"+":"−"}${short(Math.abs(x.d))}${x.tumbuh!==null?" · "+(x.tumbuh>=0?"+":"−")+pct(Math.abs(x.tumbuh)*100,0):""}</text>`; });
@@ -389,7 +392,7 @@ function tlNarasi(P){
 function analisisTL(){
   const h = TL.hasil; if (!h) return;
   const kodes = tlKodes(); if (!kodes.length){ toast("Tidak ada rekening untuk dibandingkan."); return; }
-  const P = tlPasang(kodes), { L, St1, St0 } = P, a = h.tahun_lalu, b = h.tahun_ini, t0 = tglID(h.tgl_lalu), t1 = tglID(h.tgl_ini);
+  const P = tlPasangan(kodes), { L, St1, St0 } = P, a = h.tahun_lalu, b = h.tahun_ini, t0 = tglID(h.tgl_lalu), t1 = tglID(h.tgl_ini);
   const rank = [...L].sort((x,y)=>y.m1.real-x.m1.real); rank.forEach((x,i)=>x.m1.c = x.c = PAL[i % PAL.length]);
   const shown = rank.slice(0, MAXLINE), M1s = rank.map(x=>x.m1);
   const risk = M1s.filter(m=>m.status===RISK_ST()).length, idle = M1s.filter(m=>m.status===IDLE_ST()).length;
@@ -398,8 +401,8 @@ function analisisTL(){
   const dT = rankD.reduce((s,x)=>s+Math.abs(x.d),0);
   const U = L.reduce((q,x)=>{ const u = tlUjiProy(x.m0, x.n.real0_th); return {p:q.p+u.proy, a:q.a+u.aktual}; }, {p:0,a:0});
   const tot = h.simpul.find(x=>x.kode===tlRoot()), tM1 = tlM(tlRoot(),1), tM0 = tlM(tlRoot(),0);
-  const sTot = [tlSeri(tM0, "#8a9bb0", `${a} (setahun)`, tot.mfls.map((x,i)=>x+tot.mfgu[i]), tot.mfls.map((x,i)=>x+tot.mfgu[i]), 12),
-                tlSeri(tM1, "#2a7bc0", `${b} (s.d. ${t1})`, tM1.v, tM1.vy, tlBulanT(h.tgl_ini))];
+  const sTot = [tlSeri(tM0, "#93b6c6", `${a} (setahun)`, tot.mfls.map((x,i)=>x+tot.mfgu[i]), tot.mfls.map((x,i)=>x+tot.mfgu[i]), 12),
+                tlSeri(tM1, "#ecdedb", `${b} (s.d. ${t1})`, tM1.v, tM1.vy, tlBulanT(h.tgl_ini))];
   const ab = [1, tlBulanT(h.tgl_ini)];
   const head = `<div class="t1">✨ Banding ${a} vs ${b} · ${L.length} ${TL.tingkat===tlMax()?"Rekening":"Kode "+tkNama(TL.tingkat)} · s.d. ${t1}</div><div class="t2">metode & grafik sama dengan Perbandingan & Analisis Biaya · ${b} s.d. ${t1} vs ${a} s.d. ${t0} · semua angka dari BKU</div>`;
   const body = `<div class="hero">
@@ -410,9 +413,9 @@ function analisisTL(){
    </div>
    <div class="vgrid"><div class="card"><h3>Peringkat realisasi ${b} s.d. ${t1}</h3><div class="sub">Panjang batang = realisasi; label = nilai & kontribusi</div>${chartRank(rank.map(x=>x.m1))}</div>
      <div class="card"><h3>Kontribusi</h3><div style="display:grid;place-items:center">${donut(rank.map(x=>({l:x.m1.nama,v:x.m1.real,c:x.c})),210)}</div>${legend(shown.map(x=>({c:x.c,l:x.m1.nama.slice(0,28)})))}</div></div>
-   <div class="vgrid"><div class="card"><h3>Peringkat selisih ${b} − ${a} (tanggal setara)</h3><div class="sub">Hijau = naik · merah = turun · label = selisih & pertumbuhan</div>${chartDelta(rankD)}</div>
+   <div class="vgrid"><div class="card"><h3>Peringkat selisih ${b} − ${a} (tanggal setara)</h3><div class="sub">Hijau = naik · kuning = turun · label = selisih & pertumbuhan</div>${chartDelta(rankD)}</div>
      <div class="card"><h3>Kontribusi perubahan</h3><div class="sub">Besar irisan = |selisih|; warna = kode</div><div style="display:grid;place-items:center">${donut(rankD.map(x=>({l:`${x.nama} (${x.d>=0?"+":"−"}${short(Math.abs(x.d))})`,v:Math.abs(x.d),c:x.c})),210)}</div>${legend(rankD.slice(0,MAXLINE).map(x=>({c:x.c,l:`${x.d>=0?"▲":"▼"} ${x.nama.slice(0,26)}`})))}</div></div>
-   <div class="vgrid"><div class="card"><h3>Tren belanja bulanan ${a} vs ${b}</h3><div class="sub">Seluruh belanja (kode 5) · abu = ${a} setahun penuh · biru = ${b} · area biru = periode banding</div>${chartMulti(sTot,"bulan",700,ab)}${legend(sTot.map(m=>({c:m.c,l:m.nama})))}</div>
+   <div class="vgrid"><div class="card"><h3>Tren belanja bulanan ${a} vs ${b}</h3><div class="sub">Seluruh belanja (kode 5) · biru keabuan = ${a} setahun penuh · merah muda = ${b} · area biru = periode banding</div>${chartMulti(sTot,"bulan",700,ab)}${legend(sTot.map(m=>({c:m.c,l:m.nama})))}</div>
      <div class="card"><h3>Matriks risiko pagu ${b}</h3><div class="sub">Kanan-atas merah = cepat & akan melampaui pagu · kiri-bawah kuning = lambat & berpotensi sisa · ukuran = pagu</div>${chartMatriks(rank.map(x=>x.m1), tlSdTxt())}</div></div>
    <div class="card" style="margin-top:12px"><h3>Serapan kumulatif (% pagu) vs acuan</h3><div class="sub">Gabungan seluruh belanja: ${a} (setahun, kurva pola bayar) dan ${b}</div>${chartMulti(sTot,"kum",1100,ab)}${legend(sTot.map(m=>({c:m.c,l:m.nama})))}</div>
    <div class="card" style="margin-top:12px"><h3>Serapan kumulatif tiap kode ${b}</h3>${chartMulti(shown.map(x=>({...x.m1})),"kum",1100,ab)}${legend(shown.map(x=>({c:x.c,l:x.m1.nama.slice(0,28)})))}</div>
@@ -431,7 +434,7 @@ function tlTabelAnalisis(rows, P, drawer){
 
 /* ---- tab "Analisis": tabel identik dengan halaman Perbandingan + tombol analisis grafik */
 function tlAnalisis(h){
-  const kodes = tlKodes(), P = tlPasang(kodes), rows = [...P.L].sort((x,y)=>y.m1.real-x.m1.real), unit = TL.tingkat===tlMax() ? "rekening" : `kode tingkat ${TL.tingkat}`;
+  const kodes = tlKodes(), P = tlPasangan(kodes), rows = [...P.L].sort((x,y)=>y.m1.real-x.m1.real), unit = TL.tingkat===tlMax() ? "rekening" : `kode tingkat ${TL.tingkat}`;
   return `<div class="card"><div class="selinfo" style="flex-wrap:wrap;margin-bottom:10px">
      <div class="seg">${tlNiv().map(t=>`<button class="${TL.tingkat===t?"on":""}" onclick="TL.tingkat=${t};renderTahunLalu()">Tingkat ${t}</button>`).join("")}</div>
      📁 Ditampilkan <select onchange="TL.N=+this.value;renderTahunLalu()">${[5,8,10,15,20,50,500].map(n=>`<option value="${n}" ${n===TL.N?"selected":""}>${n===500?"semua":n}</option>`).join("")}</select> ${unit} dengan realisasi ${h.tahun_ini} terbesar. ${tlGabungCek(TL.tingkat)}
@@ -449,7 +452,7 @@ function analisisRekTL(kode){
   const d = M1.real - M0.real, g = M0.real>0 ? d/M0.real : null;
   const rekF = { ...M0.rek, ls: n.mfls, gu: n.mfgu, lsY: n.mfls, guY: n.mfgu };
   const MF = { ...M0, a:1, b:12, v: n.mfls.map((x,i)=>x+n.mfgu[i]), vy: n.mfls.map((x,i)=>x+n.mfgu[i]), lonjakan:[], rendah:[] };
-  const sr = [tlSeri(M0, "#8a9bb0", `${a} (setahun)`, MF.v, MF.vy, 12), tlSeri(M1, "#2a7bc0", `${b}`, M1.v, M1.vy, tlBulanT(h.tgl_ini))];
+  const sr = [tlSeri(M0, "#93b6c6", `${a} (setahun)`, MF.v, MF.vy, 12), tlSeri(M1, "#ecdedb", `${b}`, M1.v, M1.vy, tlBulanT(h.tgl_ini))];
   const ab = [1, tlBulanT(h.tgl_ini)];
   const head = `<div class="t1">✨ Banding ${a} vs ${b} · ${esc(M1.nama)}</div><div class="t2">${tlKodeTxt(n)} · ${n.kelompok?"kelompok banding":tkNama(M1.tingkat)} · ${b} s.d. ${t1} vs ${a} s.d. ${t0} · semua angka dari BKU${n.asal&&n.asal.length&&(n.rinci||n.kelompok)?` · kode ${a}: ${esc(n.asal.join(", "))}`:""}</div>`;
   const body = `<div class="hero">
@@ -459,20 +462,20 @@ function analisisRekTL(kode){
      <div class="card" style="background:#fff;color:var(--ink);display:grid;place-items:center">${gauge(M1.serapanYtd, M1.acuanYtd)}<div>${tlStatusPill(M1.status)}</div></div>
    </div>
    <div class="vgrid">
-     <div class="card"><h3>Tren belanja bulanan ${a} vs ${b}</h3><div class="sub">Abu = ${a} setahun penuh · biru = ${b} · area biru = periode banding</div>${chartMulti(sr,"bulan",700,ab)}${legend(sr.map(m=>({c:m.c,l:m.nama})))}</div>
+     <div class="card"><h3>Tren belanja bulanan ${a} vs ${b}</h3><div class="sub">Biru keabuan = ${a} setahun penuh · merah muda = ${b} · area biru = periode banding</div>${chartMulti(sr,"bulan",700,ab)}${legend(sr.map(m=>({c:m.c,l:m.nama})))}</div>
      <div class="card"><h3>Serapan kumulatif (% pagu)</h3><div class="sub">Garis putus abu = acuan linier</div>${chartMulti(sr,"kum",700,ab)}${legend(sr.map(m=>({c:m.c,l:m.nama})))}</div>
    </div>
    <div class="vgrid">
-     <div class="card"><h3>Belanja per bulan ${b}</h3><div class="sub">▲ = lonjakan · ▼ = bulan sangat rendah · garis ungu = rata-rata</div>${chartBarBulan(M1, M1.rek)}${isPend()?"":legend([{c:"#2a7bc0",l:"LS"},{c:"#e08a1e",l:"UP/GU"}])}</div>
-     <div class="card"><h3>Belanja per bulan ${a} (s.d. ${t0})</h3><div class="sub">Metode yang sama pada data ${a}</div>${chartBarBulan(M0, M0.rek)}${isPend()?"":legend([{c:"#2a7bc0",l:"LS"},{c:"#e08a1e",l:"UP/GU"}])}</div>
+     <div class="card"><h3>Belanja per bulan ${b}</h3><div class="sub">▲ = lonjakan · ▼ = bulan sangat rendah · garis ungu = rata-rata</div>${chartBarBulan(M1, M1.rek)}${isPend()?"":legend([{c:"#93b6c6",l:"LS"},{c:"#d9a9a0",l:"UP/GU"}])}</div>
+     <div class="card"><h3>Belanja per bulan ${a} (s.d. ${t0})</h3><div class="sub">Metode yang sama pada data ${a}</div>${chartBarBulan(M0, M0.rek)}${isPend()?"":legend([{c:"#93b6c6",l:"LS"},{c:"#d9a9a0",l:"UP/GU"}])}</div>
    </div>
    <div class="vgrid">
      <div class="card"><h3>Kumulatif vs pagu & proyeksi ${b}</h3><div class="sub">garis ungu putus = proyeksi (${M1.metode==="tren"?"median 3 bulan terakhir":M1.metode+", tanpa ekstrapolasi"})</div>${chartKumulatif(M1)}</div>
      <div class="card"><h3>Kumulatif vs pagu & proyeksi ${a} (uji balik)</h3><div class="sub">Proyeksi pada ${t0}: ${rp(Math.round(u.proy))} · realisasi ${a} setahun sebenarnya ${rp(u.aktual)}${u.galat!==null?` · galat ${u.galat>=0?"+":"−"}${pct(Math.abs(u.galat)*100,1)}`:""}</div>${chartKumulatif(M0)}</div>
    </div>
    <div class="vgrid" style="grid-template-columns:${isPend()?"1fr":"1fr 1.3fr"}">
-     ${isPend()?"":`<div class="card"><h3>Komposisi pembayaran</h3><div style="display:flex;gap:14px;align-items:center">${donut([{l:`LS ${b}`,v:M1.ls,c:"#2a7bc0"},{l:`UP/GU ${b}`,v:M1.gu,c:"#e08a1e"}],150)}${donut([{l:`LS ${a}`,v:M0.ls,c:"#2a7bc0"},{l:`UP/GU ${a}`,v:M0.gu,c:"#e08a1e"}],150)}</div>
-       ${legend([{c:"#2a7bc0",l:`LS ${b} ${pct(M1.real?M1.ls/M1.real*100:null)} · ${a} ${pct(M0.real?M0.ls/M0.real*100:null)}`},{c:"#e08a1e",l:`UP/GU ${b} ${pct(M1.real?M1.gu/M1.real*100:null)} · ${a} ${pct(M0.real?M0.gu/M0.real*100:null)}`}])}<div class="note">Kiri ${b}, kanan ${a}.${M1.hutang.n||M0.hutang.n?` Berlabel HUTANG: ${b} ${rp(M1.hutang.nilai)} · ${a} ${rp(M0.hutang.nilai)}`:""}</div></div>`}
+     ${isPend()?"":`<div class="card"><h3>Komposisi pembayaran</h3><div style="display:flex;gap:14px;align-items:center">${donut([{l:`LS ${b}`,v:M1.ls,c:"#93b6c6"},{l:`UP/GU ${b}`,v:M1.gu,c:"#d9a9a0"}],150)}${donut([{l:`LS ${a}`,v:M0.ls,c:"#93b6c6"},{l:`UP/GU ${a}`,v:M0.gu,c:"#d9a9a0"}],150)}</div>
+       ${legend([{c:"#93b6c6",l:`LS ${b} ${pct(M1.real?M1.ls/M1.real*100:null)} · ${a} ${pct(M0.real?M0.ls/M0.real*100:null)}`},{c:"#d9a9a0",l:`UP/GU ${b} ${pct(M1.real?M1.gu/M1.real*100:null)} · ${a} ${pct(M0.real?M0.gu/M0.real*100:null)}`}])}<div class="note">Kiri ${b}, kanan ${a}.${M1.hutang.n||M0.hutang.n?` Berlabel HUTANG: ${b} ${rp(M1.hutang.nilai)} · ${a} ${rp(M0.hutang.nilai)}`:""}</div></div>`}
      <div class="card"><h3>Tiga pembayaran terbesar ${b}</h3>${M1.topTx.length?`<table>${M1.topTx.map(t=>`<tr class="clk" onclick="txDrawer(${t.idx})"><td>${tglID(t.tanggal)}</td><td>${esc(t.uraian)}</td><td class="n"><b>${fmt(t.keluar)}</b><br><small class="muted">${pct(M1.real?t.keluar/M1.real*100:null)}</small></td></tr>`).join("")}</table>`:`<div class="note">Tidak ada transaksi.</div>`}</div>
    </div>
    <div class="agrid">

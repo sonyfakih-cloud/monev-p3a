@@ -168,8 +168,8 @@ const gk = (ws,kode,kartu)=>`onclick="gabBuka('${ws}','${kode}'${kartu?",true":"
    Realisasi per Kategori Pendapatan (2024–2026), Status Realisasi per Kategori, Tren Tahunan, Perlu Perhatian.
    Angka dihitung Python (core/gabungan.py) dari model kedua ruang kerja + hasil Banding Tahun; layar hanya menata. */
 const EKS = { k:null, data:null, err:null, saring:"semua", semua:false };
-const KAT_WARNA = ["#7ea6f0","#34c759","#86d9b3","#c4a7f0","#f08a8a","#a5b4fc","#5b7fc2"], KAT_LAIN = "#cbd5e1";
-const TH_WARNA = ["#a9b4d8","#7ea6f0","#5ec8d4","#2a7bc0"];
+const KAT_WARNA = ["#93b6c6","#d9b7a6","#b9cdb6","#c3bbd6","#e6d3a8","#ecdedb","#a9bfe0"], KAT_LAIN = "#cfd3d6";
+const TH_WARNA = ["#b9cdb6","#cfd3d6","#93b6c6","#ecdedb"];
 const WARNA_TXT = {hijau:"#13803d", kuning:"#a15c00", merah:"#b42318", abu:"#66758a"};
 const pc1 = x => pct(x, 1);
 function gabRingkasan(el, A){
@@ -227,14 +227,14 @@ function eksRingkas(D, per){
 }
 function donutGab(parts, R=46, r=30){   // v2.5.0: dulu bernama donut dan menimpa donut() viz.js
   const tot = parts.reduce((a,x)=>a+Math.max(x.v,0),0); if (!tot) return `<svg viewBox="0 0 120 120" width="120"><circle cx="60" cy="60" r="${(R+r)/2}" fill="none" stroke="#e5ebf1" stroke-width="${R-r}"/></svg>`;
-  let a0 = -Math.PI/2, s = `<svg viewBox="0 0 120 120" width="120" height="120">`;
+  let a0 = -Math.PI/2, s = `<svg viewBox="0 0 120 120" width="120" height="120"><g class="gy-donat">`;
   parts.forEach(x=>{ const v=Math.max(x.v,0); if(!v) return; const a1 = a0 + v/tot*2*Math.PI, big = a1-a0>Math.PI?1:0;
     const P=(rad,ang)=>[60+rad*Math.cos(ang),60+rad*Math.sin(ang)];
     if (v===tot){ s+=`<circle cx="60" cy="60" r="${(R+r)/2}" fill="none" stroke="${x.c}" stroke-width="${R-r}"><title>${esc(x.l)}: 100%</title></circle>`; return; }
     const [x1,y1]=P(R,a0),[x2,y2]=P(R,a1),[x3,y3]=P(r,a1),[x4,y4]=P(r,a0);
     s+=`<path d="M${x1},${y1} A${R},${R} 0 ${big} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${big} 0 ${x4},${y4} Z" fill="${x.c}" stroke="#fff" stroke-width="1"><title>${esc(x.l)}: ${pct(v/tot*100,1)}</title></path>`;
     a0 = a1; });
-  return s+"</svg>";
+  return s+"</g></svg>";
 }
 function eksKategori(D, per){
   const K = D.kategori, ths = K.tahun.map(String);
@@ -256,7 +256,7 @@ function eksKategori(D, per){
   for(let i=0;i<=4;i++){ const y=T+h-h*i/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`; }
   rows.forEach((x,gi)=>{ const bw = Math.min(34,(gw*.8)/ths.length);
     x.v.forEach((v,j)=>{ const hv=Math.max(v,0)/mx*h, x0=L+gi*gw+gw/2-bw*ths.length/2+j*bw;
-      s+=`<rect ${x.kode&&ths[j]===String(D.tahun)?gk("pendapatan",x.kode)+' class="gklik"':""} x="${x0+2}" y="${T+h-hv}" width="${bw-4}" height="${hv}" rx="2" fill="${TH_WARNA[(TH_WARNA.length-ths.length+j+TH_WARNA.length)%TH_WARNA.length]}"><title>${esc(x.l)} ${ths[j]}: ${rp(v)}</title></rect><text x="${x0+bw/2}" y="${T+h-hv-4}" font-size="9" text-anchor="middle" fill="#334155">${short(v)}</text>`; });
+      s+=`<rect ${x.kode&&ths[j]===String(D.tahun)?gk("pendapatan",x.kode)+' class="gklik"':""} x="${x0+2}" y="${T+h-hv}" width="${bw-4}" height="${hv}" fill="${TH_WARNA[(TH_WARNA.length-ths.length+j+TH_WARNA.length)%TH_WARNA.length]}"><title>${esc(x.l)} ${ths[j]}: ${rp(v)}</title></rect><text x="${x0+bw/2}" y="${T+h-hv-4}" font-size="9" font-weight="700" text-anchor="middle" fill="#111">${short(v)}</text>`; });
     const kata = x.l.split(" "), baris=[]; kata.forEach(w=>{ if(baris.length && (baris[baris.length-1]+" "+w).length<=18) baris[baris.length-1]+=" "+w; else baris.push(w); });
     s+=baris.slice(0,3).map((t,i)=>`<text x="${L+gi*gw+gw/2}" y="${H-B+14+i*11}" font-size="10" text-anchor="middle" fill="#475569">${esc(t)}</text>`).join("");
   });
@@ -289,18 +289,18 @@ function eksStatus(D, per){
 }
 function eksTren(D, per){
   const R = D.tren; if (!R.length) return "";
-  const W=1100,H=280,L=70,Rr=10,T=30,B=30, gw=(W-L-Rr)/R.length, h=H-T-B, mx=nice(Math.max(1,...R.flatMap(x=>[x.pend||0,x.bel||0])));
+  const W=1100,H=300,L=70,Rr=10,T=56,B=30, gw=(W-L-Rr)/R.length, h=H-T-B, mx=nice(Math.max(1,...R.flatMap(x=>[x.pend||0,x.bel||0])));
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
   for(let i=0;i<=4;i++){ const y=T+h-h*i/4; s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`; }
   R.forEach((x,i)=>{ const bw=Math.min(70,gw*.28);
-    [[x.pend,x.tumbuh_pend,"#5ec8d4","Pendapatan","pendapatan","4"],[x.bel,x.tumbuh_bel,"#7ea6f0","Belanja","belanja","5"]].forEach(([v,g,c,n,wk,kd],j)=>{ if(v===null) return;
+    [[x.pend,x.tumbuh_pend,"#93b6c6","Pendapatan","pendapatan","4"],[x.bel,x.tumbuh_bel,"#ecdedb","Belanja","belanja","5"]].forEach(([v,g,c,n,wk,kd],j)=>{ if(v===null) return;
       const hv=Math.max(v,0)/mx*h, x0=L+i*gw+gw/2-bw-6+j*(bw+12);
-      s+=`<rect ${x.tahun===D.tahun?gk(wk,kd)+' class="gklik"':""} x="${x0}" y="${T+h-hv}" width="${bw}" height="${hv}" rx="3" fill="${c}"><title>${n} ${x.tahun}: ${rp(v)}</title></rect>`;
-      if (g!==null){ const tx=(g>=0?"+":"")+pct(g,1); s+=`<rect x="${x0+bw/2-24}" y="${T+h-hv-20}" width="48" height="15" rx="7" fill="${g>=0?"#dcfce7":"#fee2e2"}"/><text x="${x0+bw/2}" y="${T+h-hv-9}" font-size="9.5" font-weight="700" text-anchor="middle" fill="${g>=0?"#13803d":"#b42318"}">${tx}</text>`; }
+      s+=`<rect ${x.tahun===D.tahun?gk(wk,kd)+' class="gklik"':""} x="${x0}" y="${T+h-hv}" width="${bw}" height="${hv}" fill="${c}"><title>${n} ${x.tahun}: ${rp(v)}</title></rect>`;
+      if (g!==null) s+=GY.lencana(x0+bw/2, T+h-hv-40, g/100);
     });
     s+=`<text x="${L+i*gw+gw/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="#475569">${x.tahun}</text>`;
   });
-  s+=`</svg>${legend([{c:"#5ec8d4",l:"Pendapatan"},{c:"#7ea6f0",l:"Belanja"}])}`;
+  s+=`</svg>${legend([{c:"#93b6c6",l:"Pendapatan"},{c:"#ecdedb",l:"Belanja"}])}`;
   const tabel = `<div class="tw"><table><thead><tr><th class="nosort"></th>${R.map(x=>`<th class="n nosort">${x.tahun}</th>`).join("")}</tr></thead><tbody>
     <tr><td>Pendapatan</td>${R.map(x=>x.tahun===D.tahun&&x.pend!==null?`<td class="n gklik" ${gk("pendapatan","4")}>${rp(x.pend)}</td>`:`<td class="n">${x.pend===null?"-":rp(x.pend)}</td>`).join("")}</tr>
     <tr><td>Belanja</td>${R.map(x=>x.tahun===D.tahun&&x.bel!==null?`<td class="n gklik" ${gk("belanja","5")}>${rp(x.bel)}</td>`:`<td class="n">${x.bel===null?"-":rp(x.bel)}</td>`).join("")}</tr>
@@ -333,16 +333,17 @@ async function gabEkspor(jenis){
   } finally{ loading(false); }
 }
 function gabBars(A, W=720, H=260){
-  const L=60,R=12,T=14,B=28, w=(W-L-R)/12, h=H-T-B, mx = nice(Math.max(...A.p.bulan,...A.b.bulan,1));
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  const L=60,R=12,T=28,B=28, w=(W-L-R)/12, h=H-T-B, mx = nice(Math.max(...A.p.bulan,...A.b.bulan,1)), sat=GY.satuan(mx);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`+GY.satuanTeks(W-R, 9, sat);
   for(let i=0;i<=4;i++){ const y=T+h-h*i/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`; }
   for(let i=0;i<12;i++){
     const inR = i+1<=A.k, x0=L+i*w+w*.12, bw=w*.37, hp=Math.max(A.p.bulan[i],0)/mx*h, hb=Math.max(A.b.bulan[i],0)/mx*h;
     s+=`<g opacity="${inR?1:.3}"><title>${BLN[i]}: Pendapatan ${rp(A.p.bulan[i])} · Belanja ${rp(A.b.bulan[i])} · selisih ${rp(A.p.bulan[i]-A.b.bulan[i])}</title>`+
-       `<rect x="${x0}" y="${T+h-hp}" width="${bw}" height="${hp}" fill="#14b8a6" rx="2"/><rect x="${x0+bw+2}" y="${T+h-hb}" width="${bw}" height="${hb}" fill="#2a7bc0" rx="2"/></g>`+
+       `<rect x="${x0}" y="${T+h-hp}" width="${bw}" height="${hp}" fill="#93b6c6"/><rect x="${x0+bw+2}" y="${T+h-hb}" width="${bw}" height="${hb}" fill="#ecdedb"/></g>`+
+       (inR?(hp>0?GY.nilai(x0+bw/2, T+h-hp-4, GY.angka(A.p.bulan[i],sat), 9):"")+(hb>0?GY.nilai(x0+bw*1.5+2, T+h-hb-4, GY.angka(A.b.bulan[i],sat), 9):""):"")+
        `<text x="${L+i*w+w/2}" y="${H-10}" font-size="10" text-anchor="middle" fill="#66758a">${BLS[i]}</text>`;
   }
-  return s+`</svg>${legend([{c:"#14b8a6",l:"Pendapatan"},{c:"#2a7bc0",l:"Belanja"}])}`;
+  return s+`</svg>${legend([{c:"#93b6c6",l:"Pendapatan"},{c:"#ecdedb",l:"Belanja"}])}`;
 }
 function gabDipakai(){   // angka yang dipakai menu Proyeksi Akhir Tahun (termasuk masukan manual)
   const x = window.MJ && MJ.status && MJ.status.proyeksi, a = x && x.pendapatan, b = x && x.belanja; if (!a || !b) return "";
@@ -387,7 +388,7 @@ function gabAnalisis(el, A){
   const mx = nice(Math.max(...cp,...cb,1));
   const ln = (v,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${v.map((x,i)=>`${L+i*w},${T+h-x/mx*h}`).join(" ")}"/>`+v.map((x,i)=>`<circle cx="${L+i*w}" cy="${T+h-x/mx*h}" r="3" fill="${c}"><title>${BLN[i]}: ${rp(x)}</title></circle>`).join("");
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`; for(let i=0;i<=4;i++){ const y=T+h-h*i/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`; }
-  s+=ln(cp,"#14b8a6")+ln(cb,"#2a7bc0")+BLN.slice(0,k).map((n,i)=>`<text x="${L+i*w}" y="${H-10}" font-size="10" text-anchor="middle" fill="#66758a">${BLS[i]}</text>`).join("")+"</svg>";
+  s+=ln(cp,"#93b6c6")+ln(cb,"#ecdedb")+BLN.slice(0,k).map((n,i)=>`<text x="${L+i*w}" y="${H-10}" font-size="10" text-anchor="middle" fill="#66758a">${BLS[i]}</text>`).join("")+"</svg>";
   const lebih = BLN.slice(0,k).map((n,i)=>({n,i,s:p.bulan[i]-b.bulan[i]})).filter(x=>x.s<0);
   const maxP = p.bulan.slice(0,k).reduce((m,v,i)=>v>m[1]?[i,v]:m,[0,-1]), maxB = b.bulan.slice(0,k).reduce((m,v,i)=>v>m[1]?[i,v]:m,[0,-1]);
   const N = [
@@ -396,6 +397,6 @@ function gabAnalisis(el, A){
     `Bulan tertinggi: Pendapatan ${BLN[maxP[0]]} ${rp(maxP[1])}; Belanja ${BLN[maxB[0]]} ${rp(maxB[1])}.`,
     `Capaian Pendapatan ${pct(p.pagu?A.pk/p.pagu*100:null)} dari target; serapan Belanja ${pct(b.pagu?A.bk/b.pagu*100:null)} dari pagu (acuan waktu linier ${pct(k/12*100)}).`];
   el.innerHTML = `<h2>Analisis Gabungan — ${p.tahun}</h2>${gabPilihBulan()}${CATAT_BEDA}
-   <div class="vgrid"><div class="card"><h3>Per bulan, kedua sisi</h3>${gabBars(A)}</div><div class="card"><h3>Kumulatif Pendapatan dan Belanja</h3>${s}${legend([{c:"#14b8a6",l:"Pendapatan"},{c:"#2a7bc0",l:"Belanja"}])}</div></div>
+   <div class="vgrid"><div class="card"><h3>Per bulan, kedua sisi</h3>${gabBars(A)}</div><div class="card"><h3>Kumulatif Pendapatan dan Belanja</h3>${s}${legend([{c:"#93b6c6",l:"Pendapatan"},{c:"#ecdedb",l:"Belanja"}])}</div></div>
    <div class="card" style="margin-top:14px"><h3>Narasi</h3><ul style="margin:0;padding-left:18px">${N.map(x=>`<li>${x}</li>`).join("")}</ul><div class="note">Narasi dibuat otomatis dari angka di atas; tidak ada penilaian di luar angka.</div></div>`;
 }

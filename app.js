@@ -224,20 +224,21 @@ function renderAll(){ if (!S.model) return; updBtnRek(); updPPBar(); renderMaste
 function chartBulanan(m, W=760, H=260){
   const sb = selBulanan(), b = sb.b, pagu = sb.pagu, [ra, rb] = range();
   const tot = b.map(x=>x.ls+x.gu); const mx = Math.max(...tot, 1);
-  const L=58, R=48, T=14, B=28, w=(W-L-R)/12, h=H-T-B;
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  const L=58, R=48, T=30, B=28, w=(W-L-R)/12, h=H-T-B, sat=GY.satuan(mx);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">`+GY.satuanTeks(W-R, 9, sat);
   for (let i=0;i<=4;i++){ const y=T+h-h*i/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`;
     s+=`<text x="${W-R+6}" y="${y+4}" font-size="10" fill="#66758a">${i*25}%</text>`; }
   let kum=0, pts=[];
   b.forEach((x,i)=>{ const x0=L+i*w+w*.18, bw=w*.64, hl=x.ls/mx*h, hg=x.gu/mx*h, inR = (i+1)>=ra && (i+1)<=rb;
     const op = inR ? 1 : .3;
     s+=`<g opacity="${op}" style="cursor:pointer" onclick="bulanDrawer(${i+1})"><title>${isPend()?`${BLN[i]}: ${rp(x.ls+x.gu)}`:`${BLN[i]}: ${LT("ls")} ${rp(x.ls)} · ${LT("gu")} ${rp(x.gu)} · total ${rp(x.ls+x.gu)}`}</title>`+
-       `<rect x="${x0}" y="${T+h-hl}" width="${bw}" height="${hl}" fill="var(--ls)" rx="2"/>`+
-       `<rect x="${x0}" y="${T+h-hl-hg}" width="${bw}" height="${hg}" fill="var(--gu)" rx="2"/></g>`+
+       `<rect x="${x0}" y="${T+h-hl}" width="${bw}" height="${hl}" fill="var(--ls)"/>`+
+       `<rect x="${x0}" y="${T+h-hl-hg}" width="${bw}" height="${hg}" fill="var(--gu)"/></g>`+
+       (x.ls+x.gu>0?GY.nilai(x0+bw/2, T+h-hl-hg-4, GY.angka(x.ls+x.gu,sat), 11, op):"")+
        `<text x="${L+i*w+w/2}" y="${H-10}" font-size="10" text-anchor="middle" fill="#66758a">${BLS[i]}</text>`;
     kum += x.ls+x.gu; if (x.n || kum) pts.push([L+i*w+w/2, T+h-(pagu? Math.min(kum/pagu,1)*h:0), kum]); });
-  s += `<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="#14b8a6" stroke-width="2.5"/>`;
-  pts.forEach((p,i)=> s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#14b8a6"><title>Kumulatif ${BLN[i]}: ${rp(p[2])} (${pct(pagu?p[2]/pagu*100:null)})</title></circle>`);
+  s += `<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="#c4938c" stroke-width="2.5"/>`;
+  pts.forEach((p,i)=> s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#c4938c"><title>Kumulatif ${BLN[i]}: ${rp(p[2])} (${pct(pagu?p[2]/pagu*100:null)})</title></circle>`);
   s += `<line x1="${L}" y1="${T+h}" x2="${W-R}" y2="${T}" stroke="#94a3b8" stroke-dasharray="4 4"><title>Acuan linier</title></line>`;
   return s + "</svg>";
 }
@@ -245,7 +246,7 @@ function hbar(rows, key, W=420){
   const mx = Math.max(...rows.map(r=>Math.max(r.pagu, r.real)), 1);
   return rows.map(r=>`<div class="lst" onclick="${r.onclick||""}"><div style="flex:1;min-width:0"><div class="nm" title="${esc(r.nama)}">${esc(r.nama)}</div>
     <div class="bar" title="Pagu ${rp(r.pagu)}"><i style="width:${(r.real/mx*100).toFixed(2)}%"></i></div>
-    <div class="bar" style="height:4px;margin-top:3px"><i style="width:${(r.pagu/mx*100).toFixed(2)}%;background:#c7d4e2"></i></div></div>
+    <div class="bar" style="height:4px;margin-top:3px"><i style="width:${(r.pagu/mx*100).toFixed(2)}%;background:#cfd3d6"></i></div></div>
     <div class="n" style="text-align:right;min-width:120px"><b>${short(r.real)}</b><br><small class="muted">${r.pagu?pct(r.real/r.pagu*100):"-"} dari ${short(r.pagu)}</small></div></div>`).join("");
 }
 
@@ -275,7 +276,7 @@ function renderDashboard(){
   </div>
   <div class="grid g2" style="margin-top:14px">
    <div class="card"><h3>Realisasi per bulan & ${LT("serap").toLowerCase()} kumulatif</h3>${chartBulanan(m)}
-     <div class="legend">${isPend()?`<span style="--c:var(--ls)">Pendapatan</span>`:`<span style="--c:var(--ls)">${LT("ls")}</span><span style="--c:var(--gu)">${LT("gu")}</span>`}<span style="--c:#14b8a6">${isTgl()?"Kumulatif sejak "+tglID(S.tglA):"Kumulatif"} thd ${LT("pagu").toLowerCase()} (sumbu kanan)</span><span style="--c:#94a3b8">Acuan linier</span></div>
+     <div class="legend">${isPend()?`<span style="--c:var(--ls)">Pendapatan</span>`:`<span style="--c:var(--ls)">${LT("ls")}</span><span style="--c:var(--gu)">${LT("gu")}</span>`}<span style="--c:#c4938c">${isTgl()?"Kumulatif sejak "+tglID(S.tglA):"Kumulatif"} thd ${LT("pagu").toLowerCase()} (sumbu kanan)</span><span style="--c:#94a3b8">Acuan linier</span></div>
      <div class="note">Klik batang bulan untuk rincian bulan itu.</div></div>
    <div class="card"><h3>Integritas data</h3>
      ${m.checks.slice(0,8).map(c=>`<div class="chk"><span class="pill p-${c.status}">${{ok:"LULUS",warn:"CEK",fail:"GAGAL"}[c.status]}</span><div>${esc(c.judul)}</div></div>`).join("")}
@@ -309,10 +310,10 @@ function ppKartu(){
   for(let i=0;i<=4;i++){ const y=T+h-h*i/4; sv+=`<line x1="${Lm}" x2="${W-Rm}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${Lm-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`; }
   L.forEach((x,i)=>{ const bw=Math.min(60,gw*.3), x0=Lm+i*gw+gw/2-bw-3, hp=x.pagu/mx*h, hr=Math.max(x.real,0)/mx*h, on=S.ppkom===x.k;
     sv+=`<g style="cursor:pointer" onclick="setPP('${esc(x.k).replace(/'/g,"\\'")}')" opacity="${S.ppkom&&!on?.45:1}"><title>${esc(x.k)}: pagu ${rp(x.pagu)} · realisasi ${rp(x.real)} (${pct(x.pagu?x.real/x.pagu*100:null)})</title>
-      <rect x="${x0}" y="${T+h-hp}" width="${bw}" height="${hp}" rx="3" fill="#c7d4e2"/><rect x="${x0+bw+6}" y="${T+h-hr}" width="${bw}" height="${hr}" rx="3" fill="var(--ls)"/>
+      <rect x="${x0}" y="${T+h-hp}" width="${bw}" height="${hp}" fill="#cfd3d6"/><rect x="${x0+bw+6}" y="${T+h-hr}" width="${bw}" height="${hr}" fill="var(--ls)"/>
       <text x="${x0+bw+6+bw/2}" y="${T+h-hr-5}" font-size="10" font-weight="700" text-anchor="middle" fill="#1d3f66">${pct(x.pagu?x.real/x.pagu*100:null)}</text></g>
       <text x="${Lm+i*gw+gw/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#475569">${esc(x.k.length>30?x.k.slice(0,29)+"…":x.k)}</text>`; });
-  sv += `</svg>${legend([{c:"#c7d4e2",l:LT("pagu")},{c:"var(--ls)",l:"Realisasi "+periodeTxt()}])}`;
+  sv += `</svg>${legend([{c:"#cfd3d6",l:LT("pagu")},{c:"var(--ls)",l:"Realisasi "+periodeTxt()}])}`;
   const kartu = L.map(x=>{ const p = x.pagu ? x.real/x.pagu*100 : null, st = statusSerapan(x.pagu, x.real, S.acuan, S.tol);
     return `<div class="ppcard ${S.ppkom===x.k?"on":""}" onclick="setPP(${S.ppkom===x.k?"null":`'${esc(x.k).replace(/'/g,"\\'")}'`})" title="Klik untuk ${S.ppkom===x.k?"kembali ke semua PPKOM":"memfilter semua submenu Tahun Berjalan ke PPKOM ini"}">
       <div class="t">👤 ${esc(x.k)}</div><div class="s">PPTK ${esc([...x.pptk].join(", ")||"-")} · ${x.n} rekening</div>

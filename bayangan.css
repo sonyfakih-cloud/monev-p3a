@@ -1,0 +1,90 @@
+/* v2.31.0: warna lembut + bayangan tipis untuk semua grafik */
+:root{--ls:#93b6c6;--gu:#d9a9a0}
+/* bidang: batang, irisan, titik */
+svg :is(rect,path,circle)[fill="#93b6c6"],
+svg :is(rect,path,circle)[fill="#d9b7a6"],
+svg :is(rect,path,circle)[fill="#b9cdb6"],
+svg :is(rect,path,circle)[fill="#e6d3a8"],
+svg :is(rect,path,circle)[fill="#c3bbd6"],
+svg :is(rect,path,circle)[fill="#ecdedb"],
+svg :is(rect,path,circle)[fill="#a8c8bd"],
+svg :is(rect,path,circle)[fill="#cbbba0"],
+svg :is(rect,path,circle)[fill="#a9bfe0"],
+svg :is(rect,path,circle)[fill="#cfd3d6"],
+svg :is(rect,path,circle)[fill="#e3b9c0"],
+svg :is(rect,path,circle)[fill="#b7c9a0"],
+svg :is(rect,path,circle)[fill="#d9a9a0"],
+svg :is(rect,path,circle)[fill="#a9d8a0"],
+svg :is(rect,path,circle)[fill="#f1df86"],
+svg :is(rect,path,circle)[fill="var(--ls)"],
+svg :is(rect,path,circle)[fill="var(--gu)"],
+svg :is(.tn-hb,.tn-vb),svg g.gy-donat,.gy-lencana path{filter:url(#by)}
+/* garis: warna lebih tua dari bidangnya supaya terbaca */
+svg :is(path,polyline,line)[fill="none"][stroke="#93b6c6"]{stroke:#5f8fa6;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#93b6c6"]{stroke:#5f8fa6;filter:url(#by)}
+svg circle[fill="#93b6c6"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#5f8fa6}
+svg :is(path,polyline,line)[fill="none"][stroke="#d9b7a6"]{stroke:#b08068;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#d9b7a6"]{stroke:#b08068;filter:url(#by)}
+svg circle[fill="#d9b7a6"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#b08068}
+svg :is(path,polyline,line)[fill="none"][stroke="#b9cdb6"]{stroke:#7da077;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#b9cdb6"]{stroke:#7da077;filter:url(#by)}
+svg circle[fill="#b9cdb6"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#7da077}
+svg :is(path,polyline,line)[fill="none"][stroke="#e6d3a8"]{stroke:#b9964e;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#e6d3a8"]{stroke:#b9964e;filter:url(#by)}
+svg circle[fill="#e6d3a8"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#b9964e}
+svg :is(path,polyline,line)[fill="none"][stroke="#c3bbd6"]{stroke:#8b7fae;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#c3bbd6"]{stroke:#8b7fae;filter:url(#by)}
+svg circle[fill="#c3bbd6"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#8b7fae}
+svg :is(path,polyline,line)[fill="none"][stroke="#ecdedb"]{stroke:#c4938c;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#ecdedb"]{stroke:#c4938c;filter:url(#by)}
+svg circle[fill="#ecdedb"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#c4938c}
+svg :is(path,polyline,line)[fill="none"][stroke="#a8c8bd"]{stroke:#66998a;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#a8c8bd"]{stroke:#66998a;filter:url(#by)}
+svg circle[fill="#a8c8bd"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#66998a}
+svg :is(path,polyline,line)[fill="none"][stroke="#cbbba0"]{stroke:#9a8462;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#cbbba0"]{stroke:#9a8462;filter:url(#by)}
+svg circle[fill="#cbbba0"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#9a8462}
+svg :is(path,polyline,line)[fill="none"][stroke="#a9bfe0"]{stroke:#6f8fc4;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#a9bfe0"]{stroke:#6f8fc4;filter:url(#by)}
+svg circle[fill="#a9bfe0"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#6f8fc4}
+svg :is(path,polyline,line)[fill="none"][stroke="#cfd3d6"]{stroke:#8d959c;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#cfd3d6"]{stroke:#8d959c;filter:url(#by)}
+svg circle[fill="#cfd3d6"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#8d959c}
+svg :is(path,polyline,line)[fill="none"][stroke="#e3b9c0"]{stroke:#bb7480;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#e3b9c0"]{stroke:#bb7480;filter:url(#by)}
+svg circle[fill="#e3b9c0"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#bb7480}
+svg :is(path,polyline,line)[fill="none"][stroke="#b7c9a0"]{stroke:#82995f;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#b7c9a0"]{stroke:#82995f;filter:url(#by)}
+svg circle[fill="#b7c9a0"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#82995f}
+svg :is(path,polyline,line)[fill="none"][stroke="#d9a9a0"]{stroke:#b9776c;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#d9a9a0"]{stroke:#b9776c;filter:url(#by)}
+svg circle[fill="#d9a9a0"]:is([r="3"],[r="3.5"],[r="5.5"]){fill:#b9776c}
+svg :is(path,polyline,line)[fill="none"][stroke="#5f8fa6"]{stroke:#5f8fa6;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#5f8fa6"]{stroke:#5f8fa6;filter:url(#by)}
+svg :is(path,polyline,line)[fill="none"][stroke="#c4938c"]{stroke:#c4938c;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#c4938c"]{stroke:#c4938c;filter:url(#by)}
+svg :is(path,polyline,line)[fill="none"][stroke="#c9746a"]{stroke:#c9746a;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#c9746a"]{stroke:#c9746a;filter:url(#by)}
+svg :is(path,polyline,line)[fill="none"][stroke="#7da077"]{stroke:#7da077;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#7da077"]{stroke:#7da077;filter:url(#by)}
+svg :is(path,polyline,line)[fill="none"][stroke="#64748b"]{stroke:#64748b;filter:url(#bg)}
+svg circle[fill="#fff"][stroke="#64748b"]{stroke:#64748b;filter:url(#by)}
+.dwjalur polyline,.ad-lembah .garis{filter:url(#bg)}
+.ad-lembah .garis{stroke:#5f8fa6}
+.tl-cincin .isi{stroke:#5f8fa6;filter:drop-shadow(2px 2px 2px rgba(0,0,0,.3))}
+.legend span::before{box-shadow:1px 1px 3px rgba(0,0,0,.35)}
+/* angka tebal */
+svg text.gy-angka{font-weight:700;fill:#111}
+.gy-lencana text{font-weight:700;fill:#111}
+svg[width="100%"] text[font-weight="700"]{fill:#111}
+/* batang HTML */
+.bar{overflow:visible}
+.bar>i{background:#93b6c6;box-shadow:2px 2px 4px rgba(0,0,0,.3)}
+.mjbar i{background:#93b6c6;box-shadow:1px 1px 3px rgba(0,0,0,.3)}
+.rcb>div{overflow:visible}
+.rcb i{background:#93b6c6;box-shadow:2px 2px 4px rgba(0,0,0,.3)}
+.rcb i.neg{background:#d9a9a0}
+.gthn .gbar i{box-shadow:2px 2px 4px rgba(0,0,0,.3)}
+/* tema gelap membalik warna halaman; bayangan akan jadi pendar, jadi dimatikan */
+html.gelap svg *{filter:none!important}
+html.gelap :is(.bar>i,.mjbar i,.rcb i,.gbar i,.legend span::before){box-shadow:none}

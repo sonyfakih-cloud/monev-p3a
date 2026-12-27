@@ -59,12 +59,12 @@
     return h + (tabBuka ? "</div>" : "");
   }
   /* ---- v2.28.0: grafik saldo kas tiga skenario dan batang struktur biaya */
-  const WARNA_SKN = {dasar:"#2563eb", pesimis:"#dc2626", optimis:"#0f9d63"};
+  const WARNA_SKN = {dasar:"#5f8fa6", pesimis:"#c9746a", optimis:"#7da077"};
   function jalurHtml(b){
     const W = 900, H = 260, t0 = Date.parse(b.tahun + "-01-01"), t1 = Date.parse(b.tahun + "-12-31");
     const semua = b.nyata.concat(...Object.values(b.seri)), mn = Math.min(0, ...semua.map(p=>p[1])), mx = Math.max(1, ...semua.map(p=>p[1]));
     const x = d => 10 + (Date.parse(d) - t0)/(t1 - t0)*(W-20), y = v => 14 + (1 - (v-mn)/(mx-mn))*(H-40);
-    const garis = (pts, c, putus) => `<polyline stroke="${c}" ${putus?'stroke-dasharray="7 5"':""} points="${pts.map(p=>x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1)).join(" ")}"/>`;
+    const garis = (pts, c, putus) => `<polyline fill="none" stroke="${c}" ${putus?'stroke-dasharray="7 5"':""} points="${pts.map(p=>x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1)).join(" ")}"/>`;
     const titik = (p, c, kunci, judul) => `<g class="klik" tabindex="0" role="button" data-rinci="${esc(JSON.stringify(kunci))}"><circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="5.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="14" fill="transparent"/><title>${esc(judul)}: ${rpS(p[1])}</title></g>`;
     const ujung = b.nyata[b.nyata.length-1], rendah = b.nyata.reduce((m,p)=>p[1] < m[1] ? p : m, b.nyata[0]);
     const bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"].map((n,i)=>`<text x="${x(b.tahun+"-"+String(i+1).padStart(2,"0")+"-15").toFixed(1)}" y="${H-6}" font-size="12" fill="currentColor" text-anchor="middle">${n}</text>`).join("");
@@ -74,7 +74,7 @@
       ${titik(rendah,"#7c3aed",b.klik.rendah_nyata,"Terendah yang sudah terjadi")}${Object.entries(b.seri).map(([k,p])=>p.length?titik(p[p.length-1], WARNA_SKN[k], b.klik[k], "Kas 31 Desember "+k):"").join("")}${bln}</svg></div>`;
   }
   function batangHtml(b){
-    const mx = Math.max(1, ...b.baris.flatMap(r=>r[1].map(v=>v[0]))), warna = ["#94a3b8","#60a5fa","#e8871e"].slice(-b.tahun.length);
+    const mx = Math.max(1, ...b.baris.flatMap(r=>r[1].map(v=>v[0]))), warna = ["#cfd3d6","#93b6c6","#ecdedb"].slice(-b.tahun.length);
     return `<div class="card dwbatang"><h3>${esc(b.judul)}</h3>${b.baris.map(([nm,xs])=>`<div class="brs"><div class="nm">${esc(nm)}</div>${xs.map((v,i)=>`<button type="button" data-rinci="${esc(JSON.stringify(v[2]))}"><span>${b.tahun[i]}</span><span class="r"><i style="--w:${(v[0]/mx*100).toFixed(1)}%;background:${warna[i]}"></i></span><b>${esc(v[1])}</b></button>`).join("")}</div>`).join("")}</div>`;
   }
   /* ---- masukan manual sisa tahun (satu set untuk semua menu) */
@@ -158,9 +158,9 @@
     const tanda = b.label.map((l,i)=> (N - 1 - i) % 4 === 0 ? `<text x="${x(i).toFixed(1)}" y="${H-6}" font-size="11" fill="currentColor" text-anchor="${i===0?"start":i===N-1?"end":"middle"}">${esc(l.slice(0,3)+" "+l.slice(-2))}</text>` : "").join("");
     return `<div class="card"><div class="muted" style="font-size:12px">Garis utuh: realisasi (24 bulan terakhir). Garis putus-putus: proyeksi ${esc(b.nama)}. Tertinggi ${rpS(maks)}.</div>
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Grafik realisasi dan proyeksi">
-      <polyline fill="none" stroke="#2563eb" stroke-width="2" points="${garis(b.nyata,0)}"/>
-      <polyline fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" points="${garis([b.nyata[n-1]].concat(b.ramal), n-1)}"/>
-      ${titik(b.nyata,0,"#2563eb")}${titik(b.ramal,n,"#d97706")}${tanda}</svg></div>`;
+      <polyline fill="none" stroke="#93b6c6" stroke-width="2.5" points="${garis(b.nyata,0)}"/>
+      <polyline fill="none" stroke="#ecdedb" stroke-width="2.5" stroke-dasharray="6 4" points="${garis([b.nyata[n-1]].concat(b.ramal), n-1)}"/>
+      ${titik(b.nyata,0,"#93b6c6")}${titik(b.ramal,n,"#ecdedb")}${tanda}</svg></div>`;
   }
   function laciMetode(k){
     const x = MJ.info && MJ.info[k]; if (!x) return;
@@ -197,7 +197,7 @@
     if (a){ a.onsubmit = e => e.preventDefault(); a.onchange = e => { const o = Object.fromEntries(new FormData(a)); if (e.target.name === "dari") o.sampai = o.dari; MJ.opsi.arus = o; render(p); }; }
   }
   function grafikTahun(b){
-    const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = b.warna || ["#94a3b8","#2563eb","#d97706"].slice(-b.seri.length), bulan = b.bulan || [1,2,3,4,5,6,7,8,9,10,11,12], dua = /^Pendapatan/.test(b.seri[0][0]);
+    const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = b.warna || ["#cfd3d6","#93b6c6","#ecdedb"].slice(-b.seri.length), bulan = b.bulan || [1,2,3,4,5,6,7,8,9,10,11,12], dua = /^Pendapatan/.test(b.seri[0][0]);
     const maks = Math.max(1, ...b.seri.flatMap(s=>s[1]));
     const lebar = W / N, w = Math.max(1.5, lebar*.8 / b.seri.length);
     const batang = b.seri.map(([th, xs], j)=>xs.map((v,i)=>{ const h = Math.max(0, v)/maks*(H-atas-bawah), kira = (b.kira_seri ? b.kira_seri[j] : (dua || j === b.seri.length-1)) && b.perkiraan != null && i >= b.perkiraan;
