@@ -1,8 +1,8 @@
 /* Monev P3A web v2.17.0 — Peringatan Berjalan di semua menu (di atas banner biru).
-   Isinya: peringatan otomatis + pertanyaan Tanya Analis yang bertanda perlu perhatian; berganti sendiri tiap 30 detik. */
+   Isinya: peringatan otomatis + pertanyaan Tanya Analis yang bertanda perlu perhatian; berganti sendiri (lamanya diatur admin di Akses Profil, bawaan 30 detik). */
 "use strict";
 (function(){
-  const DETIK = 30;
+  const detik = () => window.AKSES ? AKSES.detik() : 30;
   const J = { daftar:[], i:0, versi:{}, dimuat:false, muatKe:0, jeda:false, jawab:{}, muat:0 };
   const RUPA = {
     segera:["#d92d20","#ff7a59","🚨","Segera"], pantau:["#c77700","#ffc53d","⚠️","Pantau"],
@@ -21,7 +21,7 @@
       el.innerHTML = `<button type="button" class="jl-lipat" data-a="lipat" aria-expanded="false" aria-label="Buka rincian peringatan">▾</button><div class="jl-ikon" aria-hidden="true"><i class="jl-ring"></i><i class="jl-ring"></i><span></span></div>
         <div class="jl-badan"><div class="jl-isi"></div>
         <div class="jl-garis"><i></i></div>
-        <div class="jl-kaki"><small>Berganti otomatis setiap ${DETIK} detik: peringatan dan hasil analisis yang perlu perhatian.</small>
+        <div class="jl-kaki"><small></small>
           <span class="jl-tombol"><button type="button" data-a="sebelum">‹ Sebelumnya</button><button type="button" data-a="jeda" aria-pressed="false">Jeda</button><button type="button" data-a="lanjut">Berikutnya ›</button><button type="button" data-a="buka" class="utama">Buka di Tanya Analis</button></span></div></div>`;
       document.querySelector("#content > .banner").before(el);
       el.addEventListener("click", e=>{
@@ -77,8 +77,14 @@
     const b = el.querySelector('[data-a="buka"]');
     b.textContent = x.id ? "Buka di Tanya Analis" : "Buka halamannya";
     b.hidden = !!window.AKSES && !AKSES.bolehTuju(x.id ? "tanya" : x.tuju);
-    const g = el.querySelector(".jl-garis i"); g.style.animation = "none"; void g.offsetWidth; g.style.animation = `jlJalan ${DETIK}s linear forwards`;
+    putar();
   }
+  function putar(){    // mulai ulang garis waktu; selesai = ganti peringatan
+    const el = document.getElementById("jalan"); if (!el) return;
+    el.querySelector(".jl-kaki small").textContent = `Berganti otomatis setiap ${detik()} detik: peringatan dan hasil analisis yang perlu perhatian.`;
+    const g = el.querySelector(".jl-garis i"); g.style.animation = "none"; void g.offsetWidth; g.style.animation = `jlJalan ${detik()}s linear forwards`;
+  }
+  window.jalanWaktu = putar;
   function ganti(n){ if (!J.daftar.length) return; J.i = (J.i + n + J.daftar.length) % J.daftar.length; tulis(n); }
 
   async function muatDaftar(){

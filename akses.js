@@ -5,8 +5,10 @@
   const PROFIL = { pria:"monevp3a Pria", wanita:"monevp3a Wanita" };
   const RUANG = { belanja:"Belanja", pendapatan:"Pendapatan", gabungan:"Gabungan" };
   const UMUM = [["@jalan","Peringatan berjalan (semua menu)"],["@info","Baris tanggal data di atas halaman"],["@status","Tombol kecil: umur data, jumlah peringatan, Catatan"],["@filter","Bilah filter bulan & rekening"],["@bel","Lonceng notifikasi"]];
-  const kosong = () => ({ pria:{ menu:[], kotak:{} }, wanita:{ menu:[], kotak:{} } });
-  const rapi = d => { const o = kosong(); for (const g in PROFIL){ const x = d && d[g]; if (x){ o[g].menu = [...(x.menu||[])]; o[g].kotak = Object.assign({}, x.kotak||{}); } } return o; };
+  const DETIK = { bawaan:30, min:5, maks:600 };     // lama tiap peringatan berjalan, berlaku untuk semua pengguna
+  const detikSah = v => Number.isInteger(v) && v >= DETIK.min && v <= DETIK.maks;
+  const kosong = () => ({ detik:DETIK.bawaan, pria:{ menu:[], kotak:{} }, wanita:{ menu:[], kotak:{} } });
+  const rapi = d => { const o = kosong(); if (d && detikSah(d.detik)) o.detik = d.detik; for (const g in PROFIL){ const x = d && d[g]; if (x){ o[g].menu = [...(x.menu||[])]; o[g].kotak = Object.assign({}, x.kotak||{}); } } return o; };
   let admin = false, profil = null;      // profil: "pria"|"wanita" bila aturan sedang berlaku di layar ini
   let data = kosong(), berubah = false, pratinjau = false, pilih = null;   // pilih: "pria"|"wanita"|"dua" (mode pilih kotak)
 
@@ -42,7 +44,7 @@
     return bolehRuang(ws) && bolehMenu(ws, h);
   };
   const bolehKotak = k => { const a = aturan(); return !a || !a.kotak[k]; };
-  window.AKSES = { bolehRuang:ws=>!profil || bolehRuang(ws), bolehMenu, bolehKotak, bolehTuju };
+  window.AKSES = { bolehRuang:ws=>!profil || bolehRuang(ws), bolehMenu, bolehKotak, bolehTuju, detik:()=>data.detik };
 
   /* ---------- kotak (kartu) di dalam halaman ---------- */
   const BULAN = /\b(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|sep|okt|nov|des)\b/g;
@@ -218,29 +220,45 @@
     el.innerHTML = `<div class="card ak-atas"><div><h3>🔐 Akses Profil</h3><p class="muted">Centang berarti profil itu boleh melihat. Berlaku untuk pejabat pada login berikutnya, sesudah ditekan Simpan. Unduhan PDF, DOCX, dan XLSX selalu mati untuk kedua profil monevp3a.</p></div>
       <div class="ak-tombol"><button class="btn" data-a="simpan" ${berubah?"":"disabled"}>💾 Simpan &amp; berlakukan</button><button class="btn ghost" data-a="pilih">🎯 Pilih kotak langsung di layar</button>
         <button class="btn ghost" data-a="lihat" data-g="pria">👁 Lihat sebagai Pria</button><button class="btn ghost" data-a="lihat" data-g="wanita">👁 Lihat sebagai Wanita</button><button class="btn ghost" data-a="semua">Izinkan semua</button></div>
+      <div class="ak-waktu"><label for="akDetik"><b>⏱ Lama tiap peringatan berjalan</b></label>
+        <span><input id="akDetik" type="number" inputmode="numeric" min="${DETIK.min}" max="${DETIK.maks}" step="1" value="${data.detik}" aria-describedby="akDetikKet"> detik</span>
+        <small id="akDetikKet">Angka bulat ${DETIK.min} sampai ${DETIK.maks}. Berlaku untuk semua pengguna.</small></div>
       <div class="ak-status" role="status">${berubah ? "Ada perubahan yang BELUM disimpan." : ""}</div>
       <div class="alert warn">Batas keamanan: ini hanya mengatur apa yang tampil. Data terbitan tetap terunduh utuh ke peramban pejabat, jadi orang yang paham teknis masih bisa membacanya. Pria dan Wanita memakai satu akun dan satu sandi, jadi siapa pun yang tahu sandinya bisa memilih ubin yang lain.</div></div>
       <div class="ak-grid">${bagian.join("")}</div>`;
     if (bukaLama.length) el.querySelectorAll("details.ak-kel").forEach((d,i)=>{ if (i < bukaLama.length) d.open = bukaLama[i]; });
+    const galat = ()=>{ const i = el.querySelector("#akDetik"); return i && !detikSah(Number(i.value)); };
+    let detikAwal = data.detik;     // ketikan setengah jadi (mis. "60" menuju "601") tidak boleh menempel
+    el.onfocusin = e=>{ if (e.target.id === "akDetik") detikAwal = data.detik; };
+    el.oninput = e=>{
+      if (e.target.id !== "akDetik") return;
+      const i = e.target, v = Number(i.value), sah = detikSah(v), ket = el.querySelector("#akDetikKet");
+      i.setAttribute("aria-invalid", String(!sah)); ket.classList.toggle("salah", !sah);
+      ket.textContent = sah ? `Angka bulat ${DETIK.min} sampai ${DETIK.maks}. Berlaku untuk semua pengguna.` : `Isi angka bulat ${DETIK.min} sampai ${DETIK.maks}.`;
+      if (!sah) data.detik = detikAwal;
+      if (sah && v !== data.detik){ data.detik = v; berubah = true; el.querySelector(".ak-status").textContent = "Ada perubahan yang BELUM disimpan."; }
+      el.querySelector('[data-a="simpan"]').disabled = !berubah || !sah;
+    };
     el.onchange = e=>{
       const c = e.target.closest("input[data-k]"); if (!c) return;
       const { j, g, k } = c.dataset;
       if (j === "menu") data[g].menu = c.checked ? data[g].menu.filter(x=>x !== k) : [...new Set([...data[g].menu, k])];
       else if (c.checked) delete data[g].kotak[k];
       else data[g].kotak[k] = c.closest(".ak-b").querySelector("span").textContent;
-      berubah = true; el.querySelector('[data-a="simpan"]').disabled = false; el.querySelector(".ak-status").textContent = "Ada perubahan yang BELUM disimpan.";
+      berubah = true; el.querySelector('[data-a="simpan"]').disabled = galat(); el.querySelector(".ak-status").textContent = "Ada perubahan yang BELUM disimpan.";
     };
     el.onclick = async e=>{
       const b = e.target.closest("button[data-a]"); if (!b) return;
       const a = b.dataset.a;
       if (a === "pilih") return mulaiPilih();
       if (a === "lihat") return mulaiPratinjau(b.dataset.g);
-      if (a === "semua"){ if (!confirm("Centang semua lagi untuk Pria dan Wanita?")) return; data = kosong(); berubah = true; return tulisHalaman(); }
+      if (a === "semua"){ if (!confirm("Centang semua lagi untuk Pria dan Wanita?")) return; data = Object.assign(kosong(), { detik:data.detik }); berubah = true; return tulisHalaman(); }
+      if (galat()) return toast(`Perbaiki dulu lama peringatan: angka bulat ${DETIK.min} sampai ${DETIK.maks}.`, 6000);
       const buntu = Object.keys(PROFIL).filter(g=>{ profil = g; const ada = Object.keys(RUANG).some(bolehRuang); profil = null; return !ada; });
       if (buntu.length) return toast(`${buntu.map(g=>PROFIL[g]).join(" dan ")} tidak punya satu menu pun. Sisakan minimal satu.`, 7000);
       b.disabled = true;
       const r = await api("akses_simpan", data);
-      if (r && r.ok){ berubah = false; tulisHalaman(); toast("Tersimpan di server. Pejabat memakai aturan ini saat masuk berikutnya.", 6000); }
+      if (r && r.ok){ berubah = false; tulisHalaman(); if (window.jalanWaktu) jalanWaktu(); toast("Tersimpan di server. Pejabat memakai aturan ini saat masuk berikutnya.", 6000); }
       else { b.disabled = false; alertBox("Aturan akses tidak tersimpan", r && r.error || "Tidak ada jawaban dari server."); }
     };
   }

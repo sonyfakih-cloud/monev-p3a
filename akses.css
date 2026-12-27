@@ -66,6 +66,10 @@ html.hp .jl-tombol button{flex:1 1 auto;padding:11px 10px}
 html.tutup-jalan #jalan,html.tutup-info #infoData,html.tutup-status #mjStatus,html.tutup-filter #fbar,html.tutup-filter #btnLipatFilter,html.tutup-bel #btnBell{display:none!important}
 body.hal-akses .fbar,body.hal-akses .subhead,body.hal-akses #mjStatus,body.hal-akses #btnLipatFilter,body.hal-akses #btnLipatUnduh{display:none!important}
 .ak-atas{margin-bottom:12px}.ak-tombol{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ak-status{font-weight:700;color:#8a5a00;margin-bottom:8px}
+.ak-waktu{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 10px;font-size:13px}
+.ak-waktu input{width:90px;padding:7px 9px;border:1px solid #c7d4e2;border-radius:8px;font:700 14px/1 inherit;font-family:inherit}
+.ak-waktu input[aria-invalid="true"]{border-color:#d92d20;outline-color:#d92d20}
+.ak-waktu small{color:var(--mut)}.ak-waktu small.salah{color:#b42318;font-weight:700}
 .ak-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;align-items:start}
 html.hp .ak-grid{grid-template-columns:1fr}
 .ak-kel summary,.ak-b{display:grid;grid-template-columns:1fr 56px 56px;align-items:center;gap:4px}
