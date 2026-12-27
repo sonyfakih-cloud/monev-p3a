@@ -41,7 +41,8 @@ function tnSaring(tanpaTema){
   const kata = TN.q.toLowerCase().split(/\s+/).filter(Boolean), rek = TN.rek.split(" — ")[0].trim().toLowerCase();
   return TN.R.daftar.filter(q=>{
     if (TN.ws && q.ws !== TN.ws) return false;
-    if (!tanpaTema && TN.tema && TN.tema !== "semua" && TN.tema !== "top" && q.tema !== TN.tema) return false;
+    if (!tanpaTema && TN.tema === "baru" && !q.baru) return false;
+    if (!tanpaTema && TN.tema && !["semua","top","baru"].includes(TN.tema) && q.tema !== TN.tema) return false;
     if (rek && !(q.kode.toLowerCase() === rek || q.kode.toLowerCase().startsWith(rek + ".") || (q.kode + " " + q.nama).toLowerCase().includes(rek) || (q.ppkom||"").toLowerCase() === rek)) return false;
     if (kata.length){ const t = (q.tanya + " " + q.nama + " " + q.kode + " " + q.pola + " " + q.ppkom).toLowerCase(); if (!kata.every(k=>t.includes(k))) return false; }
     return true;
@@ -84,6 +85,7 @@ function tnIsi(){
   dasar.forEach(q=>per[q.tema] = (per[q.tema]||0) + 1);
   const kartu = (id, ikon, nama, ket, n)=>`<button class="tn-kartu ${TN.tema===id?"on":""}" data-tema="${id}" ${n?"":"disabled"}><i>${ikon}</i><b>${esc(nama)}</b><em>${tnAngka(n,0)}</em><small>${esc(ket)}</small></button>`;
   $("#tnTema").innerHTML = kartu("top","⭐","Paling berbobot","25 pertanyaan teratas menurut materialitas dan sinyal data",Math.min(25,dasar.length))
+    + kartu("baru","🆕","Pertanyaan baru","Sudut pandang tambahan: irama bayar, kas aman, uji tekanan, dan lainnya", dasar.filter(q=>q.baru).length)
     + TN.R.tema.map(t=>kartu(t.id, TN_IKON[t.id], t.nama, t.ket, per[t.id]||0)).join("")
     + kartu("semua","📚","Semua tema","Dikelompokkan per rekening", dasar.length);
   $("#tnTema").querySelectorAll("[data-tema]").forEach(b=>b.onclick = ()=>{ TN.tema = TN.tema === b.dataset.tema ? null : b.dataset.tema; TN.n = 30; TN.buka.clear(); tnIsi(); if (TN.tema) $("#tnHasil").scrollIntoView({behavior:"smooth", block:"nearest"}); });
@@ -92,7 +94,7 @@ function tnIsi(){
   let L = tnSaring(false);
   if (TN.tema === "top") L = L.slice(0, 25);
   TN.urut = L.map(q=>q.id);
-  const judul = TN.tema && TN.tema !== "semua" && TN.tema !== "top" ? TN.R.tema.find(t=>t.id===TN.tema).nama : TN.tema === "top" ? "Paling berbobot" : "Semua tema";
+  const judul = TN.tema === "baru" ? "Pertanyaan baru" : TN.tema && TN.tema !== "semua" && TN.tema !== "top" ? TN.R.tema.find(t=>t.id===TN.tema).nama : TN.tema === "top" ? "Paling berbobot" : "Semua tema";
   let isi = "";
   if (TN.tema === "top") isi = `<div class="card">${L.map(q=>tnBaris(q, true)).join("")}</div>`;
   else {

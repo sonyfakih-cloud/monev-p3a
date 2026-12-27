@@ -158,7 +158,22 @@ function tlAnalogi(label, v, u){
     [/selisih|surplus|defisit|−|pendapatan.*belanja/, "⚖️", "Seperti timbangan: di satu sisi uang masuk, di sisi lain uang keluar. Selisih satu bulan hanya menggambarkan bulan itu, bukan isi dompet keseluruhan."],
     [/rata/, "🍚", "Seperti takaran beras harian: rata-rata meratakan hari ramai dan hari sepi, jadi satu bulan bisa jauh di atas atau di bawahnya."],
     [/waktu|hari|bulan utuh/, "📅", "Seperti kalender yang dicoret satu per satu: menunjukkan sejauh mana tahun sudah berjalan."],
+    [/triwulan|(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)|bulanan|per bulan/, "⚡", "Seperti meteran listrik yang dibaca per periode: angka ini hanya mencatat pemakaian dalam rentang waktu yang disebut. Bandingkan dengan rentang yang sama panjang, jangan dengan setahun penuh."],
+    [/pendapatan|penerimaan|diterima|setor/, "🚰", "Seperti air yang sudah tertampung dari keran: ini uang yang tercatat masuk, bukan janji atau tagihan yang belum dibayar pihak lain."],
+    [/realisasi|terpakai|dibayar|pembayaran|belanja|nilai/, "🛒", "Seperti total di struk belanja: ini uang yang sudah tercatat keluar di buku kas. Rencana beli yang belum dibayar belum ada di struk."],
   ];
+  A.push(
+    [/median|p10|p90|jarak khas/, "📏", "Seperti berdiri di tengah antrean yang diurutkan dari yang terkecil: median ada tepat di tengah, P10 dekat ujung kecil, P90 dekat ujung besar. Satu nilai raksasa tidak menggesernya jauh."],
+    [/variasi|pencilan|skor z/, "🎢", "Seperti naik wahana: makin besar angkanya, makin jauh naik turunnya dari kebiasaan. Yang menonjol perlu dilihat buktinya, belum tentu salah."],
+    [/penyangga|skenario/, "☂️", "Seperti membawa payung saat cuaca belum pasti: disiapkan untuk kemungkinan yang lebih buruk, bukan ramalan bahwa itu pasti terjadi."],
+    [/penghematan/, "🫙", "Seperti uang receh yang masuk toples: baru nyata bila benar-benar tidak jadi dikeluarkan. Sebelum itu masih perkiraan."],
+    [/skor|tingkat/, "🩺", "Seperti skor pemeriksaan kesehatan: membantu menentukan siapa diperiksa lebih dulu, bukan vonis."],
+    [/pemeriksaan|lulus|gagal|perlu dicek|bukti/, "🧳", "Seperti memeriksa barang satu per satu sebelum berangkat: yang dihitung adalah jumlah yang sudah dicocokkan dan yang masih perlu dilihat ulang."],
+    [/tanggal|dibukukan|bergeser|menunggu/, "📅", "Seperti cap pos di amplop: yang dicatat adalah kapan dibukukan, belum tentu kapan barang atau jasanya diterima."],
+    [/rekening|jumlah|banyak/, "🗂️", "Seperti menghitung map di rak arsip: angka ini banyaknya atau gabungan isi beberapa map. Buka mapnya untuk tahu mana yang paling berat."],
+    [/kebutuhan/, "⛽", "Seperti memperkirakan bensin untuk sisa perjalanan: dihitung dari pemakaian sebelumnya, jadi perlu dicek lagi bila jalurnya berubah."],
+    [/naik|turun|perubahan|posisi/, "🌡️", "Seperti termometer yang dibaca dua kali: yang dilihat adalah geraknya. Naik atau turun belum tentu baik atau buruk sebelum tahu sebabnya."]
+  );
   const c = A.find(a=>a[0].test(l));
   if (c) return [c[1], c[2]];
   if (u === "pct") return ["🔋", "Persen itu seperti indikator baterai HP: 100% berarti penuh, 50% separuh. Selalu tanyakan: baterai yang mana, alias dibagi apa."];
