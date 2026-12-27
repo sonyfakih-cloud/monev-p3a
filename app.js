@@ -263,7 +263,7 @@ function renderDashboard(){
   const top = [...rows].sort((a,b)=>b.real-a.real).slice(0,8).map(r=>({...r, nama:S.tingkat<TKMAX()?`${r.kode} · ${namaT(r)}`:r.nama, onclick:`bukaKode('${r.kode}')`}));
   const sisa = [...rows].filter(r=>r.pagu).sort((a,b)=>b.sisa-a.sisa).slice(0,8);
   let h = selBanner();
-  if (fails.length && !akunTamu()) h += `<div class="alert fail"><b>${fails.length} pemeriksaan integritas GAGAL.</b> ${fails.map(f=>esc(f.judul)).join("; ")}. <a href="#" onclick="go('integritas');return false">Lihat detail →</a></div>`;
+  if (fails.length) h += `<div class="alert fail"><b>${fails.length} pemeriksaan integritas GAGAL.</b> ${fails.map(f=>esc(f.judul)).join("; ")}. <a href="#" onclick="go('integritas');return false">Lihat detail →</a></div>`;
   h += `<div class="grid g4">
    <div class="card kpi"><div class="l">${LT("pagu")} ${LT("bel")} (${m.meta.tahun})</div><div class="v">${rp(tp)}</div><div class="s">${unitTxt(rows.length)} · ${esc(m.meta.pagu_sumber)}</div>${!m.meta.master_aktif && !Object.keys(m.grup).length ? `<div class="s"><a href="#" onclick="go('master');return false">⚠ ${LT("pagu")} belum ada — impor Master Rekening</a></div>`:""}</div>
    <div class="card kpi click" onclick="go('rekening')"><div class="l">Realisasi ${periodeTxt()}</div><div class="v">${rp(tr)}</div>
@@ -273,13 +273,13 @@ function renderDashboard(){
       <div class="s">acuan ${pct(S.acuan)} · ${p!==null ? (p>=S.acuan?"di atas":"di bawah")+" acuan "+pct(Math.abs(p-S.acuan))+" poin" : ""}</div></div>
    <div class="card kpi"><div class="l">${LT("sisa")}</div><div class="v">${rp(tp-tr)}</div><div class="s">${isPend()?`Disetor (STS) ${short(m.meta.total_setor)} · belum disetor ${short(m.meta.saldo_akhir)}`:`Saldo kas BKU akhir: ${rp(m.meta.saldo_akhir)}`}</div></div>
   </div>
-  <div class="grid ${akunTamu()?"":"g2"}" style="margin-top:14px">
+  <div class="grid g2" style="margin-top:14px">
    <div class="card"><h3>Realisasi per bulan & ${LT("serap").toLowerCase()} kumulatif</h3>${chartBulanan(m)}
      <div class="legend">${isPend()?`<span style="--c:var(--ls)">Pendapatan</span>`:`<span style="--c:var(--ls)">${LT("ls")}</span><span style="--c:var(--gu)">${LT("gu")}</span>`}<span style="--c:#14b8a6">${isTgl()?"Kumulatif sejak "+tglID(S.tglA):"Kumulatif"} thd ${LT("pagu").toLowerCase()} (sumbu kanan)</span><span style="--c:#94a3b8">Acuan linier</span></div>
      <div class="note">Klik batang bulan untuk rincian bulan itu.</div></div>
-   ${akunTamu() ? "" : `<div class="card"><h3>Integritas data</h3>
+   <div class="card"><h3>Integritas data</h3>
      ${m.checks.slice(0,8).map(c=>`<div class="chk"><span class="pill p-${c.status}">${{ok:"LULUS",warn:"CEK",fail:"GAGAL"}[c.status]}</span><div>${esc(c.judul)}</div></div>`).join("")}
-     <div class="note">${m.checks.filter(c=>c.status==="ok").length} lulus · ${warns.length} perlu dicek · ${fails.length} gagal. <a href="#" onclick="go('integritas');return false">Semua pemeriksaan →</a></div></div>`}
+     <div class="note">${m.checks.filter(c=>c.status==="ok").length} lulus · ${warns.length} perlu dicek · ${fails.length} gagal. <a href="#" onclick="go('integritas');return false">Semua pemeriksaan →</a></div></div>
   </div>
   ${ppKartu()}
   <div class="grid g3" style="margin-top:14px">

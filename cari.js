@@ -120,8 +120,7 @@
     for (const p of HAL_LAYAR){
       const el = document.getElementById(p); if (!el || !el.firstElementChild) continue;
       const gab = p.startsWith("g_"); if (gab !== !!S.gab) continue;
-      if (p === "integritas" && akunTamu()) continue;
-      const ws = ruangKini(), t = p === "tahunlalu" && typeof TL !== "undefined" ? TL.tab : "";
+            const ws = ruangKini(), t = p === "tahunlalu" && typeof TL !== "undefined" ? TL.tab : "";
       const nav = document.querySelector(`#nav a[data-page="${p}"]`), judul = p === "tahunlalu" ? "Banding Tahun" : nav ? nav.dataset.t.split(" · ")[0] : p;
       const out = [], sudah = new Set();
       el.querySelectorAll("h3, h4, tbody tr, li, .kpi, p.note, .chk").forEach(e=>{

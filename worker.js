@@ -11,7 +11,7 @@ async function siapkan(){
   await py.loadPackage(["lxml", "pillow", "charset-normalizer", "typing-extensions"]);
   for (const w of WHEELS) py.unpackArchive(await ambil("wheels/" + w), "wheel");
   py.FS.mkdirTree("/app"); py.FS.mkdirTree("/tmp/in");
-  py.unpackArchive(await ambil("py.zip"), "zip", { extractDir: "/app" });
+  py.unpackArchive(await ambil("py.zip" + self.location.search), "zip", { extractDir: "/app" });
   py.runPython("import sys; sys.path.insert(0, '/app'); import webapi");
   W = py.pyimport("webapi");
 }

@@ -53,8 +53,8 @@ function renderBeranda(){
     <div class="card kpi"><div class="l">${LT("sisa")}</div><div class="v">${rp(tp-tr)}</div><div class="s">${tp?pct((tp-tr)/tp*100)+" dari "+LT("pagu").toLowerCase():""}</div></div>
     ${lima}
   </div>
-  ${akunTamu() ? "" : `<div class="card"><h3>Peringatan mutu data</h3>${nonok.length ? nonok.slice(0,6).map(c=>`<div class="chk"><span class="pill p-${c.status}">${{warn:"CEK",fail:"GAGAL"}[c.status]}</span><div>${ikon[c.status]||""} ${esc(c.judul)}<br><small class="muted">${esc(String(c.detail||"").slice(0,200))}</small></div></div>`).join("")
-      : `<div class="chk"><span class="pill p-ok">LULUS</span><div>Semua ${m.checks.length} pemeriksaan integritas lulus.</div></div>`}
+  <div class="card"><h3>Peringatan mutu data</h3>${nonok.length ? nonok.slice(0,6).map(c=>`<div class="chk"><span class="pill p-${c.status}">${{warn:"CEK",fail:"GAGAL"}[c.status]}</span><div>${ikon[c.status]||""} ${esc(c.judul)}<br><small class="muted">${esc(String(c.detail||"").slice(0,200))}</small></div></div>`).join("")
+      : `<div class="chk"><span class="pill p-ok">LULUS</span><div>Semua ${m.checks.length} pemeriksaan integritas lulus.</div></div>
     <div class="note">${m.checks.filter(c=>c.status==="ok").length} lulus · ${nonok.filter(c=>c.status==="warn").length} perlu dicek · ${nonok.filter(c=>c.status==="fail").length} gagal. <a href="#" onclick="go('integritas');return false">Semua pemeriksaan →</a></div></div>`}
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3>Tahun berjalan ${m.meta.tahun}</h3><p class="muted">Ringkasan, rekening, pola bulanan, grafik, transaksi.</p><button class="btn sm" onclick="go('dashboard')">Buka Ringkasan →</button></div>
@@ -181,8 +181,8 @@ function gabRingkasan(el, A){
     [`Sisa anggaran Belanja (pagu − realisasi ${per})`, rp(b.pagu-bk)],
     [`Selisih realisasi (Pendapatan − Belanja) ${per}`, rp(sel)],
     ["Pendapatan belum disetor ke kas daerah", rp(p.saldo_akhir)], ["Saldo kas BKU Belanja akhir", rp(b.saldo_akhir)]];
-  window.__gabPer = akunTamu() ? [] : per2.map(c=>`[${c.w==="pendapatan"?"Pendapatan":"Belanja"}] ${c.judul}`);
-  const mutu = akunTamu() ? "" : `<div class="card" style="margin-top:14px"><h3>Peringatan mutu data dari kedua sisi (${per2.length})</h3>${per2.length ? per2.slice(0,10).map(c=>`<div class="chk"><span class="pill ${c.w==="pendapatan"?"pp":"pw"}">${c.w==="pendapatan"?"Pendapatan":"Belanja"}</span><span class="pill p-${c.status}">${c.status==="fail"?"GAGAL":"CEK"}</span><div>${esc(c.judul)}<br><small class="muted">${esc(c.detail.slice(0,180))}</small></div></div>`).join("") : `<div class="chk"><span class="pill p-ok">LULUS</span><div>Tidak ada peringatan.</div></div>`}
+  window.__gabPer = per2.map(c=>`[${c.w==="pendapatan"?"Pendapatan":"Belanja"}] ${c.judul}`);
+  const mutu = `<div class="card" style="margin-top:14px"><h3>Peringatan mutu data dari kedua sisi (${per2.length})</h3>${per2.length ? per2.slice(0,10).map(c=>`<div class="chk"><span class="pill ${c.w==="pendapatan"?"pp":"pw"}">${c.w==="pendapatan"?"Pendapatan":"Belanja"}</span><span class="pill p-${c.status}">${c.status==="fail"?"GAGAL":"CEK"}</span><div>${esc(c.judul)}<br><small class="muted">${esc(c.detail.slice(0,180))}</small></div></div>`).join("") : `<div class="chk"><span class="pill p-ok">LULUS</span><div>Tidak ada peringatan.</div></div>`}
    ${per2.length>10?`<div class="note">… ${per2.length-10} peringatan lain. Lihat Uji Integritas di masing-masing ruang kerja.</div>`:""}</div>`;
   el.innerHTML = `<h2>Ringkasan Eksekutif — ${p.tahun}</h2>${gabPilihBulan()}
   <div id="eksIsi">${EKS.k===k && EKS.data ? "" : `<div class="card"><p class="muted">Menghitung ringkasan eksekutif (termasuk tahun pembanding)…</p></div>`}</div>

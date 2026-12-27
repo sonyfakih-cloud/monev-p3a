@@ -2,6 +2,7 @@
    Hak tulis ditentukan server (aturan akses Supabase), bukan oleh halaman ini. */
 "use strict";
 (function(){
+  const VERSI = "2.30.0";
   const C = window.MONEV_CFG;
   const S = { token: null, segar: null, habis: 0, peran: null, user: null, gender: "pria", garam: "", w: null, no: 0, tunggu: {} };
   const email = u => `${u}@${C.domain}`;
@@ -34,7 +35,7 @@
   }
   function kerja(cmd, data){
     if (!S.w){
-      S.w = new Worker("worker.js", { type: "module" });
+      S.w = new Worker("worker.js?v=" + VERSI, { type: "module" });
       S.w.onmessage = e => { const t = S.tunggu[e.data.id]; delete S.tunggu[e.data.id]; if (t) e.data.galat ? t[1](new Error(e.data.galat)) : t[0](e.data.hasil); };
       S.w.onerror = e => { Object.values(S.tunggu).forEach(t => t[1](new Error("Mesin hitung gagal dimuat. Muat ulang halaman. " + (e.message || "")))); S.tunggu = {}; };
     }
@@ -143,8 +144,19 @@
     return h.r;
   }
 
+  /* v2.30.0: peramban (terutama di HP) bisa masih menjalankan versi lama. versi.txt selalu diambil baru dari server. */
+  let diingatkan = false;
+  async function cekVersi(){
+    let v; try { const r = await fetch("versi.txt?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return; v = (await r.text()).trim(); } catch (e){ return; }
+    if (!/^\d+\.\d+\.\d+$/.test(v) || v === VERSI) return;
+    if (!S.peran && sessionStorage.getItem("monev_muat") !== v){ sessionStorage.setItem("monev_muat", v); location.replace(location.pathname + "?v=" + v); return; }
+    if (!diingatkan){ diingatkan = true; pesan("Versi baru " + v + " sudah terbit. Muat ulang halaman untuk memakainya.", 15000); }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) cekVersi(); });
+  cekVersi();
+
   const api = {
-    async info(){ return S.peran ? Object.assign(await panggil("info", []), { versi: "2.29.0" }) : { nama: "Monev P3A", versi: "2.29.0 web", masuk: false, potongan: [] }; },
+    async info(){ return S.peran ? Object.assign(await panggil("info", []), { versi: VERSI }) : { nama: "Monev P3A", versi: VERSI + " web", masuk: false, potongan: [] }; },
     async login_status(){ return S.peran ? { masuk: true, user: S.user } : { masuk: false }; },
     async login_profil(){ return { ok: true, foto: "" }; },
     async login(username, password, gender){

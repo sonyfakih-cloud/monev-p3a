@@ -46,7 +46,7 @@
       else if (b.t === "grafik") h += grafikHtml(b);
       else if (b.t === "metode_info") MJ.info = b.info;
       else if (b.t === "pola_saring"){ tutup(); h += polaHtml(b); }
-      else if (b.t === "arus_saring"){ tutup(); MJ.opsi.arus = {periode:b.nilai}; h += `<form class="card mjform mjas" id="mjArusPer"><label>Tabel arus kas per periode <select name="periode">${b.periode.map(([k,n])=>`<option value="${k}" ${b.nilai===k?"selected":""}>${n}</option>`).join("")}</select></label></form>`; }
+      else if (b.t === "arus_saring"){ tutup(); h += arusSaringHtml(b); }
       else if (b.t === "grafik_tahun") h += grafikTahun(b);
       else if (b.t === "koreksi_hutang" && bolehUbah()) h += `<form class="card mjform mjas" id="mjKh">
         <label>Rekening <select name="kode">${b.rek.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label>
@@ -184,11 +184,17 @@
     const bln = b.bulan ? pilih("dari","Dari bulan",[["","Semua bulan"], ...b.bulan]) + (v.dari ? pilih("sampai","Sampai bulan",b.bulan) : "") : "";
     return `<form class="card mjform mjas" id="mjPola">${pilih("periode","Periode",b.periode)}${pilih("bidang","Bidang",b.bidang)}${pilih("rek","Rekening",b.rek)}${b.tahun ? pilih("tahun","Tahun",b.tahun) : ""}${bln}</form>`;
   }
+  /* Arus Kas 30 Hari: periode, tahun, dan bulan untuk tabel per periode (sama seperti Pola Arus Kas) */
+  function arusSaringHtml(b){
+    const v = b.nilai; MJ.opsi.arus = Object.assign({}, v);
+    const pilih = (nama, label, isi) => `<label>${label} <select name="${nama}">${isi.map(([k,n])=>`<option value="${esc(k)}" ${v[nama]===k?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+    return `<form class="card mjform mjas" id="mjArusPer">${pilih("periode","Tabel arus kas per periode",b.periode)}${pilih("tahun","Tahun",b.tahun)}${pilih("dari","Dari bulan",[["","Semua bulan"], ...b.bulan])}${v.dari ? pilih("sampai","Sampai bulan",b.bulan) : ""}</form>`;
+  }
   function polaPasang(el, p){
     const f = el.querySelector("#mjPola");
     if (f){ f.onsubmit = e => e.preventDefault(); f.onchange = e => { const o = Object.fromEntries(new FormData(f)); if (e.target.name === "bidang") o.rek = ""; if (e.target.name === "dari") o.sampai = o.dari; MJ.opsi.pola = o; render(p); }; }
     const a = el.querySelector("#mjArusPer");
-    if (a){ a.onsubmit = e => e.preventDefault(); a.onchange = () => { MJ.opsi.arus = Object.fromEntries(new FormData(a)); render(p); }; }
+    if (a){ a.onsubmit = e => e.preventDefault(); a.onchange = e => { const o = Object.fromEntries(new FormData(a)); if (e.target.name === "dari") o.sampai = o.dari; MJ.opsi.arus = o; render(p); }; }
   }
   function grafikTahun(b){
     const N = b.label.length, W = 900, H = 240, bawah = 22, atas = 8, warna = b.warna || ["#94a3b8","#2563eb","#d97706"].slice(-b.seri.length), bulan = b.bulan || [1,2,3,4,5,6,7,8,9,10,11,12], dua = /^Pendapatan/.test(b.seri[0][0]);
@@ -206,7 +212,7 @@
   async function laciRinci(o){
     const no = ++noRinci;
     openDrawer(`<div class="t1">Menghitung…</div>`, `<div class="mt"><div class="rcmuat"><i></i><i></i><i></i></div></div>`);
-    const r = await api("mj_rinci", o);
+    const r = await api("mj_rinci", o.apa === "a30" ? Object.assign({ saldo: MJ.opsi.saldo }, o) : o);
     if (no !== noRinci || !$("#drawer").classList.contains("show")) return;
     if (!r || !r.ok){ openDrawer(`<div class="t1">Penjelasan</div>`, `<div class="alert warn">${esc(r ? r.error : "Gagal menghitung.")}</div>`); return; }
     const x = r.rinci;

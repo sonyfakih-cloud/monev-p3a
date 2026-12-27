@@ -328,7 +328,7 @@ body.ws-gab .fbar{display:none!important}
 body.ws-gab .btools,body.ws-gab .subhead .fname,body.ws-gab .subhead .fmeta,body.ws-gab #btnPer{display:none}
 
 /* v2.2.0: akun monevp3a — tanpa notifikasi mutu data (lonceng & lencana menu); kotak mutu hanya di Uji Integritas */
-body.akun-tamu #btnBell,body.akun-tamu #bellPop,body.akun-tamu #navBadge{display:none!important}
+
 .kmutu{margin-bottom:14px;border-left:4px solid #e0a31e}
 /* v2.2.0: panel eksekutif Gabungan (contoh tangkapan layar user 4–8) */
 .epanel{margin-bottom:14px;border-radius:16px}
