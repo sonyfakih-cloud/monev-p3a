@@ -1,0 +1,17 @@
+/* v2.32.0 Saldo Kas Harian */
+.sk-ket{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:6px}.sk-ket i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.sk-ket i.s{background:#5f8fa6}.sk-ket i.m{background:#7da077}.sk-ket i.k{background:#d9a9a0}
+.sk-svg{width:100%;height:auto;overflow:visible}.sk-svg text{font-size:11px;fill:currentColor}
+.sk-kisi{stroke:#8884;stroke-dasharray:3 4}.sk-pita{fill:#f59e0b22}
+.sk-masuk{fill:#7da07799}.sk-keluar{fill:#d9a9a0cc}
+.sk-luas{fill:#93b6c633;animation:sk-ada 1s 1.6s both}
+.sk-garis{fill:none;stroke:#5f8fa6;stroke-width:2.6;stroke-linejoin:round;stroke-dasharray:100;animation:sk-gambar 2.4s ease both}
+@keyframes sk-gambar{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}@keyframes sk-ada{from{opacity:0}}
+.sk-sentuh{fill:transparent;cursor:pointer}.sk-sentuh:hover{fill:#2563eb22}
+.sk-titik{cursor:pointer;animation:sk-ada .5s 2.3s both}.sk-titik circle{fill:#5f8fa6;stroke:#fff;stroke-width:2}.sk-titik text{font-weight:800}
+.sk-titik.lo circle{fill:#dc2626}.sk-titik.hi circle{fill:#0f9d63}.sk-titik.kini circle{fill:#e8871e}
+.sk-titik .sk-denyut{animation:sk-denyut 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center;stroke:none;opacity:.6}
+@keyframes sk-denyut{to{transform:scale(3);opacity:0}}
+.sk-geser{overflow-x:auto}
+@media(max-width:700px){.sk-svg{min-width:720px}.sk-svg text{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.sk-svg *{animation:none!important}}

@@ -37,7 +37,7 @@
     }
     return bolehMenu(ws, p);
   }
-  const GAB_HAL = ["g_pimpinan","mj_metode","mj_pola","mj_kemandirian","mj_arus","mj_skenario","mj_kalender","g_ringkasan"];
+  const GAB_HAL = ["g_pimpinan","mj_metode","mj_pola","mj_kemandirian","mj_saldo","mj_arus","mj_skenario","mj_kalender","g_ringkasan"];
   const bolehTuju = h => {
     if (!profil) return true;
     const ws = GAB_HAL.includes(h) || (S.gab && h.startsWith("mj_")) ? "gabungan" : ["mj_pagu","mj_umur","pajak","databku"].includes(h) ? "belanja" : ruang();

@@ -47,6 +47,7 @@
     g_selisih:"Pendapatan dikurangi belanja per bulan. selisih surplus defisit",
     g_analisis:"Grafik analisis gabungan pendapatan dan belanja",
     mj_kemandirian:"Kemampuan pendapatan membiayai belanja. rasio kemandirian BLUD",
+    mj_saldo:"Saldo kas per tanggal: saldo awal hari, kas masuk, keluar LS dan UP/GU, saldo akhir. saldo harian posisi kas terendah tertinggi",
     mj_arus:"Perkiraan kas masuk dan keluar 30 hari ke depan. arus kas likuiditas",
     mj_skenario:"Geser asumsi pendapatan dan belanja, lihat saldo. simulasi",
     mj_kalender:"Kewajiban terjadwal. gaji pajak jatuh tempo agenda",
@@ -137,7 +138,7 @@
   /* ---------- bahan dari mesin hitung, bertahap ---------- */
   const TAHAP = [["rek","rekening"],["tx","transaksi BKU"],["lain","peringatan dan catatan"],["tanya","pertanyaan Tanya Analis"]];
   const HAL = { belanja:["mj_proyeksi","mj_pola","mj_metode","mj_ppkom","mj_pagu","mj_umur","mj_efisiensi"], pendapatan:["mj_proyeksi","mj_pola","mj_metode"],
-    gabungan:["g_pimpinan","mj_proyeksi","mj_pola","mj_metode","mj_kemandirian","mj_arus","mj_skenario","mj_kalender","mj_riwayat"] };
+    gabungan:["g_pimpinan","mj_proyeksi","mj_pola","mj_metode","mj_kemandirian","mj_saldo","mj_arus","mj_skenario","mj_kalender","mj_riwayat"] };
   const JML_HAL = Object.values(HAL).reduce((a,x)=>a+x.length,0);
   let tanyaDoc = new Map();
   async function isiIndeks(){

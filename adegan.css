@@ -121,3 +121,9 @@
 .dwbatang button b{text-align:right}
 @keyframes dw-tumbuh{from{width:0}}
 @media (prefers-reduced-motion: reduce){ .ad *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important} .ad-babak li{opacity:1} .dwbatang i{animation:none!important} }
+/* v2.32.0 kalender daya tahan kas */
+.ad-tahan{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.ad-tahan i{width:24px;height:24px;border-radius:6px;background:#fff;border:1px solid #c5d5ea;display:grid;place-items:center;font-style:normal;font-size:10px}
+.jalan .ad-tahan i{animation:ad-hari .35s calc(.8s + var(--i)*70ms) forwards}
+@keyframes ad-hari{50%{transform:translateY(-6px)}to{background:linear-gradient(135deg,#6fd0ff,#1c79c0);color:#fff;border-color:transparent}}
+.ad-tahan b{flex-basis:100%;text-align:center;font-size:18px;margin-top:6px}

@@ -5,14 +5,16 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monev P3A</title>
-<link rel="stylesheet" href="style.css?v=2.31.0">
-<link rel="stylesheet" href="login.css?v=2.31.0">
-<link rel="stylesheet" href="mobil.css?v=2.31.0">
-<link rel="stylesheet" href="akses.css?v=2.31.0">
-<link rel="stylesheet" href="tanya_laci.css?v=2.31.0">
-<link rel="stylesheet" href="adegan.css?v=2.31.0">
-<link rel="stylesheet" href="cari.css?v=2.31.0">
-<link rel="stylesheet" href="bayangan.css?v=2.31.0">
+<link rel="stylesheet" href="style.css?v=2.32.0">
+<link rel="stylesheet" href="login.css?v=2.32.0">
+<link rel="stylesheet" href="mobil.css?v=2.32.0">
+<link rel="stylesheet" href="akses.css?v=2.32.0">
+<link rel="stylesheet" href="tanya_laci.css?v=2.32.0">
+<link rel="stylesheet" href="adegan.css?v=2.32.0">
+<link rel="stylesheet" href="cari.css?v=2.32.0">
+<link rel="stylesheet" href="bayangan.css?v=2.32.0">
+<link rel="stylesheet" href="tanya_cerita.css?v=2.32.0">
+<link rel="stylesheet" href="saldokas.css?v=2.32.0">
 <link rel="icon" href="img/logo.png">
 </head>
 <body>
@@ -64,6 +66,7 @@
     <a data-ws="g" data-page="mj_pola" data-t="Pola Arus Kas"><i>🌊</i><span>Pola Arus Kas</span></a>
     <a data-ws="g" data-page="mj_metode" data-t="Proyeksi 10 Metode"><i>🧮</i><span>Proyeksi 10 Metode</span></a>
     <a data-ws="g" data-page="mj_kemandirian" data-t="Kemandirian"><i>🏦</i><span>Kemandirian</span></a>
+    <a data-ws="g" data-page="mj_saldo" data-t="Saldo Kas Harian"><i>💰</i><span>Saldo Kas Harian</span></a>
     <a data-ws="g" data-page="mj_arus" data-t="Arus Kas 30 Hari"><i>💧</i><span>Arus Kas 30 Hari</span></a>
     <a data-ws="g" data-page="mj_skenario" data-t="Skenario"><i>🎛️</i><span>Skenario</span></a>
     <a data-ws="g" data-page="mj_kalender" data-t="Kalender Kewajiban"><i>🗓️</i><span>Kalender Kewajiban</span></a>
@@ -202,6 +205,7 @@
   <section id="mj_kemandirian" class="page"></section>
   <section id="mj_peringatan" class="page"></section>
   <section id="mj_ppkom" class="page"></section>
+  <section id="mj_saldo" class="page"></section>
   <section id="mj_arus" class="page"></section>
   <section id="mj_pagu" class="page"></section>
   <section id="mj_umur" class="page"></section>
@@ -222,32 +226,34 @@
 <div id="loading" class="loading" hidden><div class="spin"></div><div id="loadingTxt">Membaca file…</div></div>
 <div id="toast" class="toast"></div>
 <div id="tip" class="tip"></div>
-<script src="mobil.js?v=2.31.0"></script>
-<script src="config.js?v=2.31.0"></script>
-<script src="shim.js?v=2.31.0"></script>
-<script src="login.js?v=2.31.0"></script>
-<script src="bayangan.js?v=2.31.0"></script>
-<script src="tingkat.js?v=2.31.0"></script>
-<script src="biaya.js?v=2.31.0"></script>
-<script src="app.js?v=2.31.0"></script>
-<script src="potongan.js?v=2.31.0"></script>
-<script src="hutang.js?v=2.31.0"></script>
-<script src="tahunlalu.js?v=2.31.0"></script>
-<script src="tahunlalu3.js?v=2.31.0"></script>
-<script src="prediksi.js?v=2.31.0"></script>
-<script src="viz.js?v=2.31.0"></script>
-<script src="pendapatan.js?v=2.31.0"></script>
-<script src="kepala.js?v=2.31.0"></script>
-<script src="menu.js?v=2.31.0"></script>
-<script src="unduh.js?v=2.31.0"></script>
-<script src="unduh_kotak.js?v=2.31.0"></script>
-<script src="kotak.js?v=2.31.0"></script>
-<script src="adegan.js?v=2.31.0"></script>
-<script src="tanya.js?v=2.31.0"></script>
-<script src="tanya_laci.js?v=2.31.0"></script>
-<script src="manajemen.js?v=2.31.0"></script>
-<script src="jalan.js?v=2.31.0"></script>
-<script src="akses.js?v=2.31.0"></script>
-<script src="cari.js?v=2.31.0"></script>
+<script src="mobil.js?v=2.32.0"></script>
+<script src="config.js?v=2.32.0"></script>
+<script src="shim.js?v=2.32.0"></script>
+<script src="login.js?v=2.32.0"></script>
+<script src="bayangan.js?v=2.32.0"></script>
+<script src="tingkat.js?v=2.32.0"></script>
+<script src="biaya.js?v=2.32.0"></script>
+<script src="app.js?v=2.32.0"></script>
+<script src="potongan.js?v=2.32.0"></script>
+<script src="hutang.js?v=2.32.0"></script>
+<script src="tahunlalu.js?v=2.32.0"></script>
+<script src="tahunlalu3.js?v=2.32.0"></script>
+<script src="prediksi.js?v=2.32.0"></script>
+<script src="viz.js?v=2.32.0"></script>
+<script src="pendapatan.js?v=2.32.0"></script>
+<script src="kepala.js?v=2.32.0"></script>
+<script src="menu.js?v=2.32.0"></script>
+<script src="unduh.js?v=2.32.0"></script>
+<script src="unduh_kotak.js?v=2.32.0"></script>
+<script src="kotak.js?v=2.32.0"></script>
+<script src="adegan.js?v=2.32.0"></script>
+<script src="tanya.js?v=2.32.0"></script>
+<script src="tanya_laci.js?v=2.32.0"></script>
+<script src="tanya_cerita.js?v=2.32.0"></script>
+<script src="saldokas.js?v=2.32.0"></script>
+<script src="manajemen.js?v=2.32.0"></script>
+<script src="jalan.js?v=2.32.0"></script>
+<script src="akses.js?v=2.32.0"></script>
+<script src="cari.js?v=2.32.0"></script>
 </body>
 </html>

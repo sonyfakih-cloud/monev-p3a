@@ -214,6 +214,7 @@ async function tnBuka(id){
   if ($("#tnPutar")) $("#tnPutar").onclick = ()=>{ const L = box.querySelectorAll(".tn-masuk .tn-kotak, .tn-langkah li"); L.forEach(e=>{ e.classList.remove("tn-muncul"); void e.offsetWidth; });
     L.forEach((e,k)=>{ e.style.animationDelay = k*650 + "ms"; e.classList.add("tn-muncul"); }); };
   tlPasang(box, j);
+  if (window.tnCerita) tnCerita(box, j);
   tnPasangUnduh(box, ()=>[id], `${j.pola} ${j.nama}`);
 }
 

@@ -37,16 +37,22 @@ window.ADEGAN = (function(){
       ["Satu titik berangkat yang sama: data BKU hari ini.", "Cuaca berbeda: pendapatan dan belanja bisa lebih baik atau lebih buruk.", "Makin jauh mobil melaju, makin banyak kas tersisa di ujung tahun."]);
   }
   /* lembah: titik terendah kas */
+  function tahan(a){
+    const n = Math.max(0, Math.floor(a.hari)), tampil = Math.min(n, 60);
+    return bingkai("Berapa hari kas bertahan?", `<div class="ad-tahan">${Array.from({length:tampil},(_,i)=>`<i style="--i:${i}">${i+1}</i>`).join("")}<b>${n > 60 ? `… ${n} hari` : `${n} hari`}</b></div>`,
+      ["Andaikan hari ini tidak ada uang masuk lagi.", "Tiap hari, saldo dipakai sebesar belanja rata-rata harian.", `Kalender yang bisa dilewati: kira-kira ${n} hari.`]);
+  }
   function lembah(a){
     const xs = a.titik, W = 320, H = 130, mn = Math.min(0, ...xs), mx = Math.max(...xs, 1), r = (mx - mn) || 1;
     const x = i => 8 + i * (W-16) / Math.max(1, xs.length-1), y = v => 12 + (1 - (v-mn)/r) * (H-28);
     let low = 0; xs.forEach((v,i)=>{ if (v < xs[low]) low = i; });
+    const pilih = a.tanda != null && a.tanda !== low; if (pilih) low = a.tanda;
     const d = xs.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-    return bingkai("Mencari dasar lembah", `<svg class="ad-lembah" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik saldo kas">
+    return bingkai(pilih ? "Perjalanan saldo sepanjang tahun" : "Mencari dasar lembah", `<svg class="ad-lembah" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik saldo kas">
       <line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" class="nol"/><path d="${d}" pathLength="100" class="garis"/>
       <circle r="6" class="bola"><animateMotion dur="3.2s" begin="indefinite" fill="freeze" path="${d.split("L").slice(0, low + 1).join("L")}"/></circle>
       <g class="bendera" transform="translate(${x(low).toFixed(1)} ${y(xs[low]).toFixed(1)})"><circle r="11" class="gelombang"/><circle r="4" class="titik"/><text y="-12" text-anchor="${low > xs.length*.75 ? "end" : low < xs.length*.25 ? "start" : "middle"}">🚩 ${e(a.tanggal)}</text></g></svg>`,
-      ["Kas naik saat klaim cair dan turun saat tagihan dibayar.", `Dasar lembah ada pada ${a.tanggal}.`, `Di situ kas tinggal ${a.teks}. Itulah titik yang harus dijaga.`]);
+      ["Kas naik saat klaim cair dan turun saat tagihan dibayar.", pilih ? `Bendera berhenti pada ${a.tanggal}, tanggal yang Anda pilih.` : `Dasar lembah ada pada ${a.tanggal}.`, pilih ? `Di tanggal itu saldo ${a.teks}.` : `Di situ kas tinggal ${a.teks}. Itulah titik yang harus dijaga.`]);
   }
   /* balapan batang */
   function balap(a){
@@ -75,8 +81,8 @@ window.ADEGAN = (function(){
     const [ik, butir, judul, babak] = BENDA[a.jenis] || BENDA.koin;
     return bingkai(judul, `<div class="ad-benda"><span class="ad-pusat">${ik}</span>${Array.from({length:9},(_,i)=>`<i style="--i:${i};--x:${Math.round(Math.cos(i/9*6.283)*128)}px;--y:${Math.round(Math.sin(i/9*6.283)*52)}px">${butir}</i>`).join("")}<b>${e(a.teks)}</b></div>`, babak);
   }
-  const JENIS = { seratus, bak, tiga, lembah, balap, timbang };
-  function html(a){ if (!a) return ""; try { return (JENIS[a.jenis] || benda)(a); } catch (x){ console.error("adegan", x); return ""; } }
+  const JENIS = { seratus, bak, tiga, lembah, balap, timbang, tahan };
+  function html(a){ if (!a) return ""; if (Array.isArray(a)) return a.map(html).join(""); try { return (JENIS[a.jenis] || benda)(a); } catch (x){ console.error("adegan", x); return ""; } }
 
   /* adegan untuk satu angka Tanya Analis: dipilih dari label dan satuannya */
   function dariTanya(label, nilai, satuan, teks, dasar, deret){

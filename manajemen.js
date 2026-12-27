@@ -4,7 +4,7 @@
 (function(){
   const MJ = { opsi:{}, blok:null, status:null, no:0 };
   window.MJ = MJ;
-  const GAB = ["g_pimpinan","mj_metode","mj_pola","mj_kemandirian","mj_arus","mj_skenario","mj_kalender"];
+  const GAB = ["g_pimpinan","mj_metode","mj_pola","mj_kemandirian","mj_saldo","mj_arus","mj_skenario","mj_kalender"];
   const adalah = p => p === "g_pimpinan" || /^mj_/.test(p || "");
   const bolehUbah = () => !akunTamu();
   const rpS = s => { const v = Math.round(s/100)*100; return (v < 0 ? "-" : "") + rp(Math.abs(v)); };
@@ -48,6 +48,8 @@
       else if (b.t === "pola_saring"){ tutup(); h += polaHtml(b); }
       else if (b.t === "arus_saring"){ tutup(); h += arusSaringHtml(b); }
       else if (b.t === "grafik_tahun") h += grafikTahun(b);
+      else if (b.t === "sk_saring"){ tutup(); h += window.SALDOKAS.saring(b); }
+      else if (b.t === "sk_grafik"){ tutup(); h += window.SALDOKAS.grafik(b); }
       else if (b.t === "koreksi_hutang" && bolehUbah()) h += `<form class="card mjform mjas" id="mjKh">
         <label>Rekening <select name="kode">${b.rek.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select></label>
         <label>Hutang yang Anda ketahui (Rp) <input name="nilai" inputmode="numeric" autocomplete="off" placeholder="1.500.000.000"></label>
@@ -295,6 +297,8 @@
     saringPasang(el, p);
     metodePasang(el, p);
     polaPasang(el, p);
+    const sk = el.querySelector("#skSaring");
+    if (sk){ sk.onsubmit = e => e.preventDefault(); sk.onchange = () => { MJ.opsi.saldo_kas = Object.fromEntries(new FormData(sk)); render(p); }; }
     const kh = el.querySelector("#mjKh");
     if (kh){
       kh.onsubmit = e => { e.preventDefault(); kirimAsumsi({jenis:"hutang_rek", kode:kh.elements.kode.value, nilai:kh.elements.nilai.value}); };
