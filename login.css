@@ -127,9 +127,14 @@
   background:#f3f4fb;border-bottom:1px solid #b9cfe9;z-index:30}
 .hak-t{position:absolute;top:0;left:0;line-height:26px;white-space:nowrap;font:600 13px/26px "Segoe UI",system-ui,Arial,sans-serif;letter-spacing:.2px;
   color:#2a6fd6;text-shadow:0 0 6px rgba(70,140,240,.5);animation:hakGeser 7.8s linear infinite;will-change:left,opacity}
-@keyframes hakGeser{0%{left:0;opacity:0}9%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes hakGeser{0%{left:0;transform:translateX(0);opacity:0}9%{opacity:1}88%{opacity:1}100%{left:100%;transform:translateX(-100%);opacity:0}}
+@keyframes hakLewat{0%{left:100%;transform:translateX(0)}100%{left:0;transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.hak-t{animation:none;left:50%;transform:translateX(-50%);opacity:1}}
 @media(max-width:520px){.hak{height:22px}.hak-t{font-size:12px;line-height:22px}}
+@media(max-width:1000px){.hak-t{animation:hakLewat 14s linear infinite}}
+html.hp .hak-t{animation:hakLewat 14s linear infinite}
+@media(prefers-reduced-motion:reduce){ .hak-t,html.hp .hak-t{animation:none} }
+@media(prefers-reduced-motion:reduce) and (max-width:1000px){.hak,html.hp .hak{height:auto}.hak-t,html.hp .hak-t{position:static;display:block;transform:none;white-space:normal;text-align:center;padding:0 8px;line-height:1.5}}
 .gerbang>.hak{position:absolute;left:0;right:0;top:0;background:rgba(243,244,251,.94);backdrop-filter:blur(4px);z-index:6}
 .gerbang>.hak ~ .spl .spl-badge{top:40px}
 .gerbang>.hak ~ .lgn{padding-top:30px;box-sizing:border-box}

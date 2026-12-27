@@ -53,7 +53,7 @@ const IKON = {
   masuk: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
 };
 
-const HAK_HTML = '<div class="hak" aria-label="Hak cipta"><span class="hak-t">© 2026, Sony Fakih</span></div>';
+const HAK_HTML = '<div class="hak" aria-label="Hak cipta"><span class="hak-t">© 2026, Sony Fakih - Program Perencanaan Pendapatan dan Anggaran RSUD dr. R. Soeprapto Cepu</span></div>';
 const PROFIL = [
   {id:"sony",   user:"sonyfakih", nama:"Sony Fakih",     ket:"Admin (pemilik)",             foto:"img/profil_sony.jpg",                      gender:null},
   {id:"pria",   user:TAMU_USER,   nama:"monevp3a Pria",   ket:"Pejabat (hanya lihat)",    foto:"img/profil_pria.jpg",   gender:"pria"},
