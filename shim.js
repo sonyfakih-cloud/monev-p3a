@@ -139,12 +139,12 @@
     const h = await kerja("panggil", { nama, args, berkas });
     if (nama === "profil_set" && h.r && h.r.ok) ingatProfil(h.r.profil);
     if (h.unduh && S.peran === "admin") simpan(h.unduh.nama, h.unduh.bytes);
-    if (S.peran === "admin" && UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau) await simpanDraf();
+    if (S.peran === "admin" && UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau){ window.dispatchEvent(new Event("monev:data")); await simpanDraf(); }
     return h.r;
   }
 
   const api = {
-    async info(){ return S.peran ? Object.assign(await panggil("info", []), { versi: "2.28.0" }) : { nama: "Monev P3A", versi: "2.28.0 web", masuk: false, potongan: [] }; },
+    async info(){ return S.peran ? Object.assign(await panggil("info", []), { versi: "2.29.0" }) : { nama: "Monev P3A", versi: "2.29.0 web", masuk: false, potongan: [] }; },
     async login_status(){ return S.peran ? { masuk: true, user: S.user } : { masuk: false }; },
     async login_profil(){ return { ok: true, foto: "" }; },
     async login(username, password, gender){
@@ -279,6 +279,7 @@
         const h = await kerja("folder", { berkas });
         await pulihkanProfil();
         if (window.muatUlangData) await window.muatUlangData();
+        window.dispatchEvent(new Event("monev:data"));
         await simpanDraf();
         if (h.dipertahankan.length) alert("BKU " + h.dipertahankan.join(" dan ") + " yang ada di halaman lebih baru daripada folder desktop, jadi TIDAK diganti.");
         const n = p => berkas.filter(b => b.rel.startsWith(p)).length;

@@ -1,0 +1,111 @@
+/* Kotak pencarian menyeluruh (v2.29.0) */
+.cr{position:relative;flex:1 1 240px;max-width:540px;min-width:200px;margin-right:auto}
+html:not(.hp) header.top .crumb{flex:0 1 auto;min-width:min(190px,14vw)}
+.cr-hp,.cr-tutup{display:none}
+.cr-kotak{position:relative}
+.cr-medan{display:flex;align-items:center;gap:9px;height:40px;padding:0 8px 0 13px;border-radius:13px;cursor:text;border:2px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(110deg,#2563eb,#22c1ee,#a78bfa,#f59e0b,#2563eb) border-box;background-size:100% 100%,300% 100%;
+  box-shadow:0 4px 16px -8px rgba(37,99,235,.55);animation:crAlir 9s linear infinite;transition:box-shadow .2s,transform .2s}
+.cr-medan:hover{box-shadow:0 8px 22px -8px rgba(37,99,235,.7);transform:translateY(-1px)}
+.cr.buka .cr-medan{box-shadow:0 0 0 4px rgba(37,99,235,.16),0 10px 26px -10px rgba(37,99,235,.7)}
+.cr-lup{display:grid;place-items:center;color:#2563eb;flex:none}
+.cr.kenal .cr-lup{animation:crLup 1.4s ease-in-out 4}
+.cr.kenal .cr-medan{animation:crAlir 9s linear infinite,crDenyut 1.4s ease-out 4}
+#crQ{flex:1;min-width:0;border:0;outline:0;background:transparent;font:600 13.5px "Segoe UI",system-ui,sans-serif;color:#10243c;padding:0;text-overflow:ellipsis}
+#crQ::placeholder{color:#64748b;font-weight:500}
+.cr kbd{font:700 10.5px "Segoe UI",system-ui,sans-serif;color:#475569;background:#f1f5f9;border:1px solid #d7dee8;border-bottom-width:2px;border-radius:6px;padding:2px 6px;white-space:nowrap;flex:none}
+.cr-hapus{border:0;background:#eef2f7;color:#475569;border-radius:50%;width:22px;height:22px;cursor:pointer;flex:none;font-size:11px}
+.cr-tirai{position:fixed;inset:0;z-index:14;background:rgba(9,24,46,.38);backdrop-filter:blur(2px);animation:crMuncul .2s ease both}
+.cr-tirai[hidden]{display:none}
+body.cr-buka header.top{z-index:90}
+body.cr-buka .cr-tirai{z-index:89}
+.cr-panel{position:absolute;top:calc(100% + 9px);left:0;width:min(760px,calc(100vw - 420px));min-width:100%;max-height:min(74vh,680px);display:flex;flex-direction:column;overflow:hidden;
+  background:#fff;border:1px solid #dbe6f3;border-radius:18px;box-shadow:0 26px 70px -18px rgba(9,30,66,.5);animation:crTurun .24s cubic-bezier(.2,.8,.2,1) both;text-align:left;white-space:normal}
+.cr-panel[hidden]{display:none}
+.cr-status{position:relative;display:flex;justify-content:space-between;gap:10px;padding:7px 16px 9px;font-size:11.5px;color:#1e4976;background:#eef6ff}
+.cr-status[hidden]{display:none}
+.cr-status i{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#2563eb,#22c1ee,#a78bfa);transition:width .4s}
+.cr-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 8px;flex:none;scrollbar-width:thin}
+.cr-chips:empty{display:none}
+.cr-chips button{flex:none;border:1px solid #dbe4ef;background:#fff;color:#33475f;border-radius:999px;padding:6px 11px;font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer;transition:.15s}
+.cr-chips button b{margin-left:3px;font-size:10.5px;background:#eef2f7;border-radius:999px;padding:1px 6px}
+.cr-chips button:hover{border-color:#2563eb}
+.cr-chips button.on{background:linear-gradient(110deg,#0f4c81,#2563eb);border-color:transparent;color:#fff}
+.cr-chips button.on b{background:rgba(255,255,255,.22)}
+.cr-daftar{overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 10px;min-height:0;flex:1}
+.cr-daftar h5{position:sticky;top:-2px;z-index:1;display:flex;justify-content:space-between;align-items:center;margin:8px 0 3px;padding:6px 8px;background:rgba(255,255,255,.96);
+  font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g,#64748b)}
+.cr-daftar h5 small{color:#94a3b8;letter-spacing:0}
+.cr-it{display:flex;gap:11px;align-items:flex-start;padding:8px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent;animation:crItem .28s ease var(--t) both}
+.cr-daftar.diam .cr-it{animation:none}
+.cr-it.on{background:linear-gradient(90deg,color-mix(in srgb,var(--g) 11%,#fff),#fff 85%);border-color:color-mix(in srgb,var(--g) 32%,#fff);box-shadow:inset 3px 0 0 var(--g)}
+.cr-ik{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--g) 13%,#fff);transition:transform .18s}
+.cr-it.on .cr-ik{transform:scale(1.12) rotate(-5deg)}
+.cr-teks{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cr-teks b{font-size:13.5px;font-weight:600;color:#10243c;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cr-teks small{font-size:11.5px;color:#64748b;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cr-teks em{font-style:normal;font-size:11.5px;color:#475569;line-height:1.45;border-left:2px solid color-mix(in srgb,var(--g) 45%,#fff);padding-left:7px;margin-top:2px;overflow-wrap:anywhere}
+.cr mark{background:linear-gradient(transparent 8%,#ffe27a 8%,#ffd84d 92%,transparent 92%);color:inherit;border-radius:3px;padding:0 1px}
+.cr-kanan{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.cr-ws{font-style:normal;font-size:10px;font-weight:700;border-radius:999px;padding:2px 8px;background:#e8f0fe;color:#1d4ed8}
+.cr-ws.pendapatan{background:#e4f7ee;color:#0b7a4b}
+.cr-ws.gabungan{background:#f0eafd;color:#6d28d9}
+.cr-lagi{border:1px solid #cfdcec;background:#fff;color:#0f4c81;border-radius:8px;padding:4px 8px;font:600 11px "Segoe UI",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.cr-lagi:hover{background:#0f4c81;color:#fff}
+.cr-semua{margin:2px 0 4px 45px;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:700;color:#2563eb;cursor:pointer}
+.cr-semua.on{background:#eef4ff}
+.cr-sisa{padding:6px 10px;font-size:11.5px;color:#64748b}
+.cr-awal{padding:10px 8px 8px}
+.cr-awal h5{position:static;--g:#64748b;justify-content:flex-start;padding-left:2px}
+.cr-halo{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:linear-gradient(115deg,#eef6ff,#f4efff)}
+.cr-halo span{font-size:28px;animation:crApung 3s ease-in-out infinite}
+.cr-halo b{display:block;color:#10243c;font-size:15px}
+.cr-halo small{color:#475569;font-size:12px;line-height:1.5}
+.cr-saranbaris{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.cr-saran{border:1px solid #dbe4ef;background:#fff;color:#173250;border-radius:999px;padding:7px 13px;font:600 12.5px "Segoe UI",system-ui,sans-serif;cursor:pointer;transition:.15s}
+.cr-saran:hover,.cr-saran.on{background:#0f4c81;border-color:#0f4c81;color:#fff;transform:translateY(-1px)}
+.cr-kosong{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 16px}
+.cr-kosong>span{font-size:38px;animation:crApung 3s ease-in-out infinite}
+.cr-kosong b{color:#10243c}
+.cr-kosong small{color:#64748b;font-size:12px}
+.cr-kosong .cr-saranbaris{justify-content:center}
+.cr-kosong em{font-style:normal;font-size:12px;color:#475569}
+.cr-kaki{display:flex;gap:16px;padding:7px 16px;border-top:1px solid #edf1f7;font-size:11px;color:#64748b;flex:none}
+.cr-kaki kbd{margin-right:3px}
+.cr-kilat{animation:crKilat 1.3s ease-in-out 4!important;outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+tr.cr-kilat td{background:#fff4c2!important}
+mark.cr-m{background:#ffd84d;color:#10243c;border-radius:3px;padding:0 1px}
+
+@keyframes crAlir{to{background-position:0 0,-300% 0}}
+@keyframes crDenyut{0%{box-shadow:0 0 0 0 rgba(37,99,235,.55)}100%{box-shadow:0 0 0 14px rgba(37,99,235,0)}}
+@keyframes crLup{0%,100%{transform:none}30%{transform:rotate(-18deg) scale(1.18)}60%{transform:rotate(12deg)}}
+@keyframes crTurun{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+@keyframes crMuncul{from{opacity:0}}
+@keyframes crItem{from{opacity:0;transform:translateY(7px)}}
+@keyframes crApung{50%{transform:translateY(-5px)}}
+@keyframes crKilat{50%{outline-color:rgba(245,158,11,.15);box-shadow:0 0 0 7px rgba(245,158,11,.22)}}
+
+@media(max-width:1500px){html:not(.hp) header.top .versiSaklar span,html:not(.hp) header.top .btnTema span{display:none}}
+@media(max-width:1350px){html:not(.hp) .cr kbd{display:none}html:not(.hp) header.top .profil b{display:none}html:not(.hp) header.top .unit small{display:none}html:not(.hp) header.top #clkDate,html:not(.hp) header.top #clkTz{display:none}}
+@media(max-width:1120px){html:not(.hp) header.top .clock{display:none}html:not(.hp) .cr{min-width:130px}html:not(.hp) header.top .crumb b,html:not(.hp) header.top .crumb .sep{display:none}html:not(.hp) header.top .crumb{min-width:0}}
+
+/* versi HP: hanya ikon; diketuk membuka layar pencarian penuh */
+html.hp .cr{flex:0 0 auto;min-width:0;max-width:none}
+html.hp .cr-hp{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;font-size:17px;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(110deg,#2563eb,#22c1ee,#a78bfa,#f59e0b,#2563eb) border-box;background-size:100% 100%,300% 100%;animation:crAlir 9s linear infinite;box-shadow:0 4px 14px -6px rgba(37,99,235,.7)}
+html.hp .cr.kenal .cr-hp{animation:crAlir 9s linear infinite,crDenyut 1.4s ease-out 4}
+html.hp .cr-kotak{display:none}
+html.hp .cr.buka .cr-kotak{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:8px;position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;
+  z-index:95;background:#fff;padding:10px 10px 0;box-sizing:border-box;animation:crTurun .2s ease both}
+html.hp .cr.buka .cr-medan{height:46px;transform:none}
+html.hp #crQ{font-size:16px}
+html.hp .cr kbd,html.hp .cr-kaki{display:none}
+html.hp .cr-tutup{display:block;border:0;background:transparent;color:#2563eb;font:700 14px "Segoe UI",system-ui,sans-serif;cursor:pointer;padding:0 4px}
+html.hp .cr-panel{position:static;min-width:0;grid-column:1/-1;width:auto;max-height:none;height:100%;border:0;border-radius:0;box-shadow:none;margin:0 -10px;animation:none}
+html.hp .cr-daftar{padding-bottom:40px}
+html.hp .cr-it{padding:9px 8px;gap:9px}
+html.hp .cr-ik{flex-basis:30px;height:30px;font-size:15px}
+html.hp .cr-semua{margin-left:8px;padding:10px}
+html.hp .cr-chips button{padding:8px 12px}
+
+@media(prefers-reduced-motion:reduce){.cr *,.cr,.cr-tirai,.cr-kilat{animation:none!important;transition:none!important}}

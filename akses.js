@@ -44,7 +44,8 @@
     return bolehRuang(ws) && bolehMenu(ws, h);
   };
   const bolehKotak = k => { const a = aturan(); return !a || !a.kotak[k]; };
-  window.AKSES = { bolehRuang:ws=>!profil || bolehRuang(ws), bolehMenu, bolehKotak, bolehTuju, detik:()=>data.detik };
+  window.AKSES = { bolehJudul:(ws, p, tab, j)=>{ const t = polos(j); return !profil || !t || !aturan().kotak[`${ws}:${p}${p === "tahunlalu" ? "/" + tab : ""}|${t}`]; },
+    bolehRuang:ws=>!profil || bolehRuang(ws), bolehMenu, bolehKotak, bolehTuju, detik:()=>data.detik };
 
   /* ---------- kotak (kartu) di dalam halaman ---------- */
   const BULAN = /\b(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|sep|okt|nov|des)\b/g;

@@ -202,6 +202,7 @@
   }
   /* ---- laci penjelasan satu angka (Pola Arus Kas) */
   let noRinci = 0;
+  window.mjRinci = o => laciRinci(o);      // v2.29.0: dibuka dari kotak pencarian
   async function laciRinci(o){
     const no = ++noRinci;
     openDrawer(`<div class="t1">Menghitung…</div>`, `<div class="mt"><div class="rcmuat"><i></i><i></i><i></i></div></div>`);
