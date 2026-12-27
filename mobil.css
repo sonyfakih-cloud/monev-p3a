@@ -113,15 +113,21 @@ html.hp .lprof>b{flex:1}
 .pv-pilihan b{font-size:15px}
 .pv-pilihan small{color:#66758a;font-size:11.5px}
 .pv-pilihan em{font-style:normal;font-size:11px;font-weight:700;background:#e3f4ea;color:#146c3c;border-radius:999px;padding:2px 8px}
-.versiSaklar{display:flex;gap:4px;margin:8px 12px 0;padding:3px;border-radius:10px;background:#0a2540;flex-shrink:0}
-.versiSaklar button{flex:1;font:600 12px/1.2 inherit;font-family:inherit;border:0;border-radius:8px;padding:8px 4px;background:transparent;color:#cfe0f0;cursor:pointer;white-space:nowrap}
+.versiSaklar{display:flex;gap:2px;padding:3px;border-radius:9px;background:#f5f8fc;border:1px solid #dbe7f4;flex-shrink:0}
+.versiSaklar button{border:0;border-radius:7px;padding:6px 9px;background:transparent;color:#4a5f78;font:600 12px/1.2 "Segoe UI",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .versiSaklar button.on{background:#2a7bc0;color:#fff}
-.versiSaklar+.side-foot{margin-top:0}
-.side nav+.versiSaklar{margin-top:auto}
-body.ciut .versiSaklar{flex-direction:column;margin:8px 6px 0}
-body.ciut .versiSaklar span{display:none}
-html.hp body.ciut .versiSaklar{flex-direction:row;margin:8px 12px 0}
-html.hp body.ciut .versiSaklar span{display:inline}
+@media (max-width:1450px){html:not(.hp) .versiSaklar span{display:none}}
+/* baris atas tidak boleh melebar keluar layar: nama unit menyusut lebih dulu (dipotong titik-titik), judul halaman tetap terbaca.
+   Catatan: di index.html kotak .unitper juga memuat lonceng, tema, dan profil. */
+html:not(.hp) .crumb{flex:1 0 auto;max-width:260px}
+html:not(.hp) .unitper{min-width:0;flex:0 1 auto}
+html:not(.hp) .unit{min-width:64px;flex:0 1 auto}
+html:not(.hp) .per,html:not(.hp) .unitper .pick{flex-shrink:0}
+@media (max-width:1450px){
+  html:not(.hp) .top{gap:8px;padding-left:12px;padding-right:12px}
+  html:not(.hp) .btnTema span{display:none}
+  html:not(.hp) .profil{max-width:150px;min-width:0}
+}
 .gerbang .btnVersi{position:fixed;left:12px;bottom:12px;z-index:5;border:1px solid #c7d4e2;background:#fff;color:#0f4c81;border-radius:999px;padding:9px 12px;font:600 12px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.2)}
 
 /* lipatan filter dan unduh (hanya versi HP) */

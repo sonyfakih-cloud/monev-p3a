@@ -4,7 +4,7 @@
 (function(){
   const PROFIL = { pria:"monevp3a Pria", wanita:"monevp3a Wanita" };
   const RUANG = { belanja:"Belanja", pendapatan:"Pendapatan", gabungan:"Gabungan" };
-  const UMUM = [["@jalan","Peringatan berjalan (Beranda)"],["@info","Baris tanggal data di atas halaman"],["@status","Tombol kecil: umur data, jumlah peringatan, Catatan"],["@filter","Bilah filter bulan & rekening"],["@bel","Lonceng notifikasi"]];
+  const UMUM = [["@jalan","Peringatan berjalan (semua menu)"],["@info","Baris tanggal data di atas halaman"],["@status","Tombol kecil: umur data, jumlah peringatan, Catatan"],["@filter","Bilah filter bulan & rekening"],["@bel","Lonceng notifikasi"]];
   const kosong = () => ({ pria:{ menu:[], kotak:{} }, wanita:{ menu:[], kotak:{} } });
   const rapi = d => { const o = kosong(); for (const g in PROFIL){ const x = d && d[g]; if (x){ o[g].menu = [...(x.menu||[])]; o[g].kotak = Object.assign({}, x.kotak||{}); } } return o; };
   let admin = false, profil = null;      // profil: "pria"|"wanita" bila aturan sedang berlaku di layar ini

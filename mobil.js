@@ -43,7 +43,7 @@
       const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.title = nama; b.innerHTML = `${ikon}<span> ${v === "hp" ? "HP" : "Desktop"}</span>`;
       b.onclick = () => pilih(v); saklar.add(b); bar.appendChild(b);
     }
-    document.getElementById("sideFoot").before(bar);
+    document.querySelector("header.top .clock").after(bar);     // sekelompok dengan hari/tanggal/jam dan profil
     const diLogin = () => document.querySelectorAll(".gerbang").forEach(g => {
       if (g.querySelector(".btnVersi")) return;
       const b = document.createElement("button"); b.type = "button"; b.className = "btnVersi"; b.textContent = "📱 / 🖥️ Tampilan";

@@ -1,9 +1,9 @@
-/* Monev P3A web v2.17.0 — Peringatan Berjalan di Beranda (di atas banner biru).
+/* Monev P3A web v2.17.0 — Peringatan Berjalan di semua menu (di atas banner biru).
    Isinya: peringatan otomatis + pertanyaan Tanya Analis yang bertanda perlu perhatian; berganti sendiri tiap 1 menit. */
 "use strict";
 (function(){
   const DETIK = 60;
-  const J = { daftar:[], i:0, kunci:"", jeda:false, jawab:{}, muat:0, siap:false };
+  const J = { daftar:[], i:0, versi:{}, dimuat:false, muatKe:0, jeda:false, jawab:{}, muat:0 };
   const RUPA = {
     segera:["#d92d20","#ff7a59","🚨","Segera"], pantau:["#c77700","#ffc53d","⚠️","Pantau"],
     prediksi:["#4f46e5","#22c1ee","🔮","Prediksi"], diagnostik:["#7c3aed","#e879f9","🔎","Diagnostik"],
@@ -73,14 +73,14 @@
   function ganti(n){ if (!J.daftar.length) return; J.i = (J.i + n + J.daftar.length) % J.daftar.length; tulis(n); }
 
   async function muatDaftar(){
-    const kunci = J.kunci;
+    const ke = J.muatKe;
     const st = await api("mj_status");
     const per = (st && st.ok ? st.peringatan : []).filter(p=>p.ws === "rapat" || boleh(p.ws)).map(p=>({ jenis:p.tingkat === "segera" ? "segera" : "pantau", judul:p.teks, ringkas:"", meta:`${WSN[p.ws]||p.ws} · peringatan otomatis`, tuju:p.tuju }));
-    if (kunci !== J.kunci) return;
-    pasang(per);
+    if (ke !== J.muatKe) return;
+    if (!J.daftar.length) pasang(per);     // pemuatan pertama: peringatan otomatis tampil dulu
     await new Promise(r=>setTimeout(r, 1500));     // biarkan layar selesai digambar sebelum mesin menyusun pertanyaan
     const r = await api("peringatan_berjalan");
-    if (kunci !== J.kunci) return;
+    if (ke !== J.muatKe) return;
     const tn = (r && r.ok ? r.daftar : []).filter(q=>boleh(q.ws)).map(q=>({ id:q.id, jenis:q.tema, judul:q.tanya, meta:`${q.nama_tema} · ${q.nama} · pertanyaan no. ${q.no}` }));
     // peringatan "segera" dulu, lalu bergantian supaya tidak monoton
     const gawat = per.filter(x=>x.jenis === "segera"), lain = per.filter(x=>x.jenis !== "segera"), urut = [...gawat];
@@ -96,17 +96,20 @@
     if (daftar.length && (i < 0 || !kotak().querySelector(".jl-isi").innerHTML)) tulis(1);
     else if (daftar.length){ const l = kotak().querySelector(".jl-lencana"); if (l) l.innerHTML = `<i></i>Perhatian ${J.i+1} dari ${daftar.length}`; }
   }
+  /* tampil di semua menu dan submenu, di ketiga ruang kerja */
   function tampil(){
-    const el = kotak();
-    el.hidden = !(S.model && !S.gab && S.page === "beranda" && J.daftar.length) || !!(window.AKSES && !AKSES.bolehKotak("@jalan"));
+    kotak().hidden = !J.daftar.length || !!(window.AKSES && !AKSES.bolehKotak("@jalan"));
   }
+  /* daftar gabungan semua ruang: disusun sekali, diulang hanya bila data suatu ruang berubah (bukan saat pindah ruang) */
   function segar(){
-    if (!S.model){ J.kunci = ""; J.daftar = []; tampil(); return; }
-    const m = S.model.meta, k = [S.ws, m.dibaca, m.total_realisasi, m.total_pagu].join("|");
-    if (k !== J.kunci){ J.kunci = k; J.jawab = {}; muatDaftar(); } else tampil();
+    if (S.gab){ tampil(); return; }
+    const m = S.model ? S.model.meta : null;
+    if (!m && !J.dimuat) return;
+    const k = m ? [m.dibaca, m.total_realisasi, m.total_pagu].join("|") : "", lama = J.versi[S.ws];
+    J.versi[S.ws] = k;
+    if (!J.dimuat || (lama !== undefined && lama !== k)){ J.dimuat = true; J.jawab = {}; J.muatKe++; muatDaftar(); } else tampil();
   }
   window.jalanSegar = segar;
-  window.jalanUlang = ()=>{ J.kunci = ""; J.daftar = []; J.i = 0; J.jeda = false; const el = document.getElementById("jalan"); if (el) el.remove(); };
   const _go = window.go;
   window.go = function(p){ const r = _go.apply(this, arguments); tampil(); return r; };
   const _r = window.renderAll;
