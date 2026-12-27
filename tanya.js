@@ -33,6 +33,7 @@ async function renderTanya(){
   if (!r || !r.ok){ TN.R = null; el.innerHTML = `<div class="card tn-kosong"><h3>Tanya Analis belum bisa dibuka</h3><p>${esc(r && r.error || "Tidak ada jawaban dari aplikasi.")}</p><p class="muted">Muat data lewat menu Impor BKU, lalu buka menu ini lagi.</p></div>`; return; }
   const baru = !TN.R;
   TN.R = r;
+  if (TN.gab !== !!S.gab){ TN.gab = !!S.gab; TN.ws = S.gab ? "gabungan" : ""; TN.tema = null; TN.rek = ""; TN.id = null; }   // v2.28.0: di ruang Gabungan tampil pertanyaan gabungan dulu
   if (baru || (TN.id && !r.daftar.some(q=>q.id===TN.id))) TN.id = null;
   tnKerangka();
 }

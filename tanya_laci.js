@@ -242,9 +242,10 @@ const TL_TETAP = {
 function tlIsi(o){
   const j = TL_A.j, di = `<p class="tl-kutip">“${tlKutip(o)}”</p><small>Tertulis di bagian <b>${esc(o.bagian)}</b> pada pertanyaan “${esc(j.tanya)}”.</small>`;
   const hero = (lencana, besar, ket)=>`<div class="rchero"><span class="tl-lencana">${esc(lencana)}</span><div class="rcangka" id="tlAngka">${esc(besar)}</div><div>${esc(ket)}</div></div>`;
-  if (o.tgl) return hero("Tanggal", o.teks, "Penanda waktu, bukan jumlah uang") + tlAnalogiKotak("📸", "Tanggal seperti cap waktu pada foto. Angka di jawaban memotret keadaan sampai tanggal potong data; yang terjadi sesudahnya belum ikut terlihat.")
+  const ad = jenis => window.ADEGAN ? ADEGAN.html({ jenis, teks:o.teks }) : "";
+  if (o.tgl) return hero("Tanggal", o.teks, "Penanda waktu, bukan jumlah uang") + ad("kalender") + tlAnalogiKotak("📸", "Tanggal seperti cap waktu pada foto. Angka di jawaban memotret keadaan sampai tanggal potong data; yang terjadi sesudahnya belum ikut terlihat.")
     + `<div class="tl-garis"><span>1 Januari</span><div><i style="--p:${tlPosisi(o.teks)}%"></i></div><span>31 Desember</span></div>` + tlAn("📍","Di kalimat mana", di) + tlAn("⚠️","Yang perlu diingat", tlDaftar(j.batas.concat("Sumber: "+j.sumber)), .15);
-  if (o.tahun) return hero("Tahun anggaran", o.teks, "Penanda tahun, bukan jumlah uang") + tlAnalogiKotak("📚", "Tahun seperti nomor jilid buku kas. Angka dari jilid berbeda boleh dibandingkan, asalkan rentang tanggalnya sepadan.")
+  if (o.tahun) return hero("Tahun anggaran", o.teks, "Penanda tahun, bukan jumlah uang") + ad("kalender") + tlAnalogiKotak("📚", "Tahun seperti nomor jilid buku kas. Angka dari jilid berbeda boleh dibandingkan, asalkan rentang tanggalnya sepadan.")
     + tlAn("📍","Di kalimat mana", di) + tlAn("🗂️","Sumber data jawaban ini", `<p>${esc(j.sumber)}</p>`, .15);
   if (o.tetap){
     const [a,b,ik,an,p] = TL_TETAP[o.tetap], lk = o.langkah;
@@ -259,7 +260,7 @@ function tlIsi(o){
     const dekat = TL_A.kand.filter(x=>(x.j==="langkah"||x.j==="masuk"||x.j==="data") && tlSejalan(x.label, o.kalimat)).slice(0,8);
     return hero("Angka dalam kalimat", o.teks, u === "pct" ? "Persentase yang disebut dalam analisis" : u === "rp" ? "Nilai rupiah yang disebut dalam analisis" : "Jumlah yang disebut dalam analisis")
       + tlAn("💡","Intinya", `<p>Angka <b>${esc(o.teks)}</b> menerangkan kalimat di bawah ini.</p>${di}`)
-      + tlAnalogiKotak(ik, an) + (u === "pct" && p.v <= 100 ? tlVisual(null, p.v, "pct") : "")
+      + tlAnalogiKotak(ik, an) + (window.ADEGAN ? ADEGAN.dariTanya(o.kalimat, p ? p.v : 0, u, o.teks) : "")
       + tlAn("🧭","Batas penjelasan ini", "<p>Aplikasi memakai angka ini untuk menyusun kalimat, tetapi tidak menyimpan rincian langkah hitungnya pada jawaban ini. Karena itu rumusnya tidak ditampilkan, daripada ditebak.</p>", .1)
       + (dekat.length ? tlAn("🔗","Angka terkait yang punya rincian", dekat.map(x=>`<div class="tl-baris"><span>${esc(x.label)}</span>${tlTombol(x)}</div>`).join(""), .2) : "")
       + tlAn("⚠️","Yang perlu diingat", tlDaftar(j.batas.concat("Sumber: "+j.sumber)), .3);
@@ -289,13 +290,18 @@ function tlIsi(o){
   const tanda = v < 0 ? "Tanda minus berarti arahnya berkurang atau lebih kecil daripada pembandingnya." : "";
   return hero(k.label, o.teks, u === "pct" ? "Persentase" : u === "rp" ? "Nilai rupiah" : u === "hari" ? "Lama waktu" : "Jumlah atau hitungan")
     + `<div class="rcan tl-inti"><h4>💡 Intinya</h4><p><b>${esc(k.label)}</b> bernilai <b>${esc(penuh)}</b>.${singkat ? ` Di kalimat ditulis ringkas menjadi <b>${esc(o.teks)}</b> (pembulatan).` : ""} ${esc(tanda)}</p></div>`
-    + tlAnalogiKotak(ik, an) + tlVisual(k, v, u)
+    + tlAnalogiKotak(ik, an) + tlAdegan(o, k, v, u) + tlVisual(k, v, u)
     + tlAn("🧮","Dari mana angkanya", asal, .05) + alur + rantai
     + (d ? tlBatang(d[0], d[1]) : "")
     + tlAn("📍","Di kalimat mana", di, .35)
     + (kembar.length ? tlAn("👯","Nilai yang sama juga muncul sebagai", tlDaftar(kembar.map(x=>x.label)) + "<small>Bila label utama di atas terasa tidak pas dengan kalimatnya, periksa daftar ini. Penautannya berdasarkan kesamaan nilai.</small>", .4) : "")
     + tlAn("⚠️","Yang perlu diwaspadai", tlDaftar(tlWaspada(k.label)), .45)
     + `<div class="tl-ingat"><span>🧠</span><div><b>Cara mengingatnya</b><p>${ik} <b>${esc(tnPendekU(v,u))}</b> = ${esc(k.label)}.</p></div></div>`;
+}
+function tlAdegan(o, k, v, u){
+  if (!window.ADEGAN) return "";
+  const d = tlDeret(k), deret = d && d[1].length <= 6 && d[1].every(b=>b.u === d[1][0].u) ? d[1].map(b=>[b.l, b.v, tnNilai(b.v, b.u)]) : null;
+  return ADEGAN.dariTanya(k.label, v, u, o.teks, tlDasar(k), deret);
 }
 function tnPendekU(v,u){ return u === "rp" ? "Rp " + tnPendek(v) : tnNilai(v,u); }
 function tlPosisi(t){
