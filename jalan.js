@@ -1,8 +1,8 @@
 /* Monev P3A web v2.17.0 — Peringatan Berjalan di semua menu (di atas banner biru).
-   Isinya: peringatan otomatis + pertanyaan Tanya Analis yang bertanda perlu perhatian; berganti sendiri tiap 1 menit. */
+   Isinya: peringatan otomatis + pertanyaan Tanya Analis yang bertanda perlu perhatian; berganti sendiri tiap 30 detik. */
 "use strict";
 (function(){
-  const DETIK = 60;
+  const DETIK = 30;
   const J = { daftar:[], i:0, versi:{}, dimuat:false, muatKe:0, jeda:false, jawab:{}, muat:0 };
   const RUPA = {
     segera:["#d92d20","#ff7a59","🚨","Segera"], pantau:["#c77700","#ffc53d","⚠️","Pantau"],
@@ -21,7 +21,7 @@
       el.innerHTML = `<button type="button" class="jl-lipat" data-a="lipat" aria-expanded="false" aria-label="Buka rincian peringatan">▾</button><div class="jl-ikon" aria-hidden="true"><i class="jl-ring"></i><i class="jl-ring"></i><span></span></div>
         <div class="jl-badan"><div class="jl-isi"></div>
         <div class="jl-garis"><i></i></div>
-        <div class="jl-kaki"><small>Berganti otomatis setiap 1 menit: peringatan dan hasil analisis yang perlu perhatian.</small>
+        <div class="jl-kaki"><small>Berganti otomatis setiap ${DETIK} detik: peringatan dan hasil analisis yang perlu perhatian.</small>
           <span class="jl-tombol"><button type="button" data-a="sebelum">‹ Sebelumnya</button><button type="button" data-a="jeda" aria-pressed="false">Jeda</button><button type="button" data-a="lanjut">Berikutnya ›</button><button type="button" data-a="buka" class="utama">Buka di Tanya Analis</button></span></div></div>`;
       document.querySelector("#content > .banner").before(el);
       el.addEventListener("click", e=>{
