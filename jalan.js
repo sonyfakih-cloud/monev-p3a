@@ -1,0 +1,116 @@
+/* Monev P3A web v2.17.0 — Peringatan Berjalan di Beranda (di atas banner biru).
+   Isinya: peringatan otomatis + pertanyaan Tanya Analis yang bertanda perlu perhatian; berganti sendiri tiap 1 menit. */
+"use strict";
+(function(){
+  const DETIK = 60;
+  const J = { daftar:[], i:0, kunci:"", jeda:false, jawab:{}, muat:0, siap:false };
+  const RUPA = {
+    segera:["#d92d20","#ff7a59","🚨","Segera"], pantau:["#c77700","#ffc53d","⚠️","Pantau"],
+    prediksi:["#4f46e5","#22c1ee","🔮","Prediksi"], diagnostik:["#7c3aed","#e879f9","🔎","Diagnostik"],
+    hutang:["#0e7490","#34d399","💊","Hutang"], kendali:["#0f7b53","#a3d65c","🛡️","Kendali"], lain:["#0f4c81","#3fa9f5","💡","Analisis"] };
+  const WSN = { belanja:"Belanja", pendapatan:"Pendapatan", gabungan:"Gabungan", rapat:"Rapat" };
+  const boleh = ws => !window.AKSES || AKSES.bolehRuang(ws);
+
+  /* angka penting disorot supaya pokok pesannya terbaca sekilas */
+  const sorot = s => esc(s).replace(/(Rp\s?[\d.,]+(?:\s?(?:miliar|juta|ribu|triliun|M|jt|rb))?|[\d.,]+\s?%|[\d.,]+ kali)/g, "<mark>$1</mark>");
+
+  function kotak(){
+    let el = document.getElementById("jalan");
+    if (!el){
+      el = document.createElement("section"); el.id = "jalan"; el.hidden = true; el.setAttribute("aria-label", "Peringatan berjalan");
+      el.innerHTML = `<div class="jl-ikon" aria-hidden="true"><i class="jl-ring"></i><i class="jl-ring"></i><span></span></div>
+        <div class="jl-badan"><div class="jl-isi"></div>
+        <div class="jl-garis"><i></i></div>
+        <div class="jl-kaki"><small>Berganti otomatis setiap 1 menit: peringatan dan hasil analisis yang perlu perhatian.</small>
+          <span class="jl-tombol"><button type="button" data-a="sebelum">‹ Sebelumnya</button><button type="button" data-a="jeda" aria-pressed="false">Jeda</button><button type="button" data-a="lanjut">Berikutnya ›</button><button type="button" data-a="buka" class="utama">Buka di Tanya Analis</button></span></div></div>`;
+      document.querySelector("#content > .banner").before(el);
+      el.addEventListener("click", e=>{
+        const b = e.target.closest("button[data-a]"); if (!b) return;
+        const a = b.dataset.a;
+        if (a === "sebelum") ganti(-1);
+        else if (a === "lanjut") ganti(1);
+        else if (a === "jeda"){ J.jeda = !J.jeda; el.classList.toggle("jeda", J.jeda); b.textContent = J.jeda ? "Lanjutkan" : "Jeda"; b.setAttribute("aria-pressed", String(J.jeda)); }
+        else buka();
+      });
+      el.querySelector(".jl-garis i").addEventListener("animationend", ()=>ganti(1));
+      let x0 = null;   // geser jari di HP
+      el.addEventListener("touchstart", e=>{ x0 = e.touches[0].clientX; }, {passive:true});
+      el.addEventListener("touchend", e=>{ if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 60) ganti(d < 0 ? 1 : -1); }, {passive:true});
+    }
+    return el;
+  }
+  function buka(){
+    const x = J.daftar[J.i]; if (!x) return;
+    if (x.id){
+      go("tanya");
+      const urut = J.daftar.filter(y=>y.id).map(y=>y.id);
+      let n = 0;      // daftar Tanya Analis disusun dulu, baru jawabannya dibuka
+      const coba = ()=>{ if (S.page !== "tanya") return; if (TN.R && document.getElementById("tnJawab")){ TN.urut = urut; tnBuka(x.id); } else if (n++ < 100) setTimeout(coba, 100); };
+      setTimeout(coba, 50);
+    } else if (window.mjTuju) mjTuju(x.tuju);
+  }
+  async function tulis(arah){
+    const el = kotak(), x = J.daftar[J.i], no = ++J.muat; if (!x) return;
+    let ringkas = x.ringkas;
+    if (x.id){
+      if (J.jawab[x.id] === undefined){ const r = await api("tanya_jawab", x.id); J.jawab[x.id] = r && r.ok ? r.jawab.ringkasan : ""; }
+      if (no !== J.muat) return;
+      ringkas = J.jawab[x.id];
+    }
+    const [w1, w2, ikon, nama] = RUPA[x.jenis] || RUPA.lain;
+    el.style.setProperty("--w1", w1); el.style.setProperty("--w2", w2);
+    el.dataset.jenis = x.jenis;
+    el.querySelector(".jl-ikon span").textContent = ikon;
+    const isi = el.querySelector(".jl-isi");
+    isi.innerHTML = `<div class="jl-atas"><span class="jl-lencana"><i></i>Perhatian ${J.i+1} dari ${J.daftar.length}</span><span class="jl-jenis">${nama}</span><span class="jl-meta">${esc(x.meta)}</span></div>
+      <h3 class="jl-judul">${sorot(x.judul)}</h3>${ringkas ? `<p class="jl-ringkas">${sorot(ringkas)}</p>` : ""}`;
+    isi.classList.remove("masuk-kanan","masuk-kiri"); void isi.offsetWidth; isi.classList.add(arah < 0 ? "masuk-kiri" : "masuk-kanan");
+    const b = el.querySelector('[data-a="buka"]');
+    b.textContent = x.id ? "Buka di Tanya Analis" : "Buka halamannya";
+    b.hidden = !!window.AKSES && !AKSES.bolehTuju(x.id ? "tanya" : x.tuju);
+    const g = el.querySelector(".jl-garis i"); g.style.animation = "none"; void g.offsetWidth; g.style.animation = `jlJalan ${DETIK}s linear forwards`;
+  }
+  function ganti(n){ if (!J.daftar.length) return; J.i = (J.i + n + J.daftar.length) % J.daftar.length; tulis(n); }
+
+  async function muatDaftar(){
+    const kunci = J.kunci;
+    const st = await api("mj_status");
+    const per = (st && st.ok ? st.peringatan : []).filter(p=>p.ws === "rapat" || boleh(p.ws)).map(p=>({ jenis:p.tingkat === "segera" ? "segera" : "pantau", judul:p.teks, ringkas:"", meta:`${WSN[p.ws]||p.ws} · peringatan otomatis`, tuju:p.tuju }));
+    if (kunci !== J.kunci) return;
+    pasang(per);
+    await new Promise(r=>setTimeout(r, 1500));     // biarkan layar selesai digambar sebelum mesin menyusun pertanyaan
+    const r = await api("peringatan_berjalan");
+    if (kunci !== J.kunci) return;
+    const tn = (r && r.ok ? r.daftar : []).filter(q=>boleh(q.ws)).map(q=>({ id:q.id, jenis:q.tema, judul:q.tanya, meta:`${q.nama_tema} · ${q.nama} · pertanyaan no. ${q.no}` }));
+    // peringatan "segera" dulu, lalu bergantian supaya tidak monoton
+    const gawat = per.filter(x=>x.jenis === "segera"), lain = per.filter(x=>x.jenis !== "segera"), urut = [...gawat];
+    for (let i = 0; i < Math.max(lain.length, tn.length); i++){ if (tn[i]) urut.push(tn[i]); if (lain[i]) urut.push(lain[i]); }
+    pasang(urut);
+  }
+  function pasang(daftar){
+    const kini = J.daftar[J.i];
+    J.daftar = daftar;
+    const i = kini ? daftar.findIndex(x=>x.judul === kini.judul) : -1;
+    J.i = i < 0 ? 0 : i;
+    tampil();
+    if (daftar.length && (i < 0 || !kotak().querySelector(".jl-isi").innerHTML)) tulis(1);
+    else if (daftar.length){ const l = kotak().querySelector(".jl-lencana"); if (l) l.innerHTML = `<i></i>Perhatian ${J.i+1} dari ${daftar.length}`; }
+  }
+  function tampil(){
+    const el = kotak();
+    el.hidden = !(S.model && !S.gab && S.page === "beranda" && J.daftar.length) || !!(window.AKSES && !AKSES.bolehKotak("@jalan"));
+  }
+  function segar(){
+    if (!S.model){ J.kunci = ""; J.daftar = []; tampil(); return; }
+    const m = S.model.meta, k = [S.ws, m.dibaca, m.total_realisasi, m.total_pagu].join("|");
+    if (k !== J.kunci){ J.kunci = k; J.jawab = {}; muatDaftar(); } else tampil();
+  }
+  window.jalanSegar = segar;
+  window.jalanUlang = ()=>{ J.kunci = ""; J.daftar = []; J.i = 0; J.jeda = false; const el = document.getElementById("jalan"); if (el) el.remove(); };
+  const _go = window.go;
+  window.go = function(p){ const r = _go.apply(this, arguments); tampil(); return r; };
+  const _r = window.renderAll;
+  window.renderAll = function(){ const r = _r.apply(this, arguments); setTimeout(segar, 0); return r; };
+  const _g = window.gantiRuang;
+  window.gantiRuang = async function(ws){ await _g(ws); tampil(); };
+})();

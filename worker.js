@@ -19,10 +19,10 @@ function simpanMasuk(nama, bytes){
   const p = "/tmp/in/" + nama.replace(/[\\/]/g, "_"); py.FS.writeFile(p, bytes); return p;
 }
 const PERINTAH = {
-  async mulai({ peran, garam, paket }){
+  async mulai({ peran, garam, paket, gender }){
     if (!py) await siapkan();
     let p = null; if (paket){ py.FS.writeFile("/tmp/paket.zip", paket); p = "/tmp/paket.zip"; }
-    W.mulai(peran, garam, p); return { ok: true };
+    W.mulai(peran, garam, p, gender || "pria"); return { ok: true };
   },
   panggil({ nama, args, berkas }){
     const p = berkas ? simpanMasuk(berkas.nama, berkas.bytes) : null;

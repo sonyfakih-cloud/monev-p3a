@@ -126,7 +126,10 @@
     if (p) await kerja("panggil", { nama: "profil_set", args: [p] });
   }
 
+  /* monevp3a tidak boleh mengunduh berkas apa pun (ditolak juga oleh mesin hitung) */
+  const UNDUH = /(ekspor|unduh|template)/;
   async function panggil(nama, args){
+    if (S.peran !== "admin" && (UNDUH.test(nama) || (nama === "profil_set" && args[0] && "gender" in args[0]))) return { ok: false, error: "Tidak tersedia untuk profil ini." };
     let berkas = null;
     if (BUKA[nama]){
       if (S.peran !== "admin" && nama !== "profil_foto") return { ok: false, error: "Impor hanya untuk admin." };
@@ -135,13 +138,13 @@
     }
     const h = await kerja("panggil", { nama, args, berkas });
     if (nama === "profil_set" && h.r && h.r.ok) ingatProfil(h.r.profil);
-    if (h.unduh) simpan(h.unduh.nama, h.unduh.bytes);
+    if (h.unduh && S.peran === "admin") simpan(h.unduh.nama, h.unduh.bytes);
     if (S.peran === "admin" && UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau) await simpanDraf();
     return h.r;
   }
 
   const api = {
-    async info(){ return S.peran ? Object.assign(await panggil("info", []), { versi: "2.16.0" }) : { nama: "Monev P3A", versi: "2.16.0 web", masuk: false, potongan: [] }; },
+    async info(){ return S.peran ? Object.assign(await panggil("info", []), { versi: "2.17.0" }) : { nama: "Monev P3A", versi: "2.17.0 web", masuk: false, potongan: [] }; },
     async login_status(){ return S.peran ? { masuk: true, user: S.user } : { masuk: false }; },
     async login_profil(){ return { ok: true, foto: "" }; },
     async login(username, password, gender){
@@ -155,9 +158,11 @@
         return { ok: false, error: "Tidak dapat menghubungi server: " + e.message };
       }
       document.dispatchEvent(new CustomEvent("monev:sandi-benar"));
-      let draf = null, bentrok = false;
+      let draf = null, bentrok = false, akses = null;
       try {
         pesan("Mengambil data dan menyiapkan mesin hitung. Pertama kali bisa sekitar satu menit…", 60000);
+        const a = await unduhObjek("data/akses.json");     // tidak ada berkas = belum ada pembatasan; galat lain menggagalkan login
+        akses = a ? JSON.parse(new TextDecoder().decode(a)) : null;
         S.diubah = null;
         const paket = await unduhObjek("data/paket.zip");
         if (peran === "admin"){
@@ -169,7 +174,7 @@
         S.user = u; S.dasar = S.diubah || null;
         if (peran === "admin") draf = await bacaDraf().catch(() => { pesan("Draf di peramban ini tidak bisa dibaca.", 8000); return null; });
         if (draf){ bentrok = (draf.dasar || null) !== S.dasar; S.dasar = draf.dasar; }     // draf tidak ditimpa terbitan lama
-        await kerja("mulai", { peran: peran === "admin" ? "admin" : "pembaca", garam: S.garam, paket: draf ? draf.bytes : paket });
+        await kerja("mulai", { peran: peran === "admin" ? "admin" : "pembaca", garam: S.garam, gender: gender === "wanita" ? "wanita" : "pria", paket: draf ? draf.bytes : paket });
       } catch (e){ S.token = null; return { ok: false, error: e.message }; }
       S.peran = peran; S.user = u; S.gender = gender || "pria";
       S.belum = !!draf; S.draf = draf ? draf.waktu : null; S.bentrok = bentrok;
@@ -177,7 +182,7 @@
       segarInfo();
       pesan(draf ? "Ada data belum diterbitkan. Yang dimuat adalah draf Anda; tekan Terbitkan bila sudah benar." : "Siap.", draf ? 10000 : 1500);
       if (peran === "admin") setTimeout(panelAdmin, 800);
-      return { ok: true, user: u, bawaan: false };
+      return { ok: true, user: u, bawaan: false, gender: S.gender, akses };
     },
     async logout(){
       try { if (S.token) await fetch(`${C.url}/auth/v1/logout?scope=local`, { method: "POST", headers: await kepala() }); } catch (e){}
@@ -190,6 +195,11 @@
       try { await auth({ email: email(S.user), password: lama }, "password"); } catch (e){ return { ok: false, error: "Kata sandi lama salah." }; }
       const r = await fetch(`${C.url}/auth/v1/user`, { method: "PUT", headers: await kepala({ "Content-Type": "application/json" }), body: JSON.stringify({ password: baru }) });
       return r.ok ? { ok: true } : { ok: false, error: "Server menolak (" + r.status + ")." };
+    },
+    async akses_simpan(data){
+      if (S.peran !== "admin") return { ok: false, error: "Hanya admin." };
+      try { await unggahObjek("data/akses.json", new TextEncoder().encode(JSON.stringify(Object.assign({ v: 1 }, data))), "application/json"); return { ok: true }; }
+      catch (e){ return { ok: false, error: e.message }; }
     },
     async buka_folder(){ return false; },
   };

@@ -251,7 +251,7 @@
     el.innerHTML = `<div class="mjalat">
         ${p === "mj_ppkom" ? `<div class="seg" id="mjKolom"><button data-v="ppkom" class="${(o.kolom||"ppkom")==="ppkom"?"on":""}">Per PPKOM</button><button data-v="pptk" class="${o.kolom==="pptk"?"on":""}">Per PPTK</button></div>` : ""}
         ${tambah && ubah ? `<button class="btn sm" data-tambah="${tambah[0]}">＋ ${tambah[1]}</button>` : ""}
-        <span class="fsp"></span><span class="muted">Unduh halaman ini:</span>
+        <span class="fsp"></span><span class="muted mj-unduhlbl">Unduh halaman ini:</span>
         ${["pdf","docx","xlsx"].map(f=>`<button class="btn sm ghost" data-unduh="${f}">⬇ ${f.toUpperCase()}</button>`).join("")}
       </div>
       ${p === "g_pimpinan" ? `<div class="card mjpaket"><div><b>Paket rapat sekali klik</b><br><small class="muted">Ringkasan, proyeksi, kemandirian, arus kas, pagu, PPKOM, hutang, efisiensi, kalender, dan catatan dalam satu berkas.</small></div>${["pdf","docx","xlsx"].map(f=>`<button class="btn sm" data-paket="${f}">Paket ${f.toUpperCase()}</button>`).join("")}</div>` : ""}
@@ -354,6 +354,7 @@
     beranda();
   }
   window.mjSegarStatus = segarStatus;
+  window.mjTuju = tuju;
   function beranda(){
     const el = $("#beranda"); if (!el || !MJ.status || S.gab) return;
     el.querySelector("#mjBeranda")?.remove();
