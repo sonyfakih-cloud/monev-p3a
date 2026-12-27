@@ -27,7 +27,7 @@
     if (ws === "belanja") out.push(["belanja:tahunlalu/prediksi", "Banding Tahun · Prediksi (tab)", null]);
     return out;
   }
-  const bolehRuang = ws => !sembunyi("ruang:" + ws) && menuRuang(ws).some(x=>!sembunyi(x[0]));
+  const bolehRuang = ws => !sembunyi("ruang:" + ws) && menuRuang(ws).some(x=>x[2] && !sembunyi(x[0]));
   const bolehMenu = (ws, p, tab) => !profil || (!sembunyi("ruang:" + ws) && !sembunyi(kunciHal(ws, p, tab === "cek" ? "" : tab)));
   function bolehHal(ws, p){
     if (p === "welcome" || p === "akses") return true;
