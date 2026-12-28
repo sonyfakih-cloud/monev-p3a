@@ -42,7 +42,8 @@ function tnSaring(tanpaTema){
   return TN.R.daftar.filter(q=>{
     if (TN.ws && q.ws !== TN.ws) return false;
     if (!tanpaTema && TN.tema === "baru" && !q.baru) return false;
-    if (!tanpaTema && TN.tema && !["semua","top","baru"].includes(TN.tema) && q.tema !== TN.tema) return false;
+    if (!tanpaTema && TN.tema === "tajam" && !q.tajam) return false;
+    if (!tanpaTema && TN.tema && !["semua","top","baru","tajam"].includes(TN.tema) && q.tema !== TN.tema) return false;
     if (rek && !(q.kode.toLowerCase() === rek || q.kode.toLowerCase().startsWith(rek + ".") || (q.kode + " " + q.nama).toLowerCase().includes(rek) || (q.ppkom||"").toLowerCase() === rek)) return false;
     if (kata.length){ const t = (q.tanya + " " + q.nama + " " + q.kode + " " + q.pola + " " + q.ppkom).toLowerCase(); if (!kata.every(k=>t.includes(k))) return false; }
     return true;
@@ -61,7 +62,10 @@ function tnKerangka(){
         <select id="tnWs"><option value="">Semua ruang</option>${[...new Set(R.daftar.map(q=>q.ws))].map(w=>`<option value="${w}" ${TN.ws===w?"selected":""}>${TN_WSN[w]}</option>`).join("")}</select>
         <input id="tnRek" list="tnRekList" placeholder="Rekening: kode / nama / PPKOM" value="${esc(TN.rek)}"><datalist id="tnRekList">${[...rek].sort().map(([k,n])=>`<option value="${esc(k)} — ${esc(n)}"></option>`).join("")}</datalist>
         <button class="btn ghost" id="tnBersih">Bersihkan</button>
+        <button class="btn ghost" id="tnAmbangBtn">⚙ Ambang peringatan</button>
       </div>
+      <div id="tnAmbang" hidden></div>
+      ${R.kembar ? `<div class="muted">${tnAngka(R.kembar,0)} pertanyaan lama yang kembar sudah disaring.</div>` : ""}
       ${R.catatan.length ? `<div class="alert warn">${R.catatan.map(esc).join("<br>")}</div>` : ""}
       ${R.gagal.length ? `<div class="alert warn">${R.gagal.length} pertanyaan dilewati karena gagal dihitung: ${esc(R.gagal[0])}</div>` : ""}
     </div>
@@ -70,12 +74,31 @@ function tnKerangka(){
   </div>
   <div id="tnJawab" hidden></div>`;
   const ulang = ()=>{ TN.n = 30; TN.buka.clear(); tnIsi(); };
+  $("#tnAmbangBtn").onclick = ()=>{ const k = $("#tnAmbang"); k.hidden = !k.hidden; if (!k.hidden) tnAmbang(k); };
   $("#tnQ").oninput = e=>{ TN.q = e.target.value; clearTimeout(TN.t); TN.t = setTimeout(ulang, 250); };
   $("#tnWs").onchange = e=>{ TN.ws = e.target.value; ulang(); };
   $("#tnRek").onchange = e=>{ TN.rek = e.target.value; ulang(); };
   $("#tnBersih").onclick = ()=>{ TN.q = TN.rek = TN.ws = ""; TN.tema = null; $("#tnQ").value = $("#tnRek").value = ""; $("#tnWs").value = ""; ulang(); };
   tnIsi();
   if (TN.id) tnBuka(TN.id);
+}
+/* v2.38.0: ambang = asumsi yang dipakai pola tajam; hanya admin yang mengubah */
+function tnAmbang(k){
+  const A = TN.R.ambang || [], tamu = akunTamu(), angka = a=>a.satuan === "Rp" ? "Rp " + tnAngka(a.nilai,0) : `${tnAngka(a.nilai,0)} ${a.satuan}`;
+  k.innerHTML = `<p class="muted">Angka ini asumsi aplikasi, bukan peraturan. ${tamu ? "Hanya admin yang dapat mengubahnya." : "Sesudah disimpan, tekan Terbitkan supaya pejabat memakai angka yang sama."}</p>
+    <div class="tn-data">${A.map(a=>`<label class="tn-kotak"><small>${esc(a.label)} (${esc(a.satuan)})</small>${tamu ? `<b>${angka(a)}</b>` : `<input type="number" step="1" min="${a.min}" max="${a.maks}" data-ambang="${a.nama}" value="${a.nilai}" style="width:100%;font:inherit;padding:4px 6px"><small>bawaan ${tnAngka(a.bawaan,0)}</small>`}</label>`).join("")}</div>
+    ${tamu ? "" : `<button class="btn" id="tnAmbangSimpan">Simpan ambang</button> <button class="btn ghost" id="tnAmbangAwal">Isi nilai bawaan</button>`}`;
+  if (tamu) return;
+  $("#tnAmbangAwal").onclick = ()=>A.forEach(a=>k.querySelector(`[data-ambang="${a.nama}"]`).value = a.bawaan);
+  $("#tnAmbangSimpan").onclick = async ()=>{
+    const data = {}; k.querySelectorAll("[data-ambang]").forEach(i=>data[i.dataset.ambang] = i.value);
+    loading(true, "Menyimpan ambang dan menyusun ulang pertanyaan…");
+    try{
+      const r = await api("tanya_ambang", data);
+      if (!r || !r.ok) return alertBox("Ambang belum disimpan", r && r.error || "Tidak diketahui");
+      TN.id = null; await renderTanya(); toast("Ambang disimpan.");
+    } finally { loading(false); }
+  };
 }
 function tnBaris(q, pakaiRek){
   return `<a class="tn-q" data-id="${esc(q.id)}"><span class="tn-pola">${TN_IKON[q.tema]} ${esc(q.pola)}</span>${esc(q.tanya)}${pakaiRek?`<small>${esc(q.nama)}</small>`:""}</a>`;
@@ -84,7 +107,8 @@ function tnIsi(){
   const dasar = tnSaring(true), per = {};
   dasar.forEach(q=>per[q.tema] = (per[q.tema]||0) + 1);
   const kartu = (id, ikon, nama, ket, n)=>`<button class="tn-kartu ${TN.tema===id?"on":""}" data-tema="${id}" ${n?"":"disabled"}><i>${ikon}</i><b>${esc(nama)}</b><em>${tnAngka(n,0)}</em><small>${esc(ket)}</small></button>`;
-  $("#tnTema").innerHTML = kartu("top","⭐","Paling berbobot","25 pertanyaan teratas menurut materialitas dan sinyal data",Math.min(25,dasar.length))
+  $("#tnTema").innerHTML = kartu("tajam","🎯","Pola tajam","Kas, pemeriksaan transaksi, akhir tahun, dan bahan rapat Dewan", dasar.filter(q=>q.tajam).length)
+    + kartu("top","⭐","Paling berbobot","25 pertanyaan teratas menurut materialitas dan sinyal data",Math.min(25,dasar.length))
     + kartu("baru","🆕","Pertanyaan baru","Sudut pandang tambahan: irama bayar, kas aman, uji tekanan, dan lainnya", dasar.filter(q=>q.baru).length)
     + TN.R.tema.map(t=>kartu(t.id, TN_IKON[t.id], t.nama, t.ket, per[t.id]||0)).join("")
     + kartu("semua","📚","Semua tema","Dikelompokkan per rekening", dasar.length);
@@ -94,9 +118,9 @@ function tnIsi(){
   let L = tnSaring(false);
   if (TN.tema === "top") L = L.slice(0, 25);
   TN.urut = L.map(q=>q.id);
-  const judul = TN.tema === "baru" ? "Pertanyaan baru" : TN.tema && TN.tema !== "semua" && TN.tema !== "top" ? TN.R.tema.find(t=>t.id===TN.tema).nama : TN.tema === "top" ? "Paling berbobot" : "Semua tema";
+  const judul = TN.tema === "tajam" ? "Pola tajam" : TN.tema === "baru" ? "Pertanyaan baru" : TN.tema && TN.tema !== "semua" && TN.tema !== "top" ? TN.R.tema.find(t=>t.id===TN.tema).nama : TN.tema === "top" ? "Paling berbobot" : "Semua tema";
   let isi = "";
-  if (TN.tema === "top") isi = `<div class="card">${L.map(q=>tnBaris(q, true)).join("")}</div>`;
+  if (TN.tema === "top" || TN.tema === "tajam") isi = `<div class="card">${L.map(q=>tnBaris(q, true)).join("")}</div>`;
   else {
     const G = new Map();
     L.forEach(q=>{ const k = q.id.slice(q.id.indexOf("|")+1); if (!G.has(k)) G.set(k, []); G.get(k).push(q); });   // sudah urut bobot

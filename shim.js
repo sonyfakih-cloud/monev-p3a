@@ -2,7 +2,7 @@
    Hak tulis ditentukan server (aturan akses Supabase), bukan oleh halaman ini. */
 "use strict";
 (function(){
-  const VERSI = "2.37.0";
+  const VERSI = "2.38.0";
   const C = window.MONEV_CFG;
   const S = { token: null, segar: null, habis: 0, peran: null, user: null, gender: "pria", garam: "", w: null, no: 0, tunggu: {} };
   const email = u => `${u}@${C.domain}`;
@@ -125,7 +125,7 @@
   const BUKA = { pilih_file: ".xlsx,.xlsm", master_impor: ".xlsx,.xlsm", banding_impor_bku: ".xlsx,.xlsm", banding_impor_konversi: ".xlsx,.xlsm", profil_foto: "image/*" };
 
   const UBAH = new Set(["muat", "pilih_file", "bku_terapkan", "bku_hapus", "bku_kosongkan", "master_terapkan", "master_hapus",
-    "banding_impor_bku", "banding_impor_konversi", "banding_hapus", "banding_kelompok", "mj_ubah"]);
+    "banding_impor_bku", "banding_impor_konversi", "banding_hapus", "banding_kelompok", "mj_ubah", "tanya_ambang"]);
 
   /* ---- draf: perubahan admin yang belum diterbitkan disimpan di peramban ini (IndexedDB, per akun).
      Mesin Python hanya punya memori sementara dan setiap login memuat terbitan server, jadi tanpa ini impor hilang. */
