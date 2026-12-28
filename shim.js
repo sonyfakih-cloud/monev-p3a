@@ -2,7 +2,7 @@
    Hak tulis ditentukan server (aturan akses Supabase), bukan oleh halaman ini. */
 "use strict";
 (function(){
-  const VERSI = "2.35.0";
+  const VERSI = "2.36.0";
   const C = window.MONEV_CFG;
   const S = { token: null, segar: null, habis: 0, peran: null, user: null, gender: "pria", garam: "", w: null, no: 0, tunggu: {} };
   const email = u => `${u}@${C.domain}`;
@@ -33,14 +33,83 @@
     const r = await fetch(`${C.url}/storage/v1/object/${C.bucket}/${path}`, { method: "POST", headers: await kepala({ "Content-Type": tipe, "x-upsert": "true" }), body: bytes });
     if (!r.ok) throw new Error(`Server menolak unggahan (${r.status}): ${(await r.text()).slice(0, 200)}`);
   }
-  function kerja(cmd, data){
+  /* v2.36.0: antrean di halaman. Mesin hitung satu jalur, jadi permintaan dari layar didahulukan daripada pekerjaan latar. */
+  const antre = []; let sedang = null;
+  const LATAR = new Set(["sisa_kini", "mj_status", "peringatan_rinci", "peringatan_berjalan"]);
+  function kerja(cmd, data, latar){
     if (!S.w){
       S.w = new Worker("worker.js?v=" + VERSI, { type: "module" });
-      S.w.onmessage = e => { const t = S.tunggu[e.data.id]; delete S.tunggu[e.data.id]; if (t) e.data.galat ? t[1](new Error(e.data.galat)) : t[0](e.data.hasil); };
-      S.w.onerror = e => { Object.values(S.tunggu).forEach(t => t[1](new Error("Mesin hitung gagal dimuat. Muat ulang halaman. " + (e.message || "")))); S.tunggu = {}; };
+      S.w.onmessage = e => { const t = sedang; if (!t || t.id !== e.data.id) return; sedang = null; e.data.galat ? t.no(new Error(e.data.galat)) : t.ok(e.data.hasil); lanjut(); };
+      S.w.onerror = e => { const semua = [sedang, ...antre.splice(0)].filter(Boolean); sedang = null; semua.forEach(t => t.no(new Error("Mesin hitung gagal dimuat. Muat ulang halaman. " + (e.message || "")))); tandaLatar(); };
     }
-    return new Promise((ok, no) => { const id = ++S.no; S.tunggu[id] = [ok, no]; S.w.postMessage({ id, cmd, data }); });
+    return new Promise((ok, no) => { antre.push({ id: ++S.no, cmd, data, latar: latar || (cmd === "panggil" && LATAR.has(data.nama)), ok, no }); lanjut(); });
   }
+  function lanjut(){
+    if (!sedang && antre.length){
+      const i = antre.findIndex(t => !t.latar);
+      sedang = antre.splice(i < 0 ? 0 : i, 1)[0];
+      S.w.postMessage({ id: sedang.id, cmd: sedang.cmd, data: sedang.data });
+    }
+    tandaLatar();
+  }
+  function tandaLatar(){
+    const n = S.peran ? [sedang, ...antre].filter(t => t && t.latar).length : 0;
+    let el = document.getElementById("latarInfo");
+    if (!el){
+      if (!n) return;
+      el = document.createElement("div"); el.id = "latarInfo"; el.setAttribute("role", "status");
+      el.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:55;background:#0b2a4a;color:#fff;border-radius:999px;padding:6px 12px;font:12px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;opacity:.92";
+      document.body.appendChild(el);
+    }
+    el.hidden = !n;
+    if (n) el.textContent = `\u23F3 Menyiapkan analisis di latar belakang (tersisa ${n})`;
+  }
+
+  /* v2.36.0: hasil hitungan akun baca (monevp3a) disimpan terenkripsi di peramban ini, supaya login berikutnya tidak menghitung ulang.
+     Hanya akun baca: datanya tidak bisa berubah dari halaman. Kuncinya gabungan versi, isi terbitan, dan tanggal hari ini. */
+  const SIMPAN = new Set(["sisa_kini", "mj_status", "peringatan_rinci", "peringatan_berjalan", "tanya_daftar", "tanya_jawab", "mj_halaman"]);
+  const H = { kunci: null, awalan: "", ws: "belanja", terpakai: false };
+  function lemari(mode, aksi){
+    return new Promise((ok, no) => {
+      const buka = indexedDB.open("monev_p3a_hasil", 1);
+      buka.onupgradeneeded = () => buka.result.createObjectStore("h");
+      buka.onerror = () => no(buka.error);
+      buka.onsuccess = () => {
+        const db = buka.result, t = db.transaction("h", mode), r = aksi(t.objectStore("h"));
+        t.oncomplete = () => { db.close(); ok(r && r.result); };
+        t.onerror = t.onabort = () => { db.close(); no(t.error); };
+      };
+    });
+  }
+  async function siapkanSimpanan(sandi, paket){
+    H.kunci = null; H.ws = "belanja"; H.terpakai = false;
+    try {
+      let garam = await lemari("readonly", s => s.get("garam"));
+      if (!garam){ garam = crypto.getRandomValues(new Uint8Array(16)); await lemari("readwrite", s => s.put(garam, "garam")); }
+      const dasar = await crypto.subtle.importKey("raw", new TextEncoder().encode(sandi), "PBKDF2", false, ["deriveKey"]);
+      H.kunci = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: garam, iterations: 100000, hash: "SHA-256" }, dasar, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      const sidik = [...new Uint8Array(await crypto.subtle.digest("SHA-256", paket))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
+      const kini = new Date();
+      H.awalan = `${VERSI}|${sidik}|${kini.toDateString()}|${kini.toISOString().slice(0, 10)}|`;
+      await lemari("readwrite", s => { s.getAllKeys().onsuccess = e => e.target.result.forEach(k => { if (k !== "garam" && !String(k).startsWith(H.awalan)) s.delete(k); }); });
+    } catch (e){ H.kunci = null; }      // penyimpanan diblokir (mode privat, penuh): aplikasi tetap jalan tanpa simpanan
+  }
+  const kunciHasil = (nama, args) => H.kunci && S.peran === "pembaca" && SIMPAN.has(nama) && args[0] !== "mj_riwayat" ? H.awalan + H.ws + "|" + nama + "|" + JSON.stringify(args) : null;
+  async function bacaHasil(k){
+    try {
+      const x = await lemari("readonly", s => s.get(k)); if (!x) return null;
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv }, H.kunci, x.isi)));
+    } catch (e){ return null; }
+  }
+  async function tulisHasil(k, r){
+    try {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const isi = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, H.kunci, new TextEncoder().encode(JSON.stringify(r)));
+      await lemari("readwrite", s => s.put({ iv, isi }, k));
+    } catch (e){}
+  }
+  /* bila layar diisi dari simpanan, mesin belum punya hitungannya: siapkan diam-diam supaya menu berikutnya tidak menunggu */
+  const panaskan = () => { if (H.terpakai && S.peran === "pembaca") kerja("panggil", { nama: "peringatan_berjalan", args: [] }, true).catch(() => {}); };
   function simpan(nama, bytes){
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes])); a.download = nama;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -137,7 +206,11 @@
       const f = (await pilih(BUKA[nama]))[0]; if (!f) return { ok: false, batal: true };
       berkas = { nama: f.name, bytes: new Uint8Array(await f.arrayBuffer()) };
     }
+    const ks = kunciHasil(nama, args);
+    if (ks){ const x = await bacaHasil(ks); if (x){ H.terpakai = true; return x; } }
     const h = await kerja("panggil", { nama, args, berkas });
+    if (ks && h.r && h.r.ok) tulisHasil(ks, h.r);
+    if (nama === "set_ruang" && h.r && h.r.ok) H.ws = args[0];
     if (nama === "profil_set" && h.r && h.r.ok) ingatProfil(h.r.profil);
     if (h.unduh && S.peran === "admin") simpan(h.unduh.nama, h.unduh.bytes);
     if (S.peran === "admin" && UBAH.has(nama) && h.r && h.r.ok !== false && !h.r.pratinjau){ window.dispatchEvent(new Event("monev:data")); await simpanDraf(); }
@@ -154,6 +227,9 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) cekVersi(); });
   cekVersi();
+  /* v2.36.0: muat mesin selagi pengguna mengetik kata sandi; menunggu halaman selesai tampil supaya layar masuk tidak ikut melambat */
+  const awalMesin = () => kerja("siapkan").catch(() => {});
+  if (document.readyState === "complete") awalMesin(); else window.addEventListener("load", awalMesin, { once: true });
 
   const api = {
     async info(){ return S.peran ? Object.assign(await panggil("info", []), { versi: VERSI }) : { nama: "Monev P3A", versi: VERSI + " web", masuk: false, potongan: [] }; },
@@ -186,12 +262,14 @@
         S.user = u; S.dasar = S.diubah || null;
         if (peran === "admin") draf = await bacaDraf().catch(() => { pesan("Draf di peramban ini tidak bisa dibaca.", 8000); return null; });
         if (draf){ bentrok = (draf.dasar || null) !== S.dasar; S.dasar = draf.dasar; }     // draf tidak ditimpa terbitan lama
+        if (peran !== "admin") await siapkanSimpanan(String(password || ""), paket);
         await kerja("mulai", { peran: peran === "admin" ? "admin" : "pembaca", garam: S.garam, gender: gender === "wanita" ? "wanita" : "pria", paket: draf ? draf.bytes : paket });
       } catch (e){ S.token = null; return { ok: false, error: e.message }; }
       S.peran = peran; S.user = u; S.gender = gender || "pria";
       S.belum = !!draf; S.draf = draf ? draf.waktu : null; S.bentrok = bentrok;
       await pulihkanProfil().catch(() => {});
       segarInfo();
+      setTimeout(panaskan, 4000);
       pesan(draf ? "Ada data belum diterbitkan. Yang dimuat adalah draf Anda; tekan Terbitkan bila sudah benar." : "Siap.", draf ? 10000 : 1500);
       if (peran === "admin") setTimeout(panelAdmin, 800);
       return { ok: true, user: u, bawaan: false, gender: S.gender, akses };
