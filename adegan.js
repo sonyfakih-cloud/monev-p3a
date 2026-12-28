@@ -78,7 +78,7 @@ window.ADEGAN = (function(){
     koin:["👛","🪙","Dompet rumah sakit",["Setiap rupiah tercatat di buku.","Koin yang sejenis dikumpulkan.","Inilah jumlah yang dimaksud kalimat tadi."]],
   };
   function benda(a){
-    const [ik, butir, judul, babak] = BENDA[a.jenis] || BENDA.koin;
+    const [ik, butir, judul, bawaan] = BENDA[a.jenis] || BENDA.koin, babak = a.babak || bawaan;
     return bingkai(judul, `<div class="ad-benda"><span class="ad-pusat">${ik}</span>${Array.from({length:9},(_,i)=>`<i style="--i:${i};--x:${Math.round(Math.cos(i/9*6.283)*128)}px;--y:${Math.round(Math.sin(i/9*6.283)*52)}px">${butir}</i>`).join("")}<b>${e(a.teks)}</b></div>`, babak);
   }
   const JENIS = { seratus, bak, tiga, lembah, balap, timbang, tahan };

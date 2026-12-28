@@ -174,7 +174,10 @@ function tlAnalogi(label, v, u){
     [/kebutuhan/, "⛽", "Seperti memperkirakan bensin untuk sisa perjalanan: dihitung dari pemakaian sebelumnya, jadi perlu dicek lagi bila jalurnya berubah."],
     [/naik|turun|perubahan|posisi/, "🌡️", "Seperti termometer yang dibaca dua kali: yang dilihat adalah geraknya. Naik atau turun belum tentu baik atau buruk sebelum tahu sebabnya."]
   );
-  const c = A.find(a=>a[0].test(l));
+  /* v2.39.0: angka hitungan (kali, hari, banyaknya) tidak boleh diberi analogi uang */
+  const cacah = u && u !== "rp" && u !== "pct";
+  if (cacah && /berulang|kembar/.test(l)) return ["🧾", "Seperti menemukan beberapa struk bernominal persis sama: belum tentu tagihan ganda, jadi buktinya perlu dicocokkan satu per satu."];
+  const c = A.find(a=>a[0].test(l) && !(cacah && (a[1] === "🛒" || a[1] === "🚰")));
   if (c) return [c[1], c[2]];
   if (u === "pct") return ["🔋", "Persen itu seperti indikator baterai HP: 100% berarti penuh, 50% separuh. Selalu tanyakan: baterai yang mana, alias dibagi apa."];
   if (u === "rp") return ["👛", "Bayangkan dompet rumah sakit: angka ini satu lembar catatan tentang uang yang berpindah atau direncanakan. Baca labelnya untuk tahu lembar yang mana."];

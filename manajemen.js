@@ -36,7 +36,7 @@
       if (b.t === "p") h += b.g ? `<div class="alert ${b.g==="fail"?"fail":"warn"} mjp">${esc(b.s)}</div>` : `<p class="mjp">${esc(b.s)}</p>`;
       else if (b.t === "kpi") h += `<div class="kpi5">${b.x.map((x,j)=>`<div class="card kpi${b.klik&&b.klik[j]?` mjklik" data-rinci="${esc(JSON.stringify(b.klik[j]))}" tabindex="0" role="button`:""}"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join("")}</div>`;
       else if (b.t === "tabel"){ if (!b.cetak) h += tabel(b, i); }
-      else if (b.t === "lampu") h += `<div class="mjlampu">${b.x.map(x=>`<div class="card mjl ${x[1]}"><i></i><div><b>${esc(x[0])}</b><small>${esc(x[2])}</small></div></div>`).join("")}</div>`;
+      else if (b.t === "lampu") h += `<div class="mjlampu">${b.x.map((x,j)=>`<div class="card mjl ${x[1]}${b.klik&&b.klik[j]?` mjklik" data-rinci="${esc(JSON.stringify(b.klik[j]))}" tabindex="0" role="button`:""}"><i></i><div><b>${esc(x[0])}</b><small>${esc(x[2])}</small></div></div>`).join("")}</div>`;
       else if (b.t === "arus") h += `<div class="card mjform"><label>Saldo pembuka kas (Rp) <input id="mjSaldo" type="number" step="1000000" value="${Math.round((MJ.opsi.saldo ?? b.saldo/100))}"></label><span class="muted">0 = tampilkan perubahan kumulatif saja. Perubahan di sini hanya untuk layar ini; untuk disimpan dan dipakai semua menu, isi di Proyeksi Akhir Tahun.</span></div>`;
       else if (b.t === "skenario") h += skenarioHtml(b.dasar);
       else if (b.t === "sejak") h += `<div class="card mjform"><label>Tanggal transaksi setelah <input id="mjSejak" type="date" value="${esc(b.sejak)}"></label>
@@ -218,6 +218,7 @@
     if (no !== noRinci || !$("#drawer").classList.contains("show")) return;
     if (!r || !r.ok){ openDrawer(`<div class="t1">Penjelasan</div>`, `<div class="alert warn">${esc(r ? r.error : "Gagal menghitung.")}</div>`); return; }
     const x = r.rinci;
+    if (x.baru) return RG.tampil(x);
     const batang = (rows, judul) => { if (!rows || !rows.length) return ""; const m = Math.max(1e-9, ...rows.map(a=>Math.abs(a[1])));
       return `<h3>${esc(judul)}</h3><div class="rcbar">${rows.map((a,i)=>`<div class="rcb"><span>${esc(a[0])}</span><div><i class="${a[1]<0?"neg":""}" style="width:${(Math.abs(a[1])/m*100).toFixed(1)}%;animation-delay:${i*90}ms"></i></div><b>${esc(a[2])}${a[3]?` <small>${esc(a[3])}</small>`:""}</b></div>`).join("")}</div>`; };
     openDrawer(`<div class="t1">${x.ikon} ${esc(x.judul)}</div><div class="muted">${esc(x.sub)}</div>`,

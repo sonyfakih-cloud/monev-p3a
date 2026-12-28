@@ -209,20 +209,21 @@ function eksTulis(){
   box.innerHTML = eksRingkas(D, per) + eksKategori(D, per) + eksStatus(D, per) + eksTren(D, per) + eksPerhatian(D)
     + (D.catatan && D.catatan.length ? `<div class="note" style="margin-top:8px">Catatan data pembanding: ${D.catatan.map(esc).join(" · ")}</div>` : "");
 }
-function kpiEks(l, v, s, warna, tujuan){ return `<div class="card kpi ekpi ${tujuan?"gklik":""}" ${tujuan||""}><div class="l">${l}</div><div class="v" ${warna?`style="color:${warna}"`:""}>${v}</div><div class="s">${s}</div></div>`; }
+function kpiEks(l, v, s, warna, tujuan){ return `<div class="card kpi ekpi ${tujuan?"gklik":""}" ${tujuan?RG.attr(tujuan):""}><div class="l">${l}</div><div class="v" ${warna?`style="color:${warna}"`:""}>${v}</div><div class="s">${s}</div></div>`; }
 function eksRingkas(D, per){
-  const P = D.kpi.pendapatan, B = D.kpi.belanja, s = D.selisih, TP = gk('pendapatan','4'), TB = gk('belanja','5');
+  const P = D.kpi.pendapatan, B = D.kpi.belanja, s = D.selisih, k = D.k;
+  const S_ = (ws, fokus) => ({apa:"g_sisi", ws, fokus, k});
   const banding = x => x.pct_lalu===null ? "" : ` · periode sama ${x.tahun_lalu}: ${pc1(x.pct_lalu)} (${x.poin>=0?"+":"−"}${pct(Math.abs(x.poin),1).replace("%","")} poin)`;
   return `<div class="card epanel"><h3>Ringkasan Eksekutif <span class="muted">— Tahun Anggaran ${D.tahun} (${per})</span></h3>
    <div class="enarasi">${D.narasi.map(esc).join(" ")} ${D.kas ? "" : `Saldo awal ${D.tahun} belum diisi, jadi saldo kas belum dihitung (isi di Proyeksi Akhir Tahun).`}</div>
    <div class="egrid3">
-    ${kpiEks(`Total Pendapatan (${per})`, rp(P.real), `dari target ${rp(P.pagu)}`, null, TP)}
-    ${kpiEks("% Realisasi Pendapatan", pc1(P.pct), `sisa target ${rp(P.sisa)}${banding(P)}`, null, TP)}
-    ${kpiEks(`Total Belanja (${per})`, rp(B.real), `dari pagu ${rp(B.pagu)}`, null, TB)}
-    ${kpiEks("% Realisasi Belanja", pc1(B.pct), `acuan waktu ${pc1(D.acuan)}${banding(B)}`, null, TB)}
-    ${kpiEks("Sisa Anggaran Belanja", rp(B.sisa), `pagu dikurangi realisasi ${per}`, null, TB)}
-    ${kpiEks("Selisih Pendapatan − Belanja", `${s<0?"− ":""}${rp(Math.abs(s))}`, `${s>=0?"Pendapatan lebih besar":"Belanja lebih besar"} ${per} · bukan saldo kas`, s>=0?"#13803d":"#b42318", `onclick="G.tab='selisih';go('g_selisih')" title="Klik untuk rincian per bulan"`)}
-    ${D.kas ? kpiEks(`Saldo awal ${D.kas.tahun}`, rp(D.kas.awal), `SiLPA ${D.kas.tahun-1}, diisi admin`) + kpiEks("Posisi kas", rp(D.kas.kas), "saldo awal + pendapatan − belanja") : ""}
+    ${kpiEks(`Total Pendapatan (${per})`, rp(P.real), `dari target ${rp(P.pagu)}`, null, S_("pendapatan","real"))}
+    ${kpiEks("% Realisasi Pendapatan", pc1(P.pct), `sisa target ${rp(P.sisa)}${banding(P)}`, null, S_("pendapatan","pct"))}
+    ${kpiEks(`Total Belanja (${per})`, rp(B.real), `dari pagu ${rp(B.pagu)}`, null, S_("belanja","real"))}
+    ${kpiEks("% Realisasi Belanja", pc1(B.pct), `acuan waktu ${pc1(D.acuan)}${banding(B)}`, null, S_("belanja","pct"))}
+    ${kpiEks("Sisa Anggaran Belanja", rp(B.sisa), `pagu dikurangi realisasi ${per}`, null, S_("belanja","sisa"))}
+    ${kpiEks("Selisih Pendapatan − Belanja", `${s<0?"− ":""}${rp(Math.abs(s))}`, `${s>=0?"Pendapatan lebih besar":"Belanja lebih besar"} ${per} · bukan saldo kas`, s>=0?"#13803d":"#b42318", {apa:"g_selisih", k})}
+    ${D.kas ? kpiEks(`Saldo awal ${D.kas.tahun}`, rp(D.kas.awal), `SiLPA ${D.kas.tahun-1}, diisi admin`, null, {apa:"g_kas", fokus:"awal"}) + kpiEks("Posisi kas", rp(D.kas.kas), "saldo awal + pendapatan − belanja", null, {apa:"g_kas"}) : ""}
    </div></div>`;
 }
 function donutGab(parts, R=46, r=30){   // v2.5.0: dulu bernama donut dan menimpa donut() viz.js
@@ -238,6 +239,7 @@ function donutGab(parts, R=46, r=30){   // v2.5.0: dulu bernama donut dan menimp
 }
 function eksKategori(D, per){
   const K = D.kategori, ths = K.tahun.map(String);
+  const kat = (kode, t) => ({apa:"g_kat", ws:"pendapatan", kode:kode||"", tahun:+t, k:D.k});
   if (!K.baris.length) return "";
   const lainAda = ths.some(t=>K.total[t].lainnya!==0);
   const kartu = ths.map(t=>{
@@ -247,7 +249,7 @@ function eksKategori(D, per){
     return `<div class="card ekat"><div class="ekh"><b>Tahun ${t}</b><small class="muted">${per}</small></div>
       <div class="ekh"><small class="muted">Total ${T.lainnya?"(7 kategori + lainnya)":"7 kategori"}</small><b>${rp(T.total)}</b></div>
       <div class="edonut">${donutGab(parts)}</div>
-      ${parts.map((x,i)=>`<div class="eleg ${i===top?"top":""} ${x.kode&&t===String(D.tahun)?"gklik":""}" ${x.kode&&t===String(D.tahun)?gk("pendapatan",x.kode):""}><span><i style="background:${x.c}"></i>${esc(x.l)}</span><b>${pct(x.v/tot*100,1)}</b></div>`).join("")}</div>`;
+      ${parts.map((x,i)=>`<div class="eleg gklik ${i===top?"top":""}" ${RG.attr(kat(x.kode, t))}><span><i style="background:${x.c}"></i>${esc(x.l)}</span><b>${pct(x.v/tot*100,1)}</b></div>`).join("")}</div>`;
   }).join("");
   // grafik batang per kategori x tahun
   const rows = K.baris.map(x=>({l:x.nama, kode:x.kode, v:ths.map(t=>x.y[t])})).concat(lainAda?[{l:"Lainnya / tidak terperinci", v:ths.map(t=>K.total[t].lainnya)}]:[]);
@@ -256,17 +258,17 @@ function eksKategori(D, per){
   for(let i=0;i<=4;i++){ const y=T+h-h*i/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e5ebf1"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#66758a">${short(mx*i/4)}</text>`; }
   rows.forEach((x,gi)=>{ const bw = Math.min(34,(gw*.8)/ths.length);
     x.v.forEach((v,j)=>{ const hv=Math.max(v,0)/mx*h, x0=L+gi*gw+gw/2-bw*ths.length/2+j*bw;
-      s+=`<rect ${x.kode&&ths[j]===String(D.tahun)?gk("pendapatan",x.kode)+' class="gklik"':""} x="${x0+2}" y="${T+h-hv}" width="${bw-4}" height="${hv}" fill="${TH_WARNA[(TH_WARNA.length-ths.length+j+TH_WARNA.length)%TH_WARNA.length]}"><title>${esc(x.l)} ${ths[j]}: ${rp(v)}</title></rect><text x="${x0+bw/2}" y="${T+h-hv-4}" font-size="9" font-weight="700" text-anchor="middle" fill="#111">${short(v)}</text>`; });
+      s+=`<rect ${RG.attr(kat(x.kode, ths[j]))} x="${x0+2}" y="${T+h-hv}" width="${bw-4}" height="${hv}" fill="${TH_WARNA[(TH_WARNA.length-ths.length+j+TH_WARNA.length)%TH_WARNA.length]}"><title>${esc(x.l)} ${ths[j]}: ${rp(v)}</title></rect><text x="${x0+bw/2}" y="${T+h-hv-4}" font-size="9" font-weight="700" text-anchor="middle" fill="#111">${short(v)}</text>`; });
     const kata = x.l.split(" "), baris=[]; kata.forEach(w=>{ if(baris.length && (baris[baris.length-1]+" "+w).length<=18) baris[baris.length-1]+=" "+w; else baris.push(w); });
     s+=baris.slice(0,3).map((t,i)=>`<text x="${L+gi*gw+gw/2}" y="${H-B+14+i*11}" font-size="10" text-anchor="middle" fill="#475569">${esc(t)}</text>`).join("");
   });
   s+=`</svg>${legend(ths.map((t,j)=>({c:TH_WARNA[(TH_WARNA.length-ths.length+j+TH_WARNA.length)%TH_WARNA.length], l:t})))}`;
   const topRow = K.baris.reduce((m,x,i)=>x.y[ths[ths.length-1]]>K.baris[m].y[ths[ths.length-1]]?i:m,0);
   const tabel = `<div class="tw"><table><thead><tr><th class="nosort">Kategori</th>${ths.map(t=>`<th class="n nosort">${t}</th>`).join("")}</tr></thead><tbody>
-    ${K.baris.map((x,i)=>`<tr class="${i===topRow?"etop":""}"><td class="gklik" ${gk("pendapatan",x.kode)}>${esc(x.nama)} <small class="muted">${x.kode}</small></td>${ths.map(t=>t===String(D.tahun)?`<td class="n gklik" ${gk("pendapatan",x.kode)}>${rp(x.y[t])}</td>`:`<td class="n">${rp(x.y[t])}</td>`).join("")}</tr>`).join("")}
+    ${K.baris.map((x,i)=>`<tr class="${i===topRow?"etop":""}"><td class="gklik" ${RG.attr(kat(x.kode, D.tahun))}>${esc(x.nama)} <small class="muted">${x.kode}</small></td>${ths.map(t=>`<td class="n" ${RG.attr(kat(x.kode, t))}>${rp(x.y[t])}</td>`).join("")}</tr>`).join("")}
     <tr class="esub"><td>Jumlah 7 kategori</td>${ths.map(t=>`<td class="n"><b>${rp(K.total[t].jumlah)}</b></td>`).join("")}</tr>
-    <tr><td>Lainnya / tidak terperinci per kategori</td>${ths.map(t=>`<td class="n">${rp(K.total[t].lainnya)}</td>`).join("")}</tr>
-    <tr class="esub"><td>Total Pendapatan (BKU)</td>${ths.map(t=>`<td class="n ${t===String(D.tahun)?"gklik":""}" ${t===String(D.tahun)?gk("pendapatan","4"):""}><b>${rp(K.total[t].total)}</b></td>`).join("")}</tr></tbody></table></div>`;
+    <tr><td>Lainnya / tidak terperinci per kategori</td>${ths.map(t=>`<td class="n" ${RG.attr(kat("", t))}>${rp(K.total[t].lainnya)}</td>`).join("")}</tr>
+    <tr class="esub"><td>Total Pendapatan (BKU)</td>${ths.map(t=>`<td class="n" ${RG.attr({apa:"g_tren", ws:"pendapatan", tahun:+t, k:D.k})}><b>${rp(K.total[t].total)}</b></td>`).join("")}</tr></tbody></table></div>`;
   return `<div class="card epanel"><h3>Realisasi per Kategori Pendapatan <span class="muted">— realisasi kumulatif ${per} tiap tahun</span></h3>
    <div class="ekats" style="grid-template-columns:repeat(${ths.length},1fr)">${kartu}</div>
    <div class="card" style="margin-top:12px">${s}</div>${tabel}
@@ -274,18 +276,18 @@ function eksKategori(D, per){
 }
 function eksStatus(D, per){
   const bs = BLS[D.k-1].toUpperCase();
-  const kartu = D.kartu.map(c=>`<div class="card estat gklik st-${c.warna}" ${gk(c.ws,c.kode,true)}>
+  const kartu = D.kartu.map(c=>`<div class="card estat gklik st-${c.warna}" ${RG.attr({apa:"g_kartu", ws:c.ws, kode:c.kode, k:D.k})}>
      <div class="esh"><i></i><b>${esc(c.nama)}</b></div>
      <div class="esk">${c.ket} · ${D.tahun} S.D. ${bs}</div>
      <div class="esp" style="color:${WARNA_TXT[c.warna]}">${pc1(c.pct)} terealisasi</div>
      <div class="esr26"><b>${rp(c.real)}</b><small>dari ${c.ws==="pendapatan"?"target":"pagu"} ${rp(c.pagu)}</small></div>
      <div class="ess">Sisa ${c.ws==="pendapatan"?"target":"pagu"} ${rp(c.sisa)}</div>
      <div class="bar"><i style="width:${Math.min(c.pct||0,100)}%"></i><b style="left:${Math.min(D.acuan,100)}%" title="Acuan ${pct(D.acuan)}"></b></div>
-     ${c.lalu.length?`<div class="esl">BULAN YANG SAMA (S.D. ${bs})</div>${c.lalu.map(x=>`<div class="esr"><span>${x.tahun}</span><b style="color:${WARNA_TXT[x.warna]}">${pc1(x.pct)}</b><span>${rp(x.real)}</span></div>`).join("")}`:""}
+     ${c.lalu.length?`<div class="esl">BULAN YANG SAMA (S.D. ${bs})</div>${c.lalu.map(x=>`<div class="esr" ${RG.attr({apa:"g_kartu", ws:c.ws, kode:c.kode, tahun:x.tahun, k:D.k})}><span>${x.tahun}</span><b style="color:${WARNA_TXT[x.warna]}">${pc1(x.pct)}</b><span>${rp(x.real)}</span></div>`).join("")}`:""}
    </div>`).join("");
   return `<div class="card epanel"><h3>Status Realisasi per Kategori <span class="muted">— dibanding acuan waktu ${pc1(D.acuan)} (bulan ke-${D.k} ÷ 12)</span></h3>
     <div class="estats">${kartu}</div>
-    <div class="note">Warna: hijau = realisasi ≥ acuan − ${D.tol} poin; kuning = kurang ${D.tol}–${2*D.tol} poin; merah = kurang lebih dari ${2*D.tol} poin. Persen tahun lalu memakai pagu/target LPJ tahun itu. <b>Klik kartu</b> untuk analisis beranimasi.</div></div>`;
+    <div class="note">Warna: hijau = realisasi ≥ acuan − ${D.tol} poin; kuning = kurang ${D.tol}–${2*D.tol} poin; merah = kurang lebih dari ${2*D.tol} poin. Persen tahun lalu memakai pagu/target LPJ tahun itu. <b>Klik kartu atau angka tahun lalu</b> untuk rincian beranimasi.</div></div>`;
 }
 function eksTren(D, per){
   const R = D.tren; if (!R.length) return "";
@@ -295,23 +297,23 @@ function eksTren(D, per){
   R.forEach((x,i)=>{ const bw=Math.min(70,gw*.28);
     [[x.pend,x.tumbuh_pend,"#93b6c6","Pendapatan","pendapatan","4"],[x.bel,x.tumbuh_bel,"#ecdedb","Belanja","belanja","5"]].forEach(([v,g,c,n,wk,kd],j)=>{ if(v===null) return;
       const hv=Math.max(v,0)/mx*h, x0=L+i*gw+gw/2-bw-6+j*(bw+12);
-      s+=`<rect ${x.tahun===D.tahun?gk(wk,kd)+' class="gklik"':""} x="${x0}" y="${T+h-hv}" width="${bw}" height="${hv}" fill="${c}"><title>${n} ${x.tahun}: ${rp(v)}</title></rect>`;
+      s+=`<rect ${RG.attr({apa:"g_tren", ws:wk, tahun:x.tahun, k:D.k})} x="${x0}" y="${T+h-hv}" width="${bw}" height="${hv}" fill="${c}"><title>${n} ${x.tahun}: ${rp(v)}</title></rect>`;
       if (g!==null) s+=GY.lencana(x0+bw/2, T+h-hv-40, g/100);
     });
     s+=`<text x="${L+i*gw+gw/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="#475569">${x.tahun}</text>`;
   });
   s+=`</svg>${legend([{c:"#93b6c6",l:"Pendapatan"},{c:"#ecdedb",l:"Belanja"}])}`;
   const tabel = `<div class="tw"><table><thead><tr><th class="nosort"></th>${R.map(x=>`<th class="n nosort">${x.tahun}</th>`).join("")}</tr></thead><tbody>
-    <tr><td>Pendapatan</td>${R.map(x=>x.tahun===D.tahun&&x.pend!==null?`<td class="n gklik" ${gk("pendapatan","4")}>${rp(x.pend)}</td>`:`<td class="n">${x.pend===null?"-":rp(x.pend)}</td>`).join("")}</tr>
-    <tr><td>Belanja</td>${R.map(x=>x.tahun===D.tahun&&x.bel!==null?`<td class="n gklik" ${gk("belanja","5")}>${rp(x.bel)}</td>`:`<td class="n">${x.bel===null?"-":rp(x.bel)}</td>`).join("")}</tr>
-    <tr><td>Selisih (Pendapatan − Belanja)</td>${R.map(x=>`<td class="n">${x.pend===null||x.bel===null?"-":rp(x.pend-x.bel)}</td>`).join("")}</tr></tbody></table></div>`;
+    <tr><td>Pendapatan</td>${R.map(x=>x.pend===null?`<td class="n">-</td>`:`<td class="n" ${RG.attr({apa:"g_tren", ws:"pendapatan", tahun:x.tahun, k:D.k})}>${rp(x.pend)}</td>`).join("")}</tr>
+    <tr><td>Belanja</td>${R.map(x=>x.bel===null?`<td class="n">-</td>`:`<td class="n" ${RG.attr({apa:"g_tren", ws:"belanja", tahun:x.tahun, k:D.k})}>${rp(x.bel)}</td>`).join("")}</tr>
+    <tr><td>Selisih (Pendapatan − Belanja)</td>${R.map(x=>`<td class="n" ${x.tahun===D.tahun?RG.attr({apa:"g_selisih", k:D.k}):""}>${x.pend===null||x.bel===null?"-":rp(x.pend-x.bel)}</td>`).join("")}</tr></tbody></table></div>`;
   return `<div class="card epanel"><h3>Tren Tahunan Pendapatan vs Belanja <span class="muted">— realisasi kumulatif periode yang sama tiap tahun (${per})</span></h3>${s}${tabel}
     <div class="note">Label di atas batang = pertumbuhan dibanding tahun sebelumnya pada periode yang sama.</div></div>`;
 }
 function eksPerhatian(D){
   const f = EKS.saring, xs = D.perhatian.filter(x=>f==="semua" || x.tingkat===f || x.ws===f);
   const chip = (v,l,c)=>`<button class="echip ${f===v?"on":""}" onclick="EKS.saring='${v}';eksTulis()">${c?`<i style="background:${c}"></i>`:""}${l}</button>`;
-  const item = x=>`<div class="eitem gklik" ${gk(x.ws,x.kode)}><span class="etag ${x.tingkat}">${x.tingkat==="segera"?"Segera":"Pantau"}</span><div><small class="muted">${x.ws_label}</small> <b>${esc(x.nama)}</b> <small class="muted">${x.kode}</small><br><small class="muted">${esc(x.teks)}</small></div></div>`;
+  const item = x=>`<div class="eitem gklik" ${RG.attr({apa:"g_perlu", ws:x.ws, kode:x.kode, jenis:x.jenis, k:D.k})}><span class="etag ${x.tingkat}">${x.tingkat==="segera"?"Segera":"Pantau"}</span><div><small class="muted">${x.ws_label}</small> <b>${esc(x.nama)}</b> <small class="muted">${x.kode}</small><br><small class="muted">${esc(x.teks)}</small></div></div>`;
   const seg = xs.filter(x=>x.tingkat==="segera"), pan = xs.filter(x=>x.tingkat==="pantau"), BATAS = 12;
   return `<div class="card epanel"><h3>Perlu Perhatian <span class="muted">— deteksi otomatis, bukan hasil cari manual (${D.perhatian.length} ditemukan)</span></h3>
     <div class="echips">${chip("semua","Semua")}${chip("segera",`${D.n_segera} perlu perhatian segera`,"#e5534b")}${chip("pantau",`${D.n_pantau} perlu dipantau`,"#e0a31e")}${chip("belanja","Belanja")}${chip("pendapatan","Pendapatan")}</div>
@@ -319,7 +321,7 @@ function eksPerhatian(D){
     ${pan.length?`<div class="esec">PERLU DIPANTAU (${pan.length})</div>${pan.slice(0,EKS.semua?1e9:BATAS).map(item).join("")}`:""}
     ${seg.length>BATAS||pan.length>BATAS?`<button class="btn sm ghost" onclick="EKS.semua=!EKS.semua;eksTulis()">${EKS.semua?"Ringkas (tampilkan "+BATAS+" per kelompok)":`Tampilkan semua ${xs.length} catatan`}</button>`:""}
     ${!xs.length?`<p class="muted">Tidak ada catatan untuk saringan ini.</p>`:""}
-    <div class="note">Aturan: acuan = bulan ke-${D.k} ÷ 12 (${pc1(D.acuan)}). <b>Segera</b>: Belanja melebihi pagu, atau realisasi rekening kurang ≥ ${2*D.tol} poin dari acuan. <b>Pantau</b>: kurang ${D.tol}–${2*D.tol} poin, atau lonjakan bulanan terbesar ≥ +90% dibanding bulan sebelumnya. Rekening tanpa pagu/target dilewati. Pendapatan yang melampaui target tidak dianggap masalah. <b>Klik catatan</b> untuk analisis biaya rekening itu.</div></div>`;
+    <div class="note">Aturan: acuan = bulan ke-${D.k} ÷ 12 (${pc1(D.acuan)}). <b>Segera</b>: Belanja melebihi pagu, atau realisasi rekening kurang ≥ ${2*D.tol} poin dari acuan. <b>Pantau</b>: kurang ${D.tol}–${2*D.tol} poin, atau lonjakan bulanan terbesar ≥ +90% dibanding bulan sebelumnya. Rekening tanpa pagu/target dilewati. Pendapatan yang melampaui target tidak dianggap masalah. <b>Klik catatan</b> untuk rincian dan analisis rekening itu.</div></div>`;
 }
 async function gabEkspor(jenis){
   const A = gabAngka();
@@ -339,7 +341,7 @@ function gabBars(A, W=720, H=260){
   for(let i=0;i<12;i++){
     const inR = i+1<=A.k, x0=L+i*w+w*.12, bw=w*.37, hp=Math.max(A.p.bulan[i],0)/mx*h, hb=Math.max(A.b.bulan[i],0)/mx*h;
     s+=`<g opacity="${inR?1:.3}"><title>${BLN[i]}: Pendapatan ${rp(A.p.bulan[i])} · Belanja ${rp(A.b.bulan[i])} · selisih ${rp(A.p.bulan[i]-A.b.bulan[i])}</title>`+
-       `<rect x="${x0}" y="${T+h-hp}" width="${bw}" height="${hp}" fill="#93b6c6"/><rect x="${x0+bw+2}" y="${T+h-hb}" width="${bw}" height="${hb}" fill="#ecdedb"/></g>`+
+       `<rect ${RG.attr({apa:"g_bulan", i, f:"pend"})} x="${x0}" y="${T+h-hp}" width="${bw}" height="${hp}" fill="#93b6c6"/><rect ${RG.attr({apa:"g_bulan", i, f:"bel"})} x="${x0+bw+2}" y="${T+h-hb}" width="${bw}" height="${hb}" fill="#ecdedb"/></g>`+
        (inR?(hp>0?GY.nilai(x0+bw/2, T+h-hp-4, GY.angka(A.p.bulan[i],sat), 9):"")+(hb>0?GY.nilai(x0+bw*1.5+2, T+h-hb-4, GY.angka(A.b.bulan[i],sat), 9):""):"")+
        `<text x="${L+i*w+w/2}" y="${H-10}" font-size="10" text-anchor="middle" fill="#66758a">${BLS[i]}</text>`;
   }
@@ -347,8 +349,8 @@ function gabBars(A, W=720, H=260){
 }
 function gabDipakai(){   // angka yang dipakai menu Proyeksi Akhir Tahun (termasuk masukan manual)
   const x = window.MJ && MJ.status && MJ.status.proyeksi, a = x && x.pendapatan, b = x && x.belanja; if (!a || !b) return "";
-  const baris = (label, u, v) => `<tr><td>${label}</td><td class="n">${fmt(u)}</td><td class="n">${fmt(v)}</td><td class="n"><b>${fmt(u-v)}</b></td></tr>`;
-  return baris("Proyeksi otomatis (menu Proyeksi Akhir Tahun)", a.otomatis, b.otomatis) + (a.manual || b.manual ? baris("Proyeksi dengan masukan manual", a.dipakai, b.dipakai) : "");
+  const baris = (label, u, v, m) => `<tr><td>${label}</td>${[fmt(u), fmt(v), "<b>"+fmt(u-v)+"</b>"].map((t,i)=>`<td class="n" ${RG.attr({apa:"g_proy", m, ws:["pendapatan","belanja","selisih"][i], k:G.b})}>${t}</td>`).join("")}</tr>`;
+  return baris("Proyeksi otomatis (menu Proyeksi Akhir Tahun)", a.otomatis, b.otomatis, "otomatis") + (a.manual || b.manual ? baris("Proyeksi dengan masukan manual", a.dipakai, b.dipakai, "manual") : "");
 }
 function gabSelisih(el, A){
   const {p,b,k} = A; let kp=0,kb=0;
@@ -358,29 +360,30 @@ function gabSelisih(el, A){
   if (tab === "selisih"){
     isi = `${CATAT_BEDA}<div class="card" style="margin-bottom:14px"><h3>Pendapatan dan Belanja per bulan</h3>${gabBars(A)}</div>
     <div class="tw"><table><thead><tr><th class="nosort">Bulan</th><th class="n nosort">Pendapatan</th><th class="n nosort">Belanja</th><th class="n nosort">Selisih</th><th class="n nosort">Kumulatif Pendapatan</th><th class="n nosort">Kumulatif Belanja</th><th class="n nosort">Kumulatif selisih</th></tr></thead>
-    <tbody>${rows.slice(0,k).map(r=>`<tr><td>${r.n}</td><td class="n">${fmt(r.p)}</td><td class="n">${fmt(r.b)}</td><td class="n" style="color:${r.s>=0?"#1a7f37":"#b42318"}">${fmt(r.s)}</td><td class="n">${fmt(r.kp)}</td><td class="n">${fmt(r.kb)}</td><td class="n"><b>${fmt(r.kp-r.kb)}</b></td></tr>`).join("")}</tbody>
-    <tfoot><tr><td>JUMLAH s.d. ${BLN[k-1]}</td><td class="n">${fmt(A.pk)}</td><td class="n">${fmt(A.bk)}</td><td class="n">${fmt(A.sel)}</td><td></td><td></td><td></td></tr></tfoot></table></div>`;
+    <tbody>${rows.slice(0,k).map(r=>{ const c = f => RG.attr({apa:"g_bulan", i:r.i, f}); return `<tr><td ${c("sel")}>${r.n}</td><td class="n" ${c("pend")}>${fmt(r.p)}</td><td class="n" ${c("bel")}>${fmt(r.b)}</td><td class="n" ${c("sel")} style="color:${r.s>=0?"#1a7f37":"#b42318"}">${fmt(r.s)}</td><td class="n" ${c("kp")}>${fmt(r.kp)}</td><td class="n" ${c("kb")}>${fmt(r.kb)}</td><td class="n" ${c("ks")}><b>${fmt(r.kp-r.kb)}</b></td></tr>`; }).join("")}</tbody>
+    <tfoot><tr><td>JUMLAH s.d. ${BLN[k-1]}</td><td class="n" ${RG.attr({apa:"g_sisi", ws:"pendapatan", fokus:"real", k})}>${fmt(A.pk)}</td><td class="n" ${RG.attr({apa:"g_sisi", ws:"belanja", fokus:"real", k})}>${fmt(A.bk)}</td><td class="n" ${RG.attr({apa:"g_selisih", k})}>${fmt(A.sel)}</td><td></td><td></td><td></td></tr></tfoot></table></div>`;
   } else if (tab === "mandiri"){
     isi = `<div class="flag"><b>⚠ Keputusan terbuka — definisi kemandirian belum ditetapkan.</b> Rumus di bawah hanya <i>placeholder</i> dari wireframe (Pendapatan ÷ Belanja × 100%). Jangan dipakai sebagai angka resmi sebelum rumusnya (mis. pendapatan fungsional vs total belanja, atau memasukkan pendapatan APBD) diputuskan.</div>
-    <div class="kpi5"><div class="card kpi"><div class="l">Pendapatan ÷ Belanja (placeholder), Januari–${BLN[k-1]}</div><div class="v">${A.bk?pct(A.pk/A.bk*100):"-"}</div><div class="s">${rp(A.pk)} ÷ ${rp(A.bk)}</div></div></div>
-    <div class="tw"><table><thead><tr><th class="nosort">Bulan</th><th class="n nosort">Bulanan</th><th class="n nosort">Kumulatif</th></tr></thead><tbody>${rows.slice(0,k).map(r=>`<tr><td>${r.n}</td><td class="n">${r.b>0?pct(r.p/r.b*100):"-"}</td><td class="n">${r.kb>0?pct(r.kp/r.kb*100):"-"}</td></tr>`).join("")}</tbody></table></div>`;
+    <div class="kpi5"><div class="card kpi" ${RG.attr({apa:"g_rasio", i:k-1, f:"kumulatif"})}><div class="l">Pendapatan ÷ Belanja (placeholder), Januari–${BLN[k-1]}</div><div class="v">${A.bk?pct(A.pk/A.bk*100):"-"}</div><div class="s">${rp(A.pk)} ÷ ${rp(A.bk)}</div></div></div>
+    <div class="tw"><table><thead><tr><th class="nosort">Bulan</th><th class="n nosort">Bulanan</th><th class="n nosort">Kumulatif</th></tr></thead><tbody>${rows.slice(0,k).map(r=>`<tr><td ${RG.attr({apa:"g_rasio", i:r.i, f:"bulanan"})}>${r.n}</td><td class="n" ${RG.attr({apa:"g_rasio", i:r.i, f:"bulanan"})}>${r.b>0?pct(r.p/r.b*100):"-"}</td><td class="n" ${RG.attr({apa:"g_rasio", i:r.i, f:"kumulatif"})}>${r.kb>0?pct(r.kp/r.kb*100):"-"}</td></tr>`).join("")}</tbody></table></div>`;
   } else {
     const pr = x=>{ const v=x.bulan, ytd=_kum(v,k), r3=v.slice(Math.max(0,k-3),k).slice().sort((a,c)=>a-c), med=r3.length%2?r3[(r3.length-1)/2]:(r3[r3.length/2-1]+r3[r3.length/2])/2;
       const kn = window.KINI, t = kn && kn.tgl[x===p?"pendapatan":"belanja"], sisa = t && +t.slice(5,7)===k ? kn.total[x===p?"pendapatan":"belanja"] : 0;   // v2.35.0
       return {ytd, linier: k?ytd/k*12:0, tren: ytd+med*(12-k)+sisa}; };
     const P = pr(p), Bq = pr(b);
+    const pj = (m, ...v) => ["pendapatan","belanja","selisih"].map((ws,i)=>`<td class="n" ${RG.attr({apa:"g_proy", m, ws, k})}>${v[i]}</td>`).join("");
     isi = `<div class="flag"><b>⚠ Keputusan terbuka — metode proyeksi pendapatan belum ditetapkan.</b> Angka di bawah memakai dua metode yang <i>sudah ada</i> di aplikasi untuk analisis per rekening (linier = realisasi ÷ jumlah bulan × 12; tren = realisasi + median 3 bulan terakhir × sisa bulan), diterapkan pada total kedua sisi. Ini bukan metode yang diputuskan untuk Gabungan, dan belum diuji pada pendapatan (pola penerimaan klaim berbeda dari belanja).</div>
     <div class="tw"><table><thead><tr><th class="nosort">Proyeksi 31 Desember</th><th class="n nosort">Pendapatan</th><th class="n nosort">Belanja</th><th class="n nosort">Selisih</th></tr></thead><tbody>
-      <tr><td>Realisasi s.d. ${BLN[k-1]}</td><td class="n">${fmt(P.ytd)}</td><td class="n">${fmt(Bq.ytd)}</td><td class="n">${fmt(P.ytd-Bq.ytd)}</td></tr>
-      <tr><td>Metode linier</td><td class="n">${fmt(Math.round(P.linier))}</td><td class="n">${fmt(Math.round(Bq.linier))}</td><td class="n"><b>${fmt(Math.round(P.linier-Bq.linier))}</b></td></tr>
-      <tr><td>Metode tren (median 3 bulan terakhir + sisa bulan data terakhir)</td><td class="n">${fmt(Math.round(P.tren))}</td><td class="n">${fmt(Math.round(Bq.tren))}</td><td class="n"><b>${fmt(Math.round(P.tren-Bq.tren))}</b></td></tr>
+      <tr><td>Realisasi s.d. ${BLN[k-1]}</td>${pj("real", fmt(P.ytd), fmt(Bq.ytd), fmt(P.ytd-Bq.ytd))}</tr>
+      <tr><td>Metode linier</td>${pj("linier", fmt(Math.round(P.linier)), fmt(Math.round(Bq.linier)), "<b>"+fmt(Math.round(P.linier-Bq.linier))+"</b>")}</tr>
+      <tr><td>Metode tren (median 3 bulan terakhir + sisa bulan data terakhir)</td>${pj("tren", fmt(Math.round(P.tren)), fmt(Math.round(Bq.tren)), "<b>"+fmt(Math.round(P.tren-Bq.tren))+"</b>")}</tr>
       ${gabDipakai()}
-      <tr><td>Target / Pagu</td><td class="n">${fmt(p.pagu)}</td><td class="n">${fmt(b.pagu)}</td><td class="n">${fmt(p.pagu-b.pagu)}</td></tr></tbody></table></div>`;
+      <tr><td>Target / Pagu</td>${pj("pagu", fmt(p.pagu), fmt(b.pagu), fmt(p.pagu-b.pagu))}</tr></tbody></table></div>`;
   }
   el.innerHTML = `<h2>Pendapatan vs Belanja — ${p.tahun}</h2>${gabPilihBulan()}<div class="tabseg">${tabs.map(([t,n])=>`<button class="${tab===t?"on":""}" onclick="G.tab='${t}';go('g_selisih')">${n}</button>`).join("")}</div>${isi}<div id="gabKas"></div>`;
   api("kas_posisi").then(r=>{ const box = $("#gabKas"), x = r && r.ok && r.kas; if (!box || !r || !r.ok) return;
     if (!x){ box.innerHTML = `<div class="note">Saldo awal tahun belum diisi, jadi angka di atas hanya selisih pendapatan − belanja, bukan saldo kas. Admin mengisinya di Proyeksi Akhir Tahun.</div>`; return; }
-    box.innerHTML = `<div class="card" style="margin-top:14px"><h3>Posisi kas dengan saldo awal ${x.tahun}: ${rp(x.awal)}</h3><div class="tw"><table><thead><tr>${["Bulan","Saldo awal bulan","Pendapatan","Belanja","Surplus/defisit","Saldo akhir bulan"].map((h,i)=>`<th class="${i?"n ":""}nosort">${h}</th>`).join("")}</tr></thead><tbody>${x.baris.map(r=>`<tr><td>${r.bulan}</td>${[r.awal,r.pend,r.bel,r.selisih,r.akhir].map(v=>`<td class="n">${v<0?"− ":""}${rp(Math.abs(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="note">Saldo awal = SiLPA ${x.tahun-1} isian admin.${x.sa_bku?` Baris saldo awal di BKU Penerimaan (${rp(x.sa_bku)}) tidak ditambahkan lagi.`:""}</div></div>`;
+    box.innerHTML = `<div class="card" style="margin-top:14px"><h3 ${RG.attr({apa:"g_kas", fokus:"awal"})}>Posisi kas dengan saldo awal ${x.tahun}: ${rp(x.awal)}</h3><div class="tw"><table><thead><tr>${["Bulan","Saldo awal bulan","Pendapatan","Belanja","Surplus/defisit","Saldo akhir bulan"].map((h,i)=>`<th class="${i?"n ":""}nosort">${h}</th>`).join("")}</tr></thead><tbody>${x.baris.map((r,i)=>`<tr><td>${r.bulan}</td>${[r.awal,r.pend,r.bel,r.selisih,r.akhir].map((v,j)=>`<td class="n" ${RG.attr({apa:"g_kasbln", i, f:["awal","pend","bel","selisih","akhir"][j]})}>${v<0?"− ":""}${rp(Math.abs(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="note">Saldo awal = SiLPA ${x.tahun-1} isian admin.${x.sa_bku?` Baris saldo awal di BKU Penerimaan (${rp(x.sa_bku)}) tidak ditambahkan lagi.`:""}</div></div>`;
   });
 }
 function gabAnalisis(el, A){

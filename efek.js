@@ -2,8 +2,8 @@
 "use strict";
 (function(){
   const KOTAK = ".card,.welcome,.ppcard,.eitem,.tn-kartu,.mjstatus>*,.banner,#jalan,#fbar,#infoData";
-  const AKSI = "a,button,input,select,textarea,label,summary,[onclick],[data-rinci],[role=button],.gklik,.mjklik,.klik,.lst,tr,.quadw,.pop";
-  const KLIK = "[onclick],[data-rinci],.gklik,.mjklik,.click,.tn-kartu";   // kotak yang seluruhnya bisa diklik
+  const AKSI = "a,button,input,select,textarea,label,summary,[onclick],[data-rinci],[data-rg],[role=button],.gklik,.mjklik,.klik,.lst,tr,.quadw,.pop";
+  const KLIK = "[onclick],[data-rinci],[data-rg],.gklik,.mjklik,.click,.tn-kartu";   // kotak yang seluruhnya bisa diklik
   const diam = matchMedia("(prefers-reduced-motion: reduce)");
   let teruskan = false, menunggu = false;
 

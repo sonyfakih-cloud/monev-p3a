@@ -2,7 +2,7 @@
    Hak tulis ditentukan server (aturan akses Supabase), bukan oleh halaman ini. */
 "use strict";
 (function(){
-  const VERSI = "2.38.1";
+  const VERSI = "2.39.0";
   const C = window.MONEV_CFG;
   const S = { token: null, segar: null, habis: 0, peran: null, user: null, gender: "pria", garam: "", w: null, no: 0, tunggu: {} };
   const email = u => `${u}@${C.domain}`;

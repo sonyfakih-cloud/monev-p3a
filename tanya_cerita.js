@@ -98,5 +98,13 @@
     b.innerHTML = `<span>🎬</span><div><b>Jelaskan jawaban ini</b><small>Cerita bergambar: analogi, hitungan, risiko, tindakan, dan cara mengingatnya</small></div>`;
     b.onclick = ()=>buka(j);
     sec.after(b);
+    /* v2.39.0: analogi berbahasa sehari-hari + animasi langsung di setiap jawaban, tanpa perlu membuka laci */
+    const d0 = j.data[0], [ik, , nama, an] = TEMA[j.tema] || TEMA.gabungan;
+    const teks = d0 ? tnNilai(d0.nilai, d0.u) : "", khusus = d0 && window.tlAnalogi ? tlAnalogi(d0.label, teks, d0.u) : null;
+    const [kIk, kAn] = khusus || [ik, an];
+    const kartu = document.createElement("div"); kartu.className = "tn-analogi";
+    kartu.innerHTML = `<div class="kepala"><span class="ikon">${kIk}</span><div><b>Gampangnya begini</b>${d0 ? `<p><b>${esc(d0.label)}: ${teks}.</b> ${esc(kAn)}</p>` : ""}<p>${esc(nama)}. ${esc(an)}</p></div></div>
+      ${window.ADEGAN ? (d0 ? ADEGAN.dariTanya(d0.label, d0.nilai, d0.u, teks) : ADEGAN.html({jenis:"koin", teks:j.nama})) : ""}`;
+    b.after(kartu); if (window.ADEGAN) ADEGAN.pasang(kartu);
   };
 })();
