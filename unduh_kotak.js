@@ -67,7 +67,7 @@ function ktkXlsx(kodes){
       M:{}, pct:w.pct, sisa:w.sisa, status:w.status, N:{}, L:ktkLangkah(k), top:M.topTx.map(t=>t.idx) };
     if (f){ X.fls = f.ls; X.fgu = f.gu; X.tx = S.tx.filter(t=>t.kode===k && isReal(t) && inPer(t)).map(t=>t.idx); X.ntx = S.tx.filter(t=>t.kode===k && isReal(t)).length;
       X.top5 = X.tx.map(i=>S.tx[i]).sort((x,y)=>amtT(y)-amtT(x)).slice(0,5).map(t=>t.idx); }
-    for (const q of ["real","ls","gu","n","aktif","k","rata","cv","median","ytd","recent","aktifYtd","metode","sisaBulan","proyLinier","proyTren","sisaPagu","kebutuhan","rataYtd","rasioKebutuhan","top3","top3Share","tren","parsial","serapanYtd","acuanYtd","proyPct","status","lonjakan","rendah","jeda"]) X.M[q] = M[q];
+    for (const q of ["real","ls","gu","n","aktif","k","rata","cv","median","ytd","recent","aktifYtd","metode","sisaBulan","proyLinier","proyTren","kini","sisaPagu","kebutuhan","rataYtd","rasioKebutuhan","top3","top3Share","tren","parsial","serapanYtd","acuanYtd","proyPct","status","lonjakan","rendah","jeda"]) X.M[q] = M[q];
     X.M.maksB = M.maks.bulan; X.M.maksV = M.maks.nilai; X.M.hutN = M.hutang.n; X.M.hutV = M.hutang.nilai;
     for (const q in N) X.N[q] = N[q];
     if (!rinci && M.tingkat < TKMAX()){

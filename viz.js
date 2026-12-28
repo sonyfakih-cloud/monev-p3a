@@ -118,7 +118,7 @@ function analisisRek(kode){
    </div>
    <div class="vgrid">
      <div class="card"><h3>${isPend()?"Penerimaan":"Belanja"} per bulan</h3><div class="sub">Area biru = periode terpilih · ▲ = lonjakan · ▼ = bulan sangat rendah · garis ungu = rata-rata</div>${chartBarBulan(M)}${isPend()?"":legend([{c:"#93b6c6",l:LT("ls")},{c:"#d9a9a0",l:LT("gu")}])}</div>
-     <div class="card"><h3>Kumulatif vs ${LT("pagu").toLowerCase()} & proyeksi</h3><div class="sub">Garis abu = acuan linier · garis ungu putus = proyeksi (${M.metode==="tren"?"median 3 bulan terakhir":M.metode+", tanpa ekstrapolasi"})</div>${chartKumulatif(M)}</div>
+     <div class="card"><h3>Kumulatif vs ${LT("pagu").toLowerCase()} & proyeksi</h3><div class="sub">Garis abu = acuan linier · garis ungu putus = proyeksi (${M.metode==="tren"?"median 3 bulan terakhir":M.metode+", tanpa ekstrapolasi"}${M.kini?" + sisa bulan data terakhir":""})</div>${chartKumulatif(M)}</div>
    </div>
    <div class="vgrid" style="grid-template-columns:${isPend()?"1fr":"1fr 1.3fr"}">
      ${isPend()?"":`<div class="card"><h3>Komposisi pembayaran</h3><div style="display:flex;gap:14px;align-items:center">${donut([{l:LT("ls"),v:M.ls,c:"#93b6c6"},{l:LT("gu"),v:M.gu,c:"#d9a9a0"}],170)}
@@ -134,7 +134,7 @@ function analisisRek(kode){
      ${acard("✅","Rekomendasi tindakan",N.rekomendasi,"g")}
    </div>
    ${anakH}
-   <p class="note">Metode: ${M.metode==="kontrak"?`belanja modal berbasis kontrak → proyeksi = realisasi s.d. ${sdTxt()}, tanpa ekstrapolasi.`:M.metode==="musiman"?`pola musiman (aktif ${M.aktifYtd} dari ${M.b} bulan) → proyeksi = realisasi s.d. ${sdTxt()}, tanpa ekstrapolasi.`:`proyeksi tren = realisasi s.d. ${sdTxt()} + median 3 bulan terakhir × ${M.sisaBulan} bulan tersisa.`} Lonjakan = bulan > 2× median bulan aktif. Pola: koefisien variasi bulanan. Proyeksi adalah perkiraan, bukan kepastian.</p>
+   <p class="note">Metode: ${M.metode==="kontrak"?`belanja modal berbasis kontrak → proyeksi = realisasi s.d. ${sdTxt()}, tanpa ekstrapolasi.`:M.metode==="musiman"?`pola musiman (aktif ${M.aktifYtd} dari ${M.b} bulan) → proyeksi = realisasi s.d. ${sdTxt()}, tanpa ekstrapolasi.`:`proyeksi tren = realisasi s.d. ${sdTxt()} + median 3 bulan terakhir × ${M.sisaBulan} bulan tersisa.`} ${M.kini?`Ditambah ${rp(M.kini)} yang masih diperkirakan dibukukan pada bulan data terakhir (BKU terbaru). `:""}Lonjakan = bulan > 2× median bulan aktif. Pola: koefisien variasi bulanan. Proyeksi adalah perkiraan, bukan kepastian.</p>
    <div style="display:flex;gap:8px"><button class="btn sm ghost" onclick="bukaKode('${M.kode}')">🧮 Lihat langkah perhitungan</button>${!isRinci(M.kode)&&M.tingkat<TKMAX()?`<button class="btn sm ghost" onclick="drillTurun('${M.kode}')">⤵ Telusuri ke tingkat ${M.tingkat+1}</button>`:""}${M.tingkat>1?`<button class="btn sm ghost" onclick="analisisRek('${parents(M.kode).slice(-1)[0]}')">⤴ Analisis induk ${parents(M.kode).slice(-1)[0]}</button>`:""}<button class="btn sm" onclick="eksporBanding('perbandingan_excel',['${M.kode}'])">⬇ Excel analisis</button><button class="btn sm ghost" onclick="eksporBanding('perbandingan_pdf',['${M.kode}'])">⬇ PDF analisis</button></div>`;
   openDrawer(head, body, true); countUp($("#dBody"));
 }

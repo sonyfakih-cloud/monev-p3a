@@ -47,6 +47,7 @@ function prdRender() {
   el.innerHTML = `
   <div class="alert warn" style="margin-bottom:12px"><b>Cara membaca.</b> Deret yang dipakai: ${I.bulan_awal} s.d. ${I.bulan_akhir} (${I.n_bulan} bulan lengkap; bulan berjalan ${tglID(I.tgl_ini).slice(3)} belum lengkap dan tidak dihitung).
    Prediksi memperkirakan <b>arus belanja yang akan dibukukan</b> (rupiah di BKU), bukan kebutuhan volume. Kuantil: <b>P10</b> skenario rendah · <b>P50</b> median · <b>P80</b> estimasi konservatif untuk anggaran · <b>P90</b> risiko tinggi · <b>P95</b> risiko sangat tinggi.
+   ${window.kiniPrediksi ? kiniPrediksi() : ""}
    ${R.tersaring ? `<br>Tampilan disaring ke rekening terpilih; interval tetap dikalibrasi dari seluruh rekening.` : ""}</div>
   <div id="prdAtas">${prdAtas(R, n)}</div>
   <div class="card" style="margin-top:14px"><h3>Prediksi per rekening</h3>${prdKontrol(R)}<div id="prdTabel">${prdTabel(R)}</div></div>

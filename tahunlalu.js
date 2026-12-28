@@ -326,7 +326,8 @@ function tlM(kode, th, grp){
   const rek = { kode: n.kode, nama: n.nama, pagu: th ? n.pagu1 : n.pagu0, ls, gu, lsY: ls, guY: gu };
   let txs = th ? S.tx : tlTx0(h);
   if (grp){ const set = new Set(grp.kodes); txs = txs.filter(t=>set.has(t.kode)).map(t=>({...t, kode: grp.kode})); }
-  const M = Biaya.metrik(rek, txs, 1, b, { tgl_akhir: T }, { a: y+"-01-01", b: T });
+  if (grp) rek.kodes = grp.kodes;
+  const M = Biaya.metrik(rek, txs, 1, b, { tgl_akhir: T, kini: window.kiniUntuk && kiniUntuk(T), kiniSemua: true }, { a: y+"-01-01", b: T });
   if (!M.nama) M.nama = M.kode; M.tingkat = grp ? 6 : Tingkat.tingkatKode(kode); M.th = th ? h.tahun_ini : h.tahun_lalu;
   M.rek = rek; M.real_th = n.real0_th;   // real_th: realisasi tahun lalu setahun penuh (hanya berarti untuk th=0)
   return TL.cache[key] = M;
@@ -470,7 +471,7 @@ function analisisRekTL(kode){
      <div class="card"><h3>Belanja per bulan ${a} (s.d. ${t0})</h3><div class="sub">Metode yang sama pada data ${a}</div>${chartBarBulan(M0, M0.rek)}${isPend()?"":legend([{c:"#93b6c6",l:"LS"},{c:"#d9a9a0",l:"UP/GU"}])}</div>
    </div>
    <div class="vgrid">
-     <div class="card"><h3>Kumulatif vs pagu & proyeksi ${b}</h3><div class="sub">garis ungu putus = proyeksi (${M1.metode==="tren"?"median 3 bulan terakhir":M1.metode+", tanpa ekstrapolasi"})</div>${chartKumulatif(M1)}</div>
+     <div class="card"><h3>Kumulatif vs pagu & proyeksi ${b}</h3><div class="sub">garis ungu putus = proyeksi (${M1.metode==="tren"?"median 3 bulan terakhir":M1.metode+", tanpa ekstrapolasi"}${M1.kini?" + sisa bulan data terakhir":""})</div>${chartKumulatif(M1)}</div>
      <div class="card"><h3>Kumulatif vs pagu & proyeksi ${a} (uji balik)</h3><div class="sub">Proyeksi pada ${t0}: ${rp(Math.round(u.proy))} · realisasi ${a} setahun sebenarnya ${rp(u.aktual)}${u.galat!==null?` · galat ${u.galat>=0?"+":"−"}${pct(Math.abs(u.galat)*100,1)}`:""}</div>${chartKumulatif(M0)}</div>
    </div>
    <div class="vgrid" style="grid-template-columns:${isPend()?"1fr":"1fr 1.3fr"}">

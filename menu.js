@@ -366,13 +366,14 @@ function gabSelisih(el, A){
     <div class="tw"><table><thead><tr><th class="nosort">Bulan</th><th class="n nosort">Bulanan</th><th class="n nosort">Kumulatif</th></tr></thead><tbody>${rows.slice(0,k).map(r=>`<tr><td>${r.n}</td><td class="n">${r.b>0?pct(r.p/r.b*100):"-"}</td><td class="n">${r.kb>0?pct(r.kp/r.kb*100):"-"}</td></tr>`).join("")}</tbody></table></div>`;
   } else {
     const pr = x=>{ const v=x.bulan, ytd=_kum(v,k), r3=v.slice(Math.max(0,k-3),k).slice().sort((a,c)=>a-c), med=r3.length%2?r3[(r3.length-1)/2]:(r3[r3.length/2-1]+r3[r3.length/2])/2;
-      return {ytd, linier: k?ytd/k*12:0, tren: ytd+med*(12-k)}; };
+      const kn = window.KINI, t = kn && kn.tgl[x===p?"pendapatan":"belanja"], sisa = t && +t.slice(5,7)===k ? kn.total[x===p?"pendapatan":"belanja"] : 0;   // v2.35.0
+      return {ytd, linier: k?ytd/k*12:0, tren: ytd+med*(12-k)+sisa}; };
     const P = pr(p), Bq = pr(b);
     isi = `<div class="flag"><b>⚠ Keputusan terbuka — metode proyeksi pendapatan belum ditetapkan.</b> Angka di bawah memakai dua metode yang <i>sudah ada</i> di aplikasi untuk analisis per rekening (linier = realisasi ÷ jumlah bulan × 12; tren = realisasi + median 3 bulan terakhir × sisa bulan), diterapkan pada total kedua sisi. Ini bukan metode yang diputuskan untuk Gabungan, dan belum diuji pada pendapatan (pola penerimaan klaim berbeda dari belanja).</div>
     <div class="tw"><table><thead><tr><th class="nosort">Proyeksi 31 Desember</th><th class="n nosort">Pendapatan</th><th class="n nosort">Belanja</th><th class="n nosort">Selisih</th></tr></thead><tbody>
       <tr><td>Realisasi s.d. ${BLN[k-1]}</td><td class="n">${fmt(P.ytd)}</td><td class="n">${fmt(Bq.ytd)}</td><td class="n">${fmt(P.ytd-Bq.ytd)}</td></tr>
       <tr><td>Metode linier</td><td class="n">${fmt(Math.round(P.linier))}</td><td class="n">${fmt(Math.round(Bq.linier))}</td><td class="n"><b>${fmt(Math.round(P.linier-Bq.linier))}</b></td></tr>
-      <tr><td>Metode tren (median 3 bulan terakhir)</td><td class="n">${fmt(Math.round(P.tren))}</td><td class="n">${fmt(Math.round(Bq.tren))}</td><td class="n"><b>${fmt(Math.round(P.tren-Bq.tren))}</b></td></tr>
+      <tr><td>Metode tren (median 3 bulan terakhir + sisa bulan data terakhir)</td><td class="n">${fmt(Math.round(P.tren))}</td><td class="n">${fmt(Math.round(Bq.tren))}</td><td class="n"><b>${fmt(Math.round(P.tren-Bq.tren))}</b></td></tr>
       ${gabDipakai()}
       <tr><td>Target / Pagu</td><td class="n">${fmt(p.pagu)}</td><td class="n">${fmt(b.pagu)}</td><td class="n">${fmt(p.pagu-b.pagu)}</td></tr></tbody></table></div>`;
   }

@@ -21,7 +21,8 @@ function t3M(h, kode, t, grp) {
   const n = grp || t3Node(h, kode), y = n.y[t], T = t3Tgl(h, t);
   if (!grp && n.kelompok) grp = n;
   const rek = { kode: n.kode, nama: n.nama, pagu: y.pagu, ls: y.mls, gu: y.mgu, lsY: y.mls, guY: y.mgu };
-  const M = Biaya.metrik(rek, [], 1, t3Bln(h, t), { tgl_akhir: T }, { a: t + "-01-01", b: T });
+  if (grp) rek.kodes = grp.kodes;
+  const M = Biaya.metrik(rek, [], 1, t3Bln(h, t), { tgl_akhir: T, kini: window.kiniUntuk && kiniUntuk(T), kiniSemua: true }, { a: t + "-01-01", b: T });
   if (!M.nama) M.nama = M.kode;
   M.tingkat = grp ? 6 : Tingkat.tingkatKode(kode); M.th = t; M.rek = rek; M.y = y;
   return TL.cache[key] = M;
@@ -265,7 +266,7 @@ function analisisRek3(kode) {
    <div class="vgrid">${ys.map(t => `<div class="card"><h3>Belanja per bulan ${t}${t === ini ? ` (s.d. ${t1.slice(0, 5)})` : ""}</h3><div class="sub">Metode yang sama pada data ${t}</div>${chartBarBulan(Ms[t], Ms[t].rek)}</div>`).join("")}</div>
    <div class="card" style="margin-top:12px"><h3>Angka per tahun</h3><div class="tw" style="max-height:none"><table><thead><tr><th class="nosort">Tahun</th><th class="n nosort">Pagu</th><th class="n nosort">Realisasi s.d. setara</th><th class="n nosort">Realisasi setahun</th><th class="n nosort">Serapan</th><th class="n nosort">Bayar kewajiban lalu</th><th class="nosort">Status (metode tren)</th></tr></thead><tbody>
     ${ys.map(t => { const y = n.y[t], m = Ms[t]; return `<tr><td><b>${t}</b></td><td class="n">${fmt(y.pagu)}</td><td class="n">${fmt(y.real)}</td><td class="n">${y.real_th !== null ? fmt(y.real_th) : "-"}</td><td class="n">${y.serap !== null ? pct(y.serap * 100) : "-"}</td><td class="n">${fmt(y.kw)}</td><td>${tlStatusPill(m.status)}</td></tr>`; }).join("")}</tbody></table></div></div>
-   <div class="card" style="margin-top:12px"><h3>Kumulatif vs pagu & proyeksi ${ini}</h3><div class="sub">garis ungu putus = proyeksi (${M.metode === "tren" ? "median 3 bulan terakhir" : M.metode + ", tanpa ekstrapolasi"})</div>${chartKumulatif(M)}</div>
+   <div class="card" style="margin-top:12px"><h3>Kumulatif vs pagu & proyeksi ${ini}</h3><div class="sub">garis ungu putus = proyeksi (${M.metode === "tren" ? "median 3 bulan terakhir" : M.metode + ", tanpa ekstrapolasi"}${M.kini ? " + sisa bulan data terakhir" : ""})</div>${chartKumulatif(M)}</div>
    <div class="agrid">${acard("🔁", "Tren antar tahun", [`Realisasi s.d. tanggal setara: ${ys.map(t => `${t} <b>${t3Rp(n.y[t].real)}</b>`).join(" → ")}; ${n.g.map((g, j) => `${ys[j]}→${ys[j + 1]} ${t3Pct(g)}`).join(", ")}; CAGR ${t3Pct(n.cagr)}; arah: ${esc(n.arah)}.`,
         ...(n.status && Object.values(n.status).some(s => s === "nama") ? [`Kode pindah antar tahun (nama sama): ${Object.entries(n.asal).map(([t, a]) => `${t}: ${esc(a.join(", ") || "-")}`).join("; ")}.`] : []),
         ...(grp ? [`Kelompok banding: gabungan ${esc(n.kodes.join(" + "))}${n.asal ? "; asal " + Object.entries(n.asal).map(([t, a]) => `${t}: ${esc(a.join(", ") || "-")}`).join("; ") : ""}. Isi rekening ini pindah kode antar tahun, jadi hanya sebanding sebagai gabungan.`] : []),

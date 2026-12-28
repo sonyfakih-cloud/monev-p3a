@@ -35,7 +35,11 @@
     const metode = rek.kode.startsWith("5.2") ? "kontrak" : aktifYtd * 2 < b ? "musiman" : "tren";
     const sisaBulan = 12 - b;
     const proyLinier = ytd / b * 12;
-    const proyTren = metode === "tren" ? ytd + recent * sisaBulan : ytd;
+    // v2.35.0: meta.kini = {kode rinci: yang masih diperkirakan pada bulan data terakhir}; dipakai bila periode memuat tanggal data
+    let kini = 0;
+    if (meta && meta.kini && meta.tgl_akhir && +meta.tgl_akhir.slice(5, 7) === b && (!tgl || tgl.b >= meta.tgl_akhir))
+      for (const k in meta.kini) if ((rek.kodes || [rek.kode]).some(q => k === q || k.startsWith(q + ".")) && (meta.kiniSemua || typeof inPick !== "function" || inPick(k))) kini += meta.kini[k];
+    const proyTren = (metode === "tren" ? ytd + recent * sisaBulan : ytd) + kini;
     const pagu = rek.pagu;
     const sisaPagu = pagu - ytd;
     const kebutuhan = sisaBulan > 0 ? sisaPagu / sisaBulan : null;
@@ -60,7 +64,7 @@
       : (pp > 1 ? "Risiko melampaui pagu" : pp >= 0.95 ? "Tepat sasaran" : pp >= 0.85 ? "Berpotensi sisa kecil" : "Berpotensi sisa besar");
     return { kode: rek.kode, nama: rek.nama, pagu, a, b, k, real, ls, gu, n: tp.length, aktif, rata: mean, sd, cv,
       maks: { bulan: maksB, nilai: Math.max(maksV, 0) }, median, lonjakan, rendah, jeda, ytd, recent, aktifYtd, metode, sisaBulan,
-      proyLinier, proyTren, sisaPagu, kebutuhan, rataYtd, rasioKebutuhan, hutang, top3, topTx: top,
+      proyLinier, proyTren, kini, sisaPagu, kebutuhan, rataYtd, rasioKebutuhan, hutang, top3, topTx: top,
       top3Share: real > 0 ? top3 / real : null, tren, parsial,
       serapanPeriode: pagu ? real / pagu * 100 : null, serapanYtd: pagu ? ytd / pagu * 100 : null,
       tglAkhir: akhir ? akhir.split("-").reverse().join("/") : null, tgl: tgl || null,
@@ -97,7 +101,7 @@
     if (M.rendah.length) o.anomali.push(`Bulan sangat rendah (di bawah ¼ median): ${M.rendah.map(m => `${BLN[m - 1]} ${fRp(M.v[m - 1])}`).join(", ")}.`);
     if (M.jeda.length) o.anomali.push(`Tidak ada penerimaan di ${M.jeda.map(m => BLN[m - 1]).join(", ")} padahal bulan sebelum dan sesudahnya ada. Periksa apakah ada penerimaan yang belum dicatat atau digeser ke bulan lain.`);
     if (!o.anomali.length) o.anomali.push("Tidak terdeteksi lonjakan atau jeda penerimaan pada periode ini.");
-    if (M.parsial) o.anomali.push(`Data ${BLN[M.b - 1]} belum sebulan penuh (dihitung s.d. ${M.tglAkhir || "tanggal terakhir"}), jadi angka bulan ini dan proyeksinya cenderung terlalu rendah.`);
+    if (M.parsial) o.anomali.push(`Data ${BLN[M.b - 1]} belum sebulan penuh (dihitung s.d. ${M.tglAkhir || "tanggal terakhir"}), ` + (M.kini ? `jadi angka bulan ini belum lengkap. Proyeksi sudah menambahkan ${fRp(M.kini)} yang masih diperkirakan dibukukan.` : "jadi angka bulan ini dan proyeksinya cenderung terlalu rendah."));
     if (M.pagu) {
       const gap = M.serapanYtd - M.acuanYtd;
       o.laju.push(`Capaian s.d. ${sdTxt(M)}: <b>${fP(M.serapanYtd)}</b> dari target ${fRp(M.pagu)}, dengan acuan waktu ${fP(M.acuanYtd)}. Posisinya ${gap >= 0 ? "di atas" : "di bawah"} acuan sebesar ${fP(Math.abs(gap))} poin.`);
@@ -106,6 +110,7 @@
           ? `Sisa target ${fRp(M.sisaPagu)} untuk ${M.sisaBulan} bulan tersisa berarti perlu ${fRp(M.kebutuhan)} per bulan, sedangkan rata-rata sejak Januari ${fRp(M.rataYtd)} per bulan${M.rasioKebutuhan !== null ? ` (${M.rasioKebutuhan.toFixed(2).replace(".", ",")}× rata-rata)` : ""}.`
           : `Target sudah terlampaui ${fRp(-M.sisaPagu)} dan masih ada ${M.sisaBulan} bulan tersisa.`);
       } else o.laju.push(`Periode sudah sampai Desember. ${M.sisaPagu > 0 ? "Sisa target" : "Kelebihan dari target"} akhir ${fRp(Math.abs(M.sisaPagu))}.`);
+      if (M.kini) o.proyeksi.push(`BKU terbaru: selain yang sudah tercatat, masih diperkirakan ${fRp(M.kini)} pada bulan data terakhir. Angka proyeksi sudah memuatnya: <b>${fRp(M.proyTren)}</b> (${fP(M.proyPct)} target).`);
       if (M.sisaBulan > 0) {
         if (M.metode === "musiman") o.proyeksi.push(`Penerimaan hanya terjadi di ${M.aktifYtd} dari ${M.b} bulan sejak Januari (pola musiman/sekali terima), jadi laju bulanan tidak diekstrapolasi. Proyeksi = realisasi s.d. ${sdTxt(M)}: <b>${fRp(M.proyTren)}</b> (${fP(M.proyPct)} target).`);
         else o.proyeksi.push(`Proyeksi akhir tahun dengan laju median 3 bulan terakhir (${fRp(M.recent)}/bulan): <b>${fRp(M.proyTren)}</b> (${fP(M.proyPct)} target). Dengan rata-rata linier sejak Januari: ${fRp(M.proyLinier)} (${fP(M.proyLinier / M.pagu * 100)}).`);
@@ -146,19 +151,20 @@
     if (M.jeda.length) o.anomali.push(`Tidak ada belanja di ${M.jeda.map(m => BLN[m - 1]).join(", ")} padahal bulan sebelum dan sesudahnya ada. Untuk belanja rutin, ini biasanya tagihan yang tertunda lalu dibayar menumpuk.`);
     if (M.hutang.n) o.anomali.push(`${M.hutang.n} transaksi (${fRp(M.hutang.nilai)}, ${fP(M.hutang.nilai / M.real * 100)}) memuat kata “HUTANG” di uraian, indikasi pembayaran kewajiban periode sebelumnya. Bagian ini membebani pagu tahun berjalan tanpa menambah layanan tahun ini.`);
     if (!o.anomali.length) o.anomali.push("Tidak terdeteksi lonjakan, jeda, atau pembayaran utang pada periode ini.");
-    if (M.parsial) o.anomali.push(`Data ${BLN[M.b - 1]} belum sebulan penuh (dihitung s.d. ${M.tglAkhir || "tanggal terakhir"}), jadi angka bulan ini dan proyeksinya cenderung terlalu rendah.`);
+    if (M.parsial) o.anomali.push(`Data ${BLN[M.b - 1]} belum sebulan penuh (dihitung s.d. ${M.tglAkhir || "tanggal terakhir"}), ` + (M.kini ? `jadi angka bulan ini belum lengkap. Proyeksi sudah menambahkan ${fRp(M.kini)} yang masih diperkirakan dibukukan.` : "jadi angka bulan ini dan proyeksinya cenderung terlalu rendah."));
     if (M.pagu) {
       const gap = M.serapanYtd - M.acuanYtd;
       o.laju.push(`Serapan s.d. ${sdTxt(M)}: <b>${fP(M.serapanYtd)}</b> dari pagu ${fRp(M.pagu)}, dengan acuan waktu ${fP(M.acuanYtd)}. Posisinya ${gap >= 0 ? "di atas" : "di bawah"} acuan sebesar ${fP(Math.abs(gap))} poin.`);
       if (M.sisaBulan > 0) {
         o.laju.push(`Sisa pagu ${fRp(M.sisaPagu)} untuk ${M.sisaBulan} bulan tersisa berarti perlu ${fRp(M.kebutuhan)} per bulan, sedangkan rata-rata historis ${fRp(M.rataYtd)} per bulan${M.rasioKebutuhan !== null ? ` (${M.rasioKebutuhan.toFixed(2).replace(".", ",")}× laju saat ini)` : ""}.`);
       } else o.laju.push(`Periode sudah sampai Desember. Sisa pagu akhir ${fRp(M.sisaPagu)}.`);
+      if (M.kini) o.proyeksi.push(`BKU terbaru: selain yang sudah tercatat, masih diperkirakan ${fRp(M.kini)} pada bulan data terakhir (pembayaran berkala yang belum muncul dan belanja sesudah tanggal data). Angka proyeksi sudah memuatnya: <b>${fRp(M.proyTren)}</b> (${fP(M.proyPct)} pagu).`);
       if (M.sisaBulan > 0) {
         if (M.metode === "kontrak") o.proyeksi.push(`Belanja modal dibayar per termin kontrak, jadi laju bulanan tidak bisa diekstrapolasi (uji balik pada data ini: ekstrapolasi meleset jauh). Proyeksi = realisasi s.d. ${sdTxt(M)}: <b>${fRp(M.proyTren)}</b> (${fP(M.proyPct)} pagu). Sisa ${fRp(M.sisaPagu)} hanya akan terserap bila ada kontrak/termin yang masih dijadwalkan: cocokkan dengan daftar kontrak PPK.`);
         else if (M.metode === "musiman") o.proyeksi.push(`Belanja hanya terjadi di ${M.aktifYtd} dari ${M.b} bulan sejak Januari (pola musiman atau sekali bayar, mis. THR, gaji ke-13, kontrak tahunan), jadi laju bulanan tidak diekstrapolasi. Proyeksi = realisasi s.d. ${sdTxt(M)}: <b>${fRp(M.proyTren)}</b> (${fP(M.proyPct)} pagu). Tambahkan sendiri pembayaran musiman yang masih dijadwalkan.`);
         else o.proyeksi.push(`Proyeksi akhir tahun dengan laju median 3 bulan terakhir (${fRp(M.recent)}/bulan): <b>${fRp(M.proyTren)}</b> (${fP(M.proyPct)} pagu). Dengan rata-rata linier sejak Januari: ${fRp(M.proyLinier)} (${fP(M.proyLinier / M.pagu * 100)}).`);
         o.proyeksi.push(M.proyTren > M.pagu ? `Proyeksi melampaui pagu: <b>kekurangan ${fRp(M.proyTren - M.pagu)}</b>.` : `Potensi tidak terserap (sisa) di akhir tahun: <b>${fRp(M.pagu - M.proyTren)}</b>.`);
-      } else o.proyeksi.push(`Realisasi akhir tahun ${fRp(M.ytd)} (${fP(M.serapanYtd)}).`);
+      } else o.proyeksi.push(M.kini ? `Perkiraan akhir tahun ${fRp(M.proyTren)}: tercatat ${fRp(M.ytd)} ditambah ${fRp(M.kini)}.` : `Realisasi akhir tahun ${fRp(M.ytd)} (${fP(M.serapanYtd)}).`);
       o.risiko.push(`Status: <b>${M.status}</b>.`);
       if (M.status === "Risiko melampaui pagu") o.risiko.push("Jika laju belanja dipertahankan, pagu akan habis sebelum Desember. Komitmen/kontrak yang sudah berjalan bisa tidak terbayar tanpa pergeseran anggaran.");
       if (M.status === "Berpotensi sisa besar") o.risiko.push(`Proyeksi hanya ${fP(M.proyPct)} pagu. Sisa anggaran yang besar menandakan perencanaan terlalu tinggi atau kegiatan/pengadaan terlambat, dan menjadi temuan efektivitas anggaran.`);
