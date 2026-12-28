@@ -2,7 +2,7 @@
    Hak tulis ditentukan server (aturan akses Supabase), bukan oleh halaman ini. */
 "use strict";
 (function(){
-  const VERSI = "2.36.0";
+  const VERSI = "2.37.0";
   const C = window.MONEV_CFG;
   const S = { token: null, segar: null, habis: 0, peran: null, user: null, gender: "pria", garam: "", w: null, no: 0, tunggu: {} };
   const email = u => `${u}@${C.domain}`;
@@ -33,7 +33,7 @@
     const r = await fetch(`${C.url}/storage/v1/object/${C.bucket}/${path}`, { method: "POST", headers: await kepala({ "Content-Type": tipe, "x-upsert": "true" }), body: bytes });
     if (!r.ok) throw new Error(`Server menolak unggahan (${r.status}): ${(await r.text()).slice(0, 200)}`);
   }
-  /* v2.36.0: antrean di halaman. Mesin hitung satu jalur, jadi permintaan dari layar didahulukan daripada pekerjaan latar. */
+  /* v2.37.0: antrean di halaman. Mesin hitung satu jalur, jadi permintaan dari layar didahulukan daripada pekerjaan latar. */
   const antre = []; let sedang = null;
   const LATAR = new Set(["sisa_kini", "mj_status", "peringatan_rinci", "peringatan_berjalan"]);
   function kerja(cmd, data, latar){
@@ -65,7 +65,7 @@
     if (n) el.textContent = `\u23F3 Menyiapkan analisis di latar belakang (tersisa ${n})`;
   }
 
-  /* v2.36.0: hasil hitungan akun baca (monevp3a) disimpan terenkripsi di peramban ini, supaya login berikutnya tidak menghitung ulang.
+  /* v2.37.0: hasil hitungan akun baca (monevp3a) disimpan terenkripsi di peramban ini, supaya login berikutnya tidak menghitung ulang.
      Hanya akun baca: datanya tidak bisa berubah dari halaman. Kuncinya gabungan versi, isi terbitan, dan tanggal hari ini. */
   const SIMPAN = new Set(["sisa_kini", "mj_status", "peringatan_rinci", "peringatan_berjalan", "tanya_daftar", "tanya_jawab", "mj_halaman"]);
   const H = { kunci: null, awalan: "", ws: "belanja", terpakai: false };
@@ -227,7 +227,7 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) cekVersi(); });
   cekVersi();
-  /* v2.36.0: muat mesin selagi pengguna mengetik kata sandi; menunggu halaman selesai tampil supaya layar masuk tidak ikut melambat */
+  /* v2.37.0: muat mesin selagi pengguna mengetik kata sandi; menunggu halaman selesai tampil supaya layar masuk tidak ikut melambat */
   const awalMesin = () => kerja("siapkan").catch(() => {});
   if (document.readyState === "complete") awalMesin(); else window.addEventListener("load", awalMesin, { once: true });
 

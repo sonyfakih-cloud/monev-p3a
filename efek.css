@@ -1,0 +1,23 @@
+/* v2.37.0: bayangan berlapis pada kotak, naik saat disentuh, goyang "Jeli" saat diklik (efek.js) */
+:root{--kt1:0 1px 2px rgba(20,50,90,.10),0 4px 10px -2px rgba(20,50,90,.10),0 14px 28px -10px rgba(20,50,90,.22);
+ --kt2:0 2px 4px rgba(20,50,90,.10),0 10px 18px -4px rgba(20,50,90,.14),0 26px 44px -12px rgba(20,50,90,.30)}
+:where(.card,.welcome,.ppcard,.eitem,.mjstatus>*){position:relative}
+:is(.card,.welcome,.ppcard,.eitem,.mjstatus>*){box-shadow:var(--kt1);transition:translate .22s ease,box-shadow .22s ease;-webkit-tap-highlight-color:transparent}
+.banner,#fbar,#infoData{box-shadow:var(--kt1)}
+.tn-kartu{box-shadow:var(--kt1)}
+/* gradasi tipis dan garis aksen pastel di bawah kotak */
+:is(.card,.welcome):not(.hero .card){background-image:linear-gradient(180deg,transparent 60%,rgba(147,182,198,.07))}
+:is(.card,.welcome)::before{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px;background:var(--kt-aksen,#93b6c6);opacity:.75;pointer-events:none;transition:left .25s,right .25s,opacity .25s}
+.card:nth-child(5n+2){--kt-aksen:#d8b4ae}.card:nth-child(5n+3){--kt-aksen:#a8c8bd}.card:nth-child(5n+4){--kt-aksen:#e6d3a8}
+@media (hover:hover){
+ :is(.card,.welcome,.ppcard,.eitem,.mjstatus>*):hover{translate:0 -4px;box-shadow:var(--kt2);z-index:1}
+ :is(.card,.welcome):hover::before{left:8px;right:8px;opacity:1}
+ /* kursor di kotak dalam: kotak luar tidak ikut naik */
+ :is(.card,.welcome):has(:is(.card,.ppcard,.eitem):hover){translate:0 0;box-shadow:var(--kt1)}
+}
+:is(.card,.ppcard,.eitem,.mjstatus>*):active{translate:0 -1px}
+/* tema gelap membalik warna halaman: bayangan akan jadi pendar, jadi diganti garis tepi */
+html.gelap :is(.card,.welcome,.ppcard,.eitem,.mjstatus>*,.banner,#fbar,#infoData,.tn-kartu){box-shadow:none}
+html.gelap :is(.card,.welcome){outline:1px solid #d5dde6;outline-offset:-1px}
+@media (prefers-reduced-motion:reduce){:is(.card,.welcome,.ppcard,.eitem,.mjstatus>*),:is(.card,.welcome)::before{transition:none;translate:none!important}}
+@media print{:is(.card,.welcome)::before{display:none}}
