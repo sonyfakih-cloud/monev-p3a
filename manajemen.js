@@ -48,6 +48,7 @@
       else if (b.t === "pola_saring"){ tutup(); h += polaHtml(b); }
       else if (b.t === "arus_saring"){ tutup(); h += arusSaringHtml(b); }
       else if (b.t === "grafik_tahun") h += grafikTahun(b);
+      else if (b.t === "dw_kelompok"){ tutup(); h += kelompokHtml(b); }
       else if (b.t === "sk_saring"){ tutup(); h += window.SALDOKAS.saring(b); }
       else if (b.t === "sk_grafik"){ tutup(); h += window.SALDOKAS.grafik(b); }
       else if (b.t === "koreksi_hutang" && bolehUbah()) h += `<form class="card mjform mjas" id="mjKh">
@@ -59,6 +60,71 @@
     });
     tutup();
     return h + (tabBuka ? "</div>" : "");
+  }
+  /* ---- v2.40.0: klasifikasi (seragam/resmi) dan pemilih rekening tiap kelompok biaya */
+  const KB = { data:null, draf:null, tampil:null, grup:"bhp", cari:"", buka:false, pakai:false };
+  const kbBeda = () => KB.data.rek.some(r => KB.draf[r[0]] !== r[2]) || KB.tampil.join() !== KB.data.tampil.join();
+  function kelompokHtml(b){
+    KB.data = b; KB.draf = Object.fromEntries(b.rek.map(r => [r[0], r[2]])); KB.tampil = b.tampil.slice(); KB.cari = "";
+    const n = b.rek.filter(r => r[2] !== r[3]).length;
+    return `<div class="card kb"><div class="kbatas">
+      <div class="kbmode" role="group" aria-label="Cara mengelompokkan">${[["seragam","Klasifikasi seragam " + b.th],["resmi","Resmi tiap tahun"]].map(([k,t]) => `<button type="button" data-kbmode="${k}" class="${b.mode===k?"on":""}" aria-pressed="${b.mode===k}">${t}</button>`).join("")}</div>
+      ${n ? `<span class="pill p-warn">${n} rekening dipindah</span>` : ""}
+      ${bolehUbah() ? `<button type="button" class="btn sm ghost" id="kbAtur" aria-expanded="${KB.buka}">⚙ Atur rekening tiap kelompok</button>` : ""}</div>
+      <div id="kbPanel" ${KB.buka && bolehUbah() ? "" : "hidden"}></div></div>`;
+  }
+  function kbNama(k){ return KB.data.grup.find(g => g.k === k).nama; }
+  function kbPanel(){
+    const g = KB.data.grup.find(x => x.k === KB.grup), jml = k => KB.data.rek.filter(r => KB.draf[r[0]] === k).length;
+    return `<div class="kbgrup">${KB.data.grup.map(x => `<button type="button" data-kbgrup="${x.k}" class="${x.k===KB.grup?"on":""}">${x.ikon} ${esc(x.nama)} <small>${jml(x.k)}</small></button>`).join("")}</div>
+      <p class="muted kbket">Centang = masuk <b>${esc(g.nama)}</b>. Satu rekening hanya ada di satu kelompok, jadi tidak terhitung dua kali. Pilihan berlaku juga untuk tahun-tahun lalu lewat konversi kode. Centang yang dilepas kembali ke kelompok bawaannya, atau ke "lainnya" bila ini kelompok bawaannya.</p>
+      ${g.tetap ? "" : `<label class="kbtampil"><input type="checkbox" id="kbTampil" ${KB.tampil.includes(g.k)?"checked":""}> Tampilkan ${esc(g.nama)} sebagai baris sendiri di Ringkasan Pimpinan</label>`}
+      <input type="search" id="kbCari" class="kbcari" placeholder="Cari nama atau kode rekening, mis. kimia" aria-label="Cari rekening" value="${esc(KB.cari)}">
+      <div class="kbdaftar" id="kbDaftar">${kbDaftar()}</div>
+      <div class="kbaksi"><button type="button" class="btn sm" id="kbSimpan" ${kbBeda()?"":"disabled"}>Simpan</button>
+        <button type="button" class="btn sm ghost" id="kbAwal">Kembalikan bawaan</button>
+        <span class="muted" id="kbStatus">${kbBeda() ? "Ada perubahan yang belum disimpan." : "Pejabat melihat perubahan sesudah Anda menekan Terbitkan ke pejabat."}</span></div>`;
+  }
+  function kbDaftar(){
+    const q = KB.cari.trim().toLowerCase(), cocok = KB.data.rek.filter(r => !q || (r[0] + " " + r[1]).toLowerCase().includes(q));
+    cocok.sort((a,b) => (KB.draf[b[0]] === KB.grup) - (KB.draf[a[0]] === KB.grup));
+    if (!cocok.length) return `<p class="muted">Tidak ada rekening yang cocok.</p>`;
+    return cocok.map(r => { const k = KB.draf[r[0]], di = k === KB.grup;
+      return `<label class="kbrek"><input type="checkbox" data-kbrek="${esc(r[0])}" ${di?"checked":""} ${di && KB.grup === "luar" && r[3] === "luar" ? "disabled" : ""}>
+        <span><b>${esc(r[1])}</b><small>${esc(r[0])}${di ? "" : ` · sekarang di ${esc(kbNama(k))}`}${k !== r[3] ? ` · <em>dipindah dari ${esc(kbNama(r[3]))}</em>` : ""}</small></span>
+        <span class="kbrp"><b>${esc(r[4])}</b><small>${KB.data.prev ? `${KB.data.prev}: ${esc(r[5])}` : ""}</small></span></label>`; }).join("");
+  }
+  function kelompokPasang(el, p){
+    const kartu = el.querySelector(".kb"); if (!kartu) return;
+    const panel = kartu.querySelector("#kbPanel");
+    const gambar = () => { const d = panel.querySelector("#kbDaftar"), y = d ? d.scrollTop : 0; panel.innerHTML = kbPanel(); panel.querySelector("#kbDaftar").scrollTop = y; };
+    const simpan = async (pindah, tampil, pesan) => {
+      loading(true, "Menyimpan kelompok dan menghitung ulang…");
+      try{
+        const r = await api("mj_ubah", "kelompok_biaya", { pindah, tampil });
+        if (!r || !r.ok) return alertBox("Belum disimpan", r && r.error || "Tidak diketahui");
+        toast(pesan, 6000); await render(p);
+      } finally{ loading(false); }
+    };
+    if (!panel.hidden) gambar();
+    kartu.onclick = e => {
+      const t = e.target.closest("button"); if (!t) return;
+      if (t.dataset.kbmode){ if (t.dataset.kbmode !== KB.data.mode){ MJ.opsi.biaya = t.dataset.kbmode; render(p); } }
+      else if (t.id === "kbAtur"){ KB.buka = panel.hidden; panel.hidden = !panel.hidden; t.setAttribute("aria-expanded", KB.buka); if (KB.buka) gambar(); }
+      else if (t.dataset.kbgrup){ KB.grup = t.dataset.kbgrup; KB.cari = ""; panel.innerHTML = kbPanel(); }
+      else if (t.id === "kbSimpan") simpan(Object.fromEntries(KB.data.rek.filter(r => KB.draf[r[0]] !== r[3]).map(r => [r[0], KB.draf[r[0]]])), KB.tampil, "Kelompok disimpan.");
+      else if (t.id === "kbAwal") simpan({}, [], "Kelompok bawaan dipakai lagi.");
+    };
+    kartu.onchange = e => {
+      const i = e.target;
+      if (i.id === "kbTampil"){ KB.tampil = KB.data.grup.map(g => g.k).filter(k => k === KB.grup ? i.checked : KB.tampil.includes(k)); gambar(); }
+      else if (i.dataset.kbrek){
+        const kode = i.dataset.kbrek, def = KB.data.rek.find(r => r[0] === kode)[3];
+        KB.draf[kode] = i.checked ? KB.grup : def !== KB.grup ? def : (kode.startsWith("5.1.02") && KB.grup !== "baranglain") ? "baranglain" : "luar";
+        gambar();
+      }
+    };
+    kartu.oninput = e => { if (e.target.id === "kbCari"){ KB.cari = e.target.value; panel.querySelector("#kbDaftar").innerHTML = kbDaftar(); } };
   }
   /* ---- v2.28.0: grafik saldo kas tiga skenario dan batang struktur biaya */
   const WARNA_SKN = {dasar:"#5f8fa6", pesimis:"#c9746a", optimis:"#7da077"};
@@ -298,6 +364,7 @@
     saringPasang(el, p);
     metodePasang(el, p);
     polaPasang(el, p);
+    kelompokPasang(el, p);
     const sk = el.querySelector("#skSaring");
     if (sk){ sk.onsubmit = e => e.preventDefault(); sk.onchange = () => { MJ.opsi.saldo_kas = Object.fromEntries(new FormData(sk)); render(p); }; }
     const kh = el.querySelector("#mjKh");
